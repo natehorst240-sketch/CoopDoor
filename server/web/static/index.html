@@ -152,6 +152,7 @@ async function startCamera() {
     const el = document.createElement("video-stream");
     el.background = false;                           // disconnect when the app is hidden
     el.mode = "mse";                                  // stream over the WebSocket (works remotely)
+    el.media = "video";                               // no audio: the camera's audio (PCMA→FLAC) broke playback on iPhone
     el.src = `/cam/api/ws?src=${encodeURIComponent(cfg.stream_src)}&ticket=${encodeURIComponent(t.ticket)}`;
     const end = Date.now() + t.seconds * 1000;
     const timerEl = document.createElement("div");
