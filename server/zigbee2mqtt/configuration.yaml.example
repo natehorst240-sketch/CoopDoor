@@ -8,10 +8,10 @@ mqtt:
 serial:
   # Container path; the host dongle is mapped onto it in docker-compose.yml.
   port: /dev/ttyUSB0
-  # SONOFF Zigbee 3.0 USB Dongle Plus: model is printed on the case.
-  #   ZBDongle-P (TI CC2652P)      -> adapter: zstack
-  #   ZBDongle-E (EFR32MG21)       -> adapter: ember
-  adapter: zstack
+  # SONOFF dongles: model is printed on the case.
+  #   Dongle-PMG24 (EFR32MG24), ZBDongle-E (EFR32MG21) -> adapter: ember
+  #   ZBDongle-P (TI CC2652P)                          -> adapter: zstack
+  adapter: ember
 frontend:
   enabled: true
   port: 8080
