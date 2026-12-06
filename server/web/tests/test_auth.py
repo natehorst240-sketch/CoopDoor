@@ -145,3 +145,40 @@ def test_camera_player_files_allowlisted(client):
     c, _, _ = client
     assert c.get("/cam/api/config").status_code == 404
     assert c.get("/cam/stream.html").status_code == 404
+
+
+def test_sliding_session_refresh():
+    s = auth.Sessions("k" * 40, "h", 30 * 86400)
+    tok = s.issue(now=0)
+    assert not s.needs_refresh(tok, now=3600)          # fresh: no renewal
+    assert s.needs_refresh(tok, now=2 * 86400)          # in use after a day: renew
+    assert not s.needs_refresh(tok, now=31 * 86400)     # expired: must log in
+
+
+def test_global_throttle_covers_shared_proxy_address():
+    t = auth.LoginThrottle()
+    for i in range(t.GLOBAL_MAX):
+        t.failure(f"client-{i}", now=100)              # many different "clients"
+    assert t.locked_for("someone-new", now=101) > 0
+    assert t.locked_for("someone-new", now=100 + t.GLOBAL_WINDOW_S + 1) == 0
+
+
+def test_lockout_uses_forwarded_client_address(anon):
+    c, _ = anon
+    for _ in range(5):
+        c.post("/login", data={"password": "wrong"}, headers={"X-Forwarded-For": "100.64.0.9"},
+               follow_redirects=False)
+    r = c.post("/login", data={"password": PASSWORD}, headers={"X-Forwarded-For": "100.64.0.9"},
+               follow_redirects=False)
+    assert r.headers["location"].startswith("/login?locked=")
+    r = c.post("/login", data={"password": PASSWORD}, headers={"X-Forwarded-For": "100.64.0.10"},
+               follow_redirects=False)
+    assert r.headers["location"] == "/"                 # a different client is not locked out
+
+
+def test_signed_in_device_unaffected_by_lockout(client):
+    c, _, _ = client
+    for _ in range(31):
+        c.post("/login", data={"password": "wrong"}, headers={"X-Forwarded-For": "203.0.113.5"},
+               follow_redirects=False)
+    assert c.get("/api/status").status_code == 200      # existing session still works

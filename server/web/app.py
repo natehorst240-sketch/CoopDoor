@@ -220,10 +220,13 @@ class MqttBridge:
 
 
 def client_key(request_or_ws) -> str:
-    # Behind Cloudflare Tunnel every request arrives from cloudflared; Cloudflare
-    # supplies the real client address in CF-Connecting-IP.
+    # Behind a tunnel every request arrives from the tunnel process. Tailscale
+    # Serve/Funnel sets X-Forwarded-For (overwriting any client value);
+    # Cloudflare sets CF-Connecting-IP. Direct LAN clients could fake these,
+    # which only affects their own lockout bucket.
     h = request_or_ws.headers
-    return h.get("cf-connecting-ip") or (request_or_ws.client.host if request_or_ws.client else "?")
+    fwd = (h.get("x-forwarded-for") or "").split(",")[0].strip()
+    return h.get("cf-connecting-ip") or fwd or (request_or_ws.client.host if request_or_ws.client else "?")
 
 
 def create_app(settings: Optional[Settings] = None,
@@ -268,6 +271,9 @@ def create_app(settings: Optional[Settings] = None,
                 return JSONResponse({"detail": "login required"}, status_code=401)
             return RedirectResponse("/login", status_code=303)
         resp = await call_next(request)
+        token = request.cookies.get(auth.COOKIE_NAME)
+        if path != "/logout" and sessions.needs_refresh(token):
+            set_session_cookie(resp, request)
         resp.headers.setdefault("X-Content-Type-Options", "nosniff")
         resp.headers.setdefault("Referrer-Policy", "same-origin")
         resp.headers.setdefault("X-Frame-Options", "DENY")
@@ -278,6 +284,10 @@ def create_app(settings: Optional[Settings] = None,
         if s.cookie_secure in ("true", "false"):
             return s.cookie_secure == "true"
         return request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
+
+    def set_session_cookie(resp, request: Request) -> None:
+        resp.set_cookie(auth.COOKIE_NAME, sessions.issue(), max_age=sessions.max_age_s, httponly=True,
+                        secure=secure_cookie(request), samesite="lax", path="/")
 
     @app.get("/login")
     async def login_page(request: Request):
@@ -300,8 +310,7 @@ def create_app(settings: Optional[Settings] = None,
             return RedirectResponse("/login?failed=1", status_code=303)
         throttle.success(key)
         resp = RedirectResponse("/", status_code=303)
-        resp.set_cookie(auth.COOKIE_NAME, sessions.issue(), max_age=sessions.max_age_s, httponly=True,
-                        secure=secure_cookie(request), samesite="lax", path="/")
+        set_session_cookie(resp, request)
         return resp
 
     @app.post("/logout")

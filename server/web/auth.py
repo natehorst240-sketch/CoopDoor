@@ -69,42 +69,66 @@ class Sessions:
         body = _b64e(json.dumps({"exp": int(now) + self.max_age_s, "n": secrets.token_hex(8)}).encode())
         return f"{body}.{self._sig(body)}"
 
-    def valid(self, token: Optional[str], now: Optional[float] = None) -> bool:
+    def remaining(self, token: Optional[str], now: Optional[float] = None) -> float:
+        """Seconds until the session expires; 0 if invalid or expired."""
         if not token or "." not in token:
-            return False
+            return 0.0
         body, sig = token.rsplit(".", 1)
         if not hmac.compare_digest(sig, self._sig(body)):
-            return False
+            return 0.0
         try:
             exp = json.loads(_b64d(body))["exp"]
         except (ValueError, KeyError, TypeError):
-            return False
-        return (time.time() if now is None else now) < exp
+            return 0.0
+        return max(0.0, exp - (time.time() if now is None else now))
+
+    def valid(self, token: Optional[str], now: Optional[float] = None) -> bool:
+        return self.remaining(token, now) > 0
+
+    def needs_refresh(self, token: Optional[str], now: Optional[float] = None) -> bool:
+        """Sliding sessions: renew once a day while in use, so an installed app
+        that is used regularly never has to log in again."""
+        left = self.remaining(token, now)
+        return 0 < left < self.max_age_s - 86400
 
 
 class LoginThrottle:
-    """Per-client lockout: MAX_FAILURES within WINDOW_S locks that client for LOCK_S."""
+    """Limits password guessing.
+
+    Per client: MAX_FAILURES within WINDOW_S locks that client for LOCK_S.
+    Overall: GLOBAL_MAX failures within GLOBAL_WINDOW_S pauses all new logins
+    for GLOBAL_WINDOW_S (covers proxies where every client shares one address).
+    Devices already signed in are never affected.
+    """
 
     MAX_FAILURES = 5
     WINDOW_S = 15 * 60
     LOCK_S = 15 * 60
+    GLOBAL_MAX = 30
+    GLOBAL_WINDOW_S = 10 * 60
 
     def __init__(self) -> None:
         self._fails: dict[str, list[float]] = {}
         self._locked_until: dict[str, float] = {}
+        self._global: list[float] = []
 
     def locked_for(self, key: str, now: Optional[float] = None) -> float:
         now = time.time() if now is None else now
-        return max(0.0, self._locked_until.get(key, 0.0) - now)
+        self._global = [t for t in self._global if now - t < self.GLOBAL_WINDOW_S]
+        global_wait = (self._global[0] + self.GLOBAL_WINDOW_S - now) if len(self._global) >= self.GLOBAL_MAX else 0.0
+        return max(0.0, self._locked_until.get(key, 0.0) - now, global_wait)
 
     def failure(self, key: str, now: Optional[float] = None) -> None:
         now = time.time() if now is None else now
+        self._global.append(now)
         recent = [t for t in self._fails.get(key, []) if now - t < self.WINDOW_S]
         recent.append(now)
         self._fails[key] = recent
         if len(recent) >= self.MAX_FAILURES:
             self._locked_until[key] = now + self.LOCK_S
             self._fails[key] = []
+        if len(self._fails) > 10000:  # bound memory under a flood of addresses
+            self._fails.clear()
 
     def success(self, key: str) -> None:
         self._fails.pop(key, None)
