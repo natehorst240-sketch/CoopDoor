@@ -23,6 +23,10 @@
 
 static const char *TAG = "door";
 
+#if CONFIG_SOC_CPU_CORES_NUM > 1
+#error "execute() relies on a single core: a stopped step generator means its ISR already stored the result"
+#endif
+
 #define IDLE_WAIT_MS           2000
 #define MOTION_WAIT_MS         250
 #define BATT_CHECK_MAX_AGE_US  (10LL * 1000 * 1000)
@@ -290,6 +294,8 @@ static esp_err_t start_release(void)
 /* ------------------------------------------------------------------ events */
 
 static void handle_event(const door_event_t *ev);
+static void handle_sg_end(const sg_result_t *r);
+static bool take_sg_end(sg_result_t *out);
 
 static void execute(door_action_t a)
 {
@@ -320,7 +326,18 @@ static void execute(door_action_t a)
     case DACT_NONE:
         break;
     }
-    if (!stepgen_running() && motor_power_is_on()) power_down();
+    if (!stepgen_running() && motor_power_is_on()) {
+        /* The generator may have just finished with its result not yet handled
+         * (single core: once running is false, the ISR has already stored it).
+         * Account for it first; powering down here would clear s_mot and make
+         * handle_sg_end() discard it, leaving the FSM in OPENING/CLOSING. */
+        sg_result_t r;
+        if (take_sg_end(&r)) {
+            handle_sg_end(&r); /* updates the FSM, powers down, publishes */
+            return;
+        }
+        power_down();
+    }
     publish(false);
 }
 

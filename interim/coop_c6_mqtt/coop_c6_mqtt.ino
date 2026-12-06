@@ -59,8 +59,12 @@ RTC_DATA_ATTR bool     trendValid        = false;
 WiFiClient   net;
 PubSubClient mqtt(net);
 
-enum Cmd { CMD_NONE, CMD_OPEN, CMD_CLOSE, CMD_STOP };
+enum Cmd : uint8_t { CMD_NONE, CMD_OPEN, CMD_CLOSE, CMD_STOP };
 volatile Cmd newestCmd = CMD_NONE;
+// A command that arrives after this wake's decision (during the press, the
+// status publish or the clock sync) has already been taken from the broker,
+// so keep it here and run it on the next wake.
+RTC_DATA_ATTR Cmd carriedCmd = CMD_NONE;
 
 // ---------- clock / quiet windows ----------
 
@@ -107,6 +111,7 @@ void syncClock() {
 void sleepFor(uint32_t seconds, bool quiet) {
   digitalWrite(PIN_OK_BUTTON, LOW);
   sleptThroughQuiet = quiet;
+  carriedCmd = newestCmd;                    // received but not acted on yet
   if (mqtt.connected()) mqtt.disconnect();   // clean disconnect: no "offline" will message
   WiFi.disconnect(true);
   LOGF("Sleeping %lu s%s\n", (unsigned long)seconds, quiet ? " (quiet window)" : "");
@@ -271,6 +276,8 @@ void setup() {
   LOG_BEGIN();
   setenv("TZ", TZ_INFO, 1);
   tzset();
+  newestCmd = carriedCmd;                      // a command left over from the last wake
+  carriedCmd = CMD_NONE;
 
   // Inside a quiet window: sleep through it, or do a quick check-only wake.
   bool quick = false;
@@ -289,6 +296,7 @@ void setup() {
   listen(quick ? QUICK_LISTEN_MS : MQTT_LISTEN_MS);  // queued commands arrive now
 
   Cmd cmd = newestCmd;
+  newestCmd = CMD_NONE;                        // anything arriving from here on is carried to the next wake
   // With quiet-window checks a command never waits out a whole window, so
   // nothing is stale; without them, a command that did may be dropped.
   if ((cmd == CMD_OPEN || cmd == CMD_CLOSE) && cameFromQuiet && DROP_PRESS_AFTER_QUIET && QUIET_CHECK_S == 0) {

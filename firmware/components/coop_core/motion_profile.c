@@ -77,7 +77,7 @@ uint32_t MP_ISR_ATTR mp_tick(mp_state_t *mp)
     return out;
 }
 
-void mp_request_stop(mp_state_t *mp)
+void MP_ISR_ATTR mp_request_stop(mp_state_t *mp) /* called from the step ISR */
 {
     mp->stopping = true;
 }
