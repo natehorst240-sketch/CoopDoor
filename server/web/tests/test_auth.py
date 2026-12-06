@@ -69,7 +69,8 @@ def test_unauthenticated_is_blocked(anon):
 
 
 @pytest.mark.parametrize("path", ["/login", "/manifest.webmanifest", "/sw.js", "/icons/icon-192.png",
-                                  "/icons/icon-512.png", "/icons/apple-touch-icon.png"])
+                                  "/icons/icon-512.png", "/icons/apple-touch-icon.png",
+                                  "/assets/synthwave.css", "/assets/orbitron-900.woff2"])
 def test_pwa_and_login_assets_are_public(anon, path):
     c, _ = anon
     assert c.get(path).status_code == 200
@@ -182,3 +183,9 @@ def test_signed_in_device_unaffected_by_lockout(client):
         c.post("/login", data={"password": "wrong"}, headers={"X-Forwarded-For": "203.0.113.5"},
                follow_redirects=False)
     assert c.get("/api/status").status_code == 200      # existing session still works
+
+
+def test_unknown_asset_not_served(client):
+    c, _, _ = client
+    assert c.get("/assets/OFL-orbitron.txt").status_code == 404
+    assert c.get("/assets/../app.py").status_code == 404

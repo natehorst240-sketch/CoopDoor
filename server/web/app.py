@@ -91,7 +91,10 @@ NEEDS_CONFIRM = {"ref_closed", "ref_open"}
 
 # Reachable without logging in: the login page and what a browser needs to
 # install the PWA (manifests are fetched without cookies).
-PUBLIC_PATHS = {"/login", "/manifest.webmanifest", "/sw.js"} | {f"/icons/{n}" for n in icons.VARIANTS}
+# Theme files (stylesheet, Orbitron font) are public so the login page can use them.
+ASSETS = {"synthwave.css": "text/css", "orbitron-700.woff2": "font/woff2", "orbitron-900.woff2": "font/woff2"}
+PUBLIC_PATHS = ({"/login", "/manifest.webmanifest", "/sw.js"} | {f"/icons/{n}" for n in icons.VARIANTS}
+                | {f"/assets/{n}" for n in ASSETS})
 
 
 class StatusHub:
@@ -337,6 +340,13 @@ def create_app(settings: Optional[Settings] = None,
         if custom_icons:
             return Response(custom_icons[name], media_type="image/png", headers=headers)
         return FileResponse(STATIC_DIR / "icons" / name, headers=headers)
+
+    @app.get("/assets/{name}")
+    async def asset(name: str):
+        if name not in ASSETS:
+            raise HTTPException(404)
+        return FileResponse(STATIC_DIR / "assets" / name, media_type=ASSETS[name],
+                            headers={"Cache-Control": "max-age=3600"})
 
     # ------------------------------------------------------------ dashboard
     @app.get("/")
