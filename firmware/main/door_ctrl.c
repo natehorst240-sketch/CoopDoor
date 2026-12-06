@@ -34,7 +34,6 @@ typedef struct {
     msg_kind_t kind;
     union {
         door_event_t  ev;
-        sg_result_t   sg;
         struct {
             uint8_t  which, dir;
             uint32_t steps;
@@ -52,6 +51,14 @@ static door_snapshot_cb_t s_on_snap;
 static esp_pm_lock_handle_t s_pm_lock;
 static portMUX_TYPE       s_mux = portMUX_INITIALIZER_UNLOCKED;
 static door_snapshot_t    s_snap;
+
+/* The step generator's end-of-motion result. The ISR stores it here rather
+ * than only in the shared command queue, so it can never be dropped when the
+ * queue is full; the queue message is just a wake-up. One motion at a time,
+ * so one slot is enough. */
+static portMUX_TYPE  s_sg_mux = portMUX_INITIALIZER_UNLOCKED;
+static sg_result_t   s_sg_res;
+static volatile bool s_sg_pending;
 
 static struct {
     motion_kind_t kind;
@@ -145,9 +152,12 @@ static void publish(bool telemetry)
 
 static void IRAM_ATTR on_sg_end(const sg_result_t *res, BaseType_t *woken)
 {
+    portENTER_CRITICAL_ISR(&s_sg_mux);
+    s_sg_res     = *res;
+    s_sg_pending = true;
+    portEXIT_CRITICAL_ISR(&s_sg_mux);
     msg_t m = {.kind = MSG_SG_END};
-    m.u.sg = *res;
-    xQueueSendFromISR(s_q, &m, woken);
+    (void)xQueueSendFromISR(s_q, &m, woken); /* wake-up only; if full, the task polls the slot */
 }
 
 /* ---------------------------------------------------------- power sequence */
@@ -320,6 +330,16 @@ static void handle_event(const door_event_t *ev)
         !motor_power_is_on()) {
         sample_rest(false); /* fresh rest voltage before deciding */
     }
+    if (s_mot.kind == MK_JOG && ev->type <= DEV_CMD_REF_OPEN) {
+        /* A service jog runs outside the FSM (which may be UNKNOWN or idle), so
+         * the FSM would ignore Stop. Any operator command stops the jog instead
+         * of being dispatched; the jog end is handled in handle_sg_end(). */
+        if (stepgen_running()) {
+            ESP_LOGW(TAG, "command during jog: stopping jog");
+            stepgen_request_stop();
+        }
+        return;
+    }
     door_guards_t g = guards();
     door_state_t  before = s_fsm.state;
     door_action_t a      = door_fsm_handle(&s_fsm, ev, &g);
@@ -332,6 +352,11 @@ static void handle_event(const door_event_t *ev)
 static void handle_sg_end(const sg_result_t *r)
 {
     stepgen_finish();
+    if (s_mot.kind == MK_NONE) {
+        /* End of a motion power_down() already aborted and accounted for. */
+        ESP_LOGD(TAG, "late motion end %d ignored", r->end);
+        return;
+    }
     int32_t pos = s_mot.start_pos + s_mot.dir * (int32_t)r->master_done;
     motion_kind_t kind = s_mot.kind;
     s_mot.kind = MK_NONE;
@@ -498,6 +523,19 @@ static void check_motion_limits(void)
     }
 }
 
+static bool take_sg_end(sg_result_t *out)
+{
+    bool got = false;
+    portENTER_CRITICAL(&s_sg_mux);
+    if (s_sg_pending) {
+        *out         = s_sg_res;
+        s_sg_pending = false;
+        got          = true;
+    }
+    portEXIT_CRITICAL(&s_sg_mux);
+    return got;
+}
+
 static void door_task(void *arg)
 {
     ESP_ERROR_CHECK(esp_task_wdt_add(NULL));
@@ -508,10 +546,13 @@ static void door_task(void *arg)
     for (;;) {
         msg_t m;
         TickType_t wait = pdMS_TO_TICKS(stepgen_running() ? MOTION_WAIT_MS : IDLE_WAIT_MS);
-        if (xQueueReceive(s_q, &m, wait) == pdTRUE) {
+        bool have_msg = xQueueReceive(s_q, &m, wait) == pdTRUE;
+        sg_result_t sg;
+        if (take_sg_end(&sg)) handle_sg_end(&sg); /* before anything that could start a new motion */
+        if (have_msg) {
             switch (m.kind) {
             case MSG_EVENT: handle_event(&m.u.ev); break;
-            case MSG_SG_END: handle_sg_end(&m.u.sg); break;
+            case MSG_SG_END: break; /* wake-up; result taken from the slot above */
             case MSG_JOG: handle_jog(m.u.jog.which, m.u.jog.dir, m.u.jog.steps); break;
             case MSG_DRVCHECK: handle_driver_check(); break;
             case MSG_CONFIG: handle_config(&m.u.cfg); break;
