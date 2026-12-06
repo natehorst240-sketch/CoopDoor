@@ -48,6 +48,9 @@ services:
       - CAMERA_SECONDS=${CAMERA_SECONDS:-60}
       - APP_PASSWORD_HASH=${APP_PASSWORD_HASH:-}
       - SESSION_SECRET=${SESSION_SECRET:-}
+    volumes:
+      # Optional: put your own app icon at server/custom-icon/icon.png (git-ignored).
+      - ./custom-icon:/app/custom-icon:ro
 
   # Remote access over HTTPS (needed to install the PWA on a phone).
   # Start with: docker compose --profile remote up -d

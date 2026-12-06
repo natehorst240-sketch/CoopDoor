@@ -24,6 +24,7 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Resp
 
 import auth
 import camera
+import icons
 
 log = logging.getLogger("coopweb")
 STATIC_DIR = Path(__file__).parent / "static"
@@ -44,6 +45,7 @@ class Settings:
     session_secret: str = ""
     session_days: int = 30
     cookie_secure: str = "auto"  # auto | true | false
+    custom_icon: str = "/app/custom-icon/icon.png"
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -62,6 +64,7 @@ class Settings:
             session_secret=e("SESSION_SECRET", ""),
             session_days=int(e("SESSION_DAYS", "30")),
             cookie_secure=e("COOKIE_SECURE", "auto").lower(),
+            custom_icon=e("CUSTOM_ICON", "/app/custom-icon/icon.png"),
         )
 
     def check(self) -> None:
@@ -88,8 +91,7 @@ NEEDS_CONFIRM = {"ref_closed", "ref_open"}
 
 # Reachable without logging in: the login page and what a browser needs to
 # install the PWA (manifests are fetched without cookies).
-PUBLIC_PATHS = {"/login", "/manifest.webmanifest", "/sw.js", "/icons/icon-192.png",
-                "/icons/icon-512.png", "/icons/apple-touch-icon.png"}
+PUBLIC_PATHS = {"/login", "/manifest.webmanifest", "/sw.js"} | {f"/icons/{n}" for n in icons.VARIANTS}
 
 
 class StatusHub:
@@ -235,6 +237,7 @@ def create_app(settings: Optional[Settings] = None,
     sessions = auth.Sessions(s.session_secret, s.password_hash, s.session_days * 86400)
     throttle = auth.LoginThrottle()
     tickets = camera.Tickets(s.camera_seconds)
+    custom_icons = icons.build(Path(s.custom_icon))
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -319,9 +322,12 @@ def create_app(settings: Optional[Settings] = None,
 
     @app.get("/icons/{name}")
     async def icon(name: str):
-        if f"/icons/{name}" not in PUBLIC_PATHS:
+        if name not in icons.VARIANTS:
             raise HTTPException(404)
-        return FileResponse(STATIC_DIR / "icons" / name, headers={"Cache-Control": "max-age=86400"})
+        headers = {"Cache-Control": "max-age=86400"}
+        if custom_icons:
+            return Response(custom_icons[name], media_type="image/png", headers=headers)
+        return FileResponse(STATIC_DIR / "icons" / name, headers=headers)
 
     # ------------------------------------------------------------ dashboard
     @app.get("/")
