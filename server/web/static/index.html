@@ -66,6 +66,7 @@
       <tr><td>Obstruction</td><td id="obstruction">–</td></tr>
       <tr><td>Fault</td><td id="fault">–</td></tr>
       <tr><td>Battery</td><td id="battery">–</td></tr>
+      <tr id="usbRow" hidden><td>Solar / USB in</td><td id="usb">–</td></tr>
       <tr><td>Light sensor</td><td id="light">–</td></tr>
       <tr><td>Zigbee link</td><td id="link">–</td></tr>
       <tr><td>Last update</td><td id="updated">–</td></tr>
@@ -113,6 +114,12 @@ function render(s) {
   $("battery").textContent = st.battery !== undefined
     ? `${st.battery}%` + (st.voltage !== undefined ? ` (${(st.voltage / 1000).toFixed(2)} V)` : "")
       + (st.battery_trend_mv_h !== undefined ? ` · ${trend(st.battery_trend_mv_h)}` : "") : "–";
+  if (st.usb_in_mv !== undefined) {          // interim C6 button with the USB-input divider
+    $("usbRow").hidden = false;
+    const on = st.usb_in_mv >= 4000;
+    $("usb").textContent = `${on ? "power in" : "NO POWER"} (${(st.usb_in_mv / 1000).toFixed(1)} V)`;
+    $("usb").className = on ? "" : "alert";
+  }
   $("light").textContent = st.light_mv !== undefined ? `${st.light_mv} mV (relative)` : "–";
   $("link").textContent = (s.availability ?? "–") + (st.linkquality !== undefined ? `, LQI ${st.linkquality}` : "");
   $("updated").textContent = s.updated ? new Date(s.updated * 1000).toLocaleString() : "–";

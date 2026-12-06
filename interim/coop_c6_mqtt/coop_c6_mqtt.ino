@@ -132,6 +132,16 @@ uint32_t readBatteryMv() {
 #endif
 }
 
+uint32_t readUsbMv() {
+#if USB_PIN >= 0
+  uint32_t sum = 0;
+  for (int i = 0; i < 16; i++) sum += analogReadMilliVolts(USB_PIN);
+  return (uint32_t)((sum / 16) * USB_DIV_RATIO);
+#else
+  return 0;
+#endif
+}
+
 int batteryPercent(uint32_t mv) {
   if (mv <= BATT_EMPTY_MV) return 0;
   if (mv >= BATT_FULL_MV) return 100;
@@ -195,14 +205,17 @@ void listen(unsigned long ms) {
   }
 }
 
-void publishStatus(uint32_t mv) {
-  char msg[200];
+void publishStatus(uint32_t mv, uint32_t usbMv) {
+  char msg[240];
   int n = snprintf(msg, sizeof(msg), "{\"door_state\":\"%s\"", lastAction);
   if (mv) {
     n += snprintf(msg + n, sizeof(msg) - n, ",\"voltage\":%lu,\"battery\":%d",
                   (unsigned long)mv, batteryPercent(mv));
     if (trendValid) n += snprintf(msg + n, sizeof(msg) - n, ",\"battery_trend_mv_h\":%ld", (long)trendMvPerH);
   }
+#if USB_PIN >= 0
+  n += snprintf(msg + n, sizeof(msg) - n, ",\"usb_in_mv\":%lu", (unsigned long)usbMv);
+#endif
   snprintf(msg + n, sizeof(msg) - n, "}");
   mqtt.publish(DEVICE_TOPIC, msg, true);       // retained: the dashboard sees it after a restart too
   listen(200);
@@ -248,6 +261,7 @@ void setup() {
   sleptThroughQuiet = false;
 
   uint32_t mv = readBatteryMv();               // before the radio starts
+  uint32_t usbMv = readUsbMv();
   updateTrend(mv);
 
   if (!connectAll()) goToSleep();
@@ -263,7 +277,7 @@ void setup() {
     stampAction("stop ignored");
   }
 
-  publishStatus(mv);
+  publishStatus(mv, usbMv);
   syncClock();
   goToSleep();
 }

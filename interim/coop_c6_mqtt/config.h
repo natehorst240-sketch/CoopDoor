@@ -33,9 +33,16 @@ static const QuietWindow QUIET_WINDOWS[] = {
 #define MQTT_LISTEN_MS  2500               // how long to wait for queued commands after connecting
 
 // ---- battery (optional) ----
-// Wire the battery to an ADC pin through a resistor divider, then set the pin.
+// Battery on the BAT+/BAT- pads: BAT+ -> 1 MOhm -> pin -> 1 MOhm -> GND, plus
+// 100 nF from the pin to GND. Then set the pin (D1 or D2).
 // -1 = not wired: no battery reading is published.
 #define BATT_PIN        -1
 #define BATT_DIV_RATIO  2.0f    // (R_top + R_bottom) / R_bottom, e.g. 2.0 for two equal resistors
 #define BATT_EMPTY_MV   3300    // 0 %   (1-cell lithium-ion; change for other batteries)
 #define BATT_FULL_MV    4150    // 100 %
+
+// ---- USB / solar input (optional) ----
+// 5V pin -> 1 MOhm -> pin -> 1 MOhm -> GND (+100 nF). Shows whether the solar
+// charger is delivering power. -1 = not wired.
+#define USB_PIN         -1
+#define USB_DIV_RATIO   2.0f
