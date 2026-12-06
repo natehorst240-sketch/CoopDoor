@@ -22,8 +22,9 @@ services:
       - ./zigbee2mqtt/external_converters:/app/data/external_converters:ro
       - /run/udev:/run/udev:ro
     devices:
-      # Coordinator path on the host; change to match yours (prefer /dev/serial/by-id/...).
-      - /dev/ttyUSB0:/dev/ttyUSB0
+      # Host side: set ZIGBEE_DEVICE in server/.env to the dongle's /dev/serial/by-id/... path.
+      # Container side stays /dev/ttyUSB0 (matches configuration.yaml).
+      - ${ZIGBEE_DEVICE:-/dev/ttyUSB0}:/dev/ttyUSB0
 
   go2rtc:
     image: alexxit/go2rtc:1.10.0

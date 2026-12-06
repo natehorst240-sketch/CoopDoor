@@ -6,9 +6,12 @@ mqtt:
   base_topic: zigbee2mqtt
   server: mqtt://mosquitto:1883
 serial:
-  # Set for your coordinator: port, and adapter (e.g. zstack, ember, deconz).
+  # Container path; the host dongle is mapped onto it in docker-compose.yml.
   port: /dev/ttyUSB0
-  # adapter: ember
+  # SONOFF Zigbee 3.0 USB Dongle Plus: model is printed on the case.
+  #   ZBDongle-P (TI CC2652P)      -> adapter: zstack
+  #   ZBDongle-E (EFR32MG21)       -> adapter: ember
+  adapter: zstack
 frontend:
   enabled: true
   port: 8080
