@@ -2,11 +2,12 @@
 # go2rtc only pulls from the camera while someone is watching, and the
 # dashboard limits each viewing to CAMERA_SECONDS (default 60).
 streams:
-  # Form given in the original setup notes. Which password the tapo:// source
-  # expects (camera account vs. Tapo cloud account) and whether the C403
-  # battery camera works with it at all are NOT verified: check the go2rtc
-  # README for the version pinned in docker-compose.yml.
-  coop_cam: tapo://YOUR_PASSWORD@192.168.1.XXX
+  # C403 (battery, firmware 1.3.5): works with the Tapo app password, no username.
+  # '!' in the password can stay as is; encode other symbols (@ # : / ? %).
+  coop_raw: tapo://YOUR_PASSWORD@192.168.1.XXX
+  # The C403's own H.264 fails to decode in iPhone Safari (MEDIA_ERR_DECODE),
+  # so re-encode it (ffmpeg inside the go2rtc image; runs only while watched).
+  coop_cam: ffmpeg:coop_raw#video=h264#width=1280
 
 api:
   listen: ":1984"   # reachable only inside the compose network
