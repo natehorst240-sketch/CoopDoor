@@ -86,6 +86,8 @@ COMMANDS: dict[str, dict[str, str]] = {
     "ack": {"service": "acknowledge"},
     "ref_closed": {"service": "reference_closed"},
     "ref_open": {"service": "reference_open"},
+    # Interim XIAO C6 button only: stay awake for a Wi-Fi firmware upload.
+    "update_mode": {"maintenance": "ota"},
 }
 # A position reference tells the controller where the door is with no sensor
 # to confirm it, so it needs an explicit confirmation flag.
@@ -99,7 +101,7 @@ PUBLIC_PATHS = ({"/login", "/manifest.webmanifest", "/sw.js"} | {f"/icons/{n}" f
                 | {f"/assets/{n}" for n in ASSETS})
 
 
-TRACKED = {"open", "close", "stop"}
+TRACKED = {"open", "close", "stop", "update_mode"}
 
 
 def command_result(action: str, sent_at: float, msg: dict[str, Any]) -> Optional[tuple[str, str]]:
@@ -113,6 +115,8 @@ def command_result(action: str, sent_at: float, msg: dict[str, Any]) -> Optional
             return "ok", {"open": "Button pressed to open", "close": "Button pressed to close"}.get(action, "Done")
         if result == "dropped":
             return "failed", "The door dropped the command as stale"
+        if result == "ready":
+            return "ok", "Ready for a Wi-Fi upload for 10 min (network port coop-door in the Arduino IDE)"
         if result == "ignored":
             return "failed", "This door controller cannot stop a move"
     ds = msg.get("door_state")

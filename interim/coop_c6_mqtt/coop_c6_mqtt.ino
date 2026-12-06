@@ -28,6 +28,7 @@
 
 #include <WiFi.h>
 #include <PubSubClient.h>
+#include <ArduinoOTA.h>
 #include <esp_sleep.h>
 #include <esp_sntp.h>
 #include <time.h>
@@ -65,6 +66,9 @@ volatile Cmd newestCmd = CMD_NONE;
 // status publish or the clock sync) has already been taken from the broker,
 // so keep it here and run it on the next wake.
 RTC_DATA_ATTR Cmd carriedCmd = CMD_NONE;
+// "Update mode" from the dashboard: stay awake OTA_WINDOW_S for a Wi-Fi upload.
+volatile bool otaRequested = false;
+RTC_DATA_ATTR bool carriedOta = false;
 
 // ---------- clock / quiet windows ----------
 
@@ -112,6 +116,7 @@ void sleepFor(uint32_t seconds, bool quiet) {
   digitalWrite(PIN_OK_BUTTON, LOW);
   sleptThroughQuiet = quiet;
   carriedCmd = newestCmd;                    // received but not acted on yet
+  carriedOta = otaRequested;
   if (mqtt.connected()) mqtt.disconnect();   // clean disconnect: no "offline" will message
   WiFi.disconnect(true);
   LOGF("Sleeping %lu s%s\n", (unsigned long)seconds, quiet ? " (quiet window)" : "");
@@ -186,6 +191,8 @@ void onMessage(char *topic, byte *payload, unsigned int len) {
   if (strstr(buf, "\"OPEN\""))       newestCmd = CMD_OPEN;
   else if (strstr(buf, "\"CLOSE\"")) newestCmd = CMD_CLOSE;
   else if (strstr(buf, "\"STOP\""))  newestCmd = CMD_STOP;
+  // {"maintenance":"ota"}: open a Wi-Fi update window (see otaWindow()).
+  if (strstr(buf, "\"ota\"")) otaRequested = true;
 }
 
 bool connectAll() {
@@ -270,6 +277,68 @@ void stampAction(const char *what) {
   snprintf(lastAction, sizeof(lastAction), "%s%s", what, when);
 }
 
+// Runs the door command in `cmd` (shared by the normal wake and the OTA window).
+void runCommand(Cmd cmd, bool cameFromQuiet) {
+  // With quiet-window checks a command never waits out a whole window, so
+  // nothing is stale; without them, a command that did may be dropped.
+  if ((cmd == CMD_OPEN || cmd == CMD_CLOSE) && cameFromQuiet && DROP_PRESS_AFTER_QUIET && QUIET_CHECK_S == 0) {
+    stampAction("dropped stale command");
+    setAck(cmd == CMD_OPEN ? "open" : "close", "dropped");
+  } else if (cmd == CMD_OPEN || cmd == CMD_CLOSE) {
+    pressOk();
+    stampAction(cmd == CMD_OPEN ? "pressed OK (open)" : "pressed OK (close)");
+    setAck(cmd == CMD_OPEN ? "open" : "close", "done");
+  } else if (cmd == CMD_STOP) {
+    stampAction("stop ignored");
+    setAck("stop", "ignored");
+  }
+}
+
+// Stay awake for OTA_WINDOW_S with ArduinoOTA listening (password protected).
+// A successful upload reboots into the new sketch; otherwise we go back to the
+// normal sleep cycle, so a forgotten update mode cannot drain the battery.
+// Door commands keep working during the window.
+void otaWindow(uint32_t mv, uint32_t usbMv) {
+  otaRequested = false;
+  ArduinoOTA.setHostname(OTA_HOSTNAME);
+  ArduinoOTA.setPassword(SECRET_OTA_PASS);
+  ArduinoOTA.onStart([]() {
+    stampAction("updating firmware");
+    publishStatus(0, 0);
+  });
+  ArduinoOTA.begin();
+
+  char until[16] = "";
+  if (clockValid()) {
+    time_t end = time(nullptr) + OTA_WINDOW_S;
+    struct tm t;
+    localtime_r(&end, &t);
+    strftime(until, sizeof(until), " until %H:%M", &t);
+  }
+  char what[40];
+  snprintf(what, sizeof(what), "update mode%s", until);
+  stampAction(what);
+  setAck("update_mode", "ready");
+  publishStatus(mv, usbMv);
+  LOGF("OTA window open: %s / %s\n", OTA_HOSTNAME, WiFi.localIP().toString().c_str());
+
+  unsigned long t0 = millis();
+  while (millis() - t0 < (unsigned long)OTA_WINDOW_S * 1000UL) {
+    ArduinoOTA.handle();
+    mqtt.loop();
+    if (newestCmd != CMD_NONE) {
+      Cmd c = newestCmd;
+      newestCmd = CMD_NONE;
+      runCommand(c, false);
+      publishStatus(mv, usbMv);
+    }
+    otaRequested = false;                      // a repeat request while open changes nothing
+    delay(10);
+  }
+  ArduinoOTA.end();
+  stampAction("update mode ended");
+}
+
 void setup() {
   pinMode(PIN_OK_BUTTON, OUTPUT);              // LOW before anything else: no press at boot
   digitalWrite(PIN_OK_BUTTON, LOW);
@@ -278,6 +347,8 @@ void setup() {
   tzset();
   newestCmd = carriedCmd;                      // a command left over from the last wake
   carriedCmd = CMD_NONE;
+  otaRequested = carriedOta;
+  carriedOta = false;
 
   // Inside a quiet window: sleep through it, or do a quick check-only wake.
   bool quick = false;
@@ -297,21 +368,10 @@ void setup() {
 
   Cmd cmd = newestCmd;
   newestCmd = CMD_NONE;                        // anything arriving from here on is carried to the next wake
-  // With quiet-window checks a command never waits out a whole window, so
-  // nothing is stale; without them, a command that did may be dropped.
-  if ((cmd == CMD_OPEN || cmd == CMD_CLOSE) && cameFromQuiet && DROP_PRESS_AFTER_QUIET && QUIET_CHECK_S == 0) {
-    stampAction("dropped stale command");
-    setAck(cmd == CMD_OPEN ? "open" : "close", "dropped");
-  } else if (cmd == CMD_OPEN || cmd == CMD_CLOSE) {
-    pressOk();
-    stampAction(cmd == CMD_OPEN ? "pressed OK (open)" : "pressed OK (close)");
-    setAck(cmd == CMD_OPEN ? "open" : "close", "done");
-  } else if (cmd == CMD_STOP) {
-    stampAction("stop ignored");
-    setAck("stop", "ignored");
-  }
+  runCommand(cmd, cameFromQuiet);
 
   publishStatus(mv, usbMv);
+  if (otaRequested) otaWindow(mv, usbMv);
   if (!quick) syncClock();                     // check-only wakes skip the clock sync
   goToSleep();
 }

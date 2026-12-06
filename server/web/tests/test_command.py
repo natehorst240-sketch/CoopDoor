@@ -50,3 +50,12 @@ def test_command_times_out():
         time.sleep(1.5)
         cmd = c.get("/api/status").json()["command"]
         assert cmd["status"] == "timeout"
+
+
+def test_update_mode_tracked(client):
+    c, bridge, hub = client
+    c.post("/api/door/update_mode")
+    assert bridge.published[-1][1] == {"maintenance": "ota"}
+    assert c.get("/api/status").json()["command"]["status"] == "pending"
+    bridge.inject(hub.on_state({"ack": "update_mode", "ack_result": "ready", "ack_at": time.time()}))
+    assert c.get("/api/status").json()["command"]["status"] == "ok"

@@ -103,6 +103,11 @@
       <button data-action="ref_closed" data-confirm="Door is FULLY CLOSED (checked visually)?">Door is closed</button>
       <button data-action="ref_open" data-confirm="Door is FULLY OPEN (checked visually)?">Door is open</button>
     </div>
+    <p><small>Update mode (interim Wi-Fi button only): on its next check-in the button stays
+      awake for 10 minutes so new firmware can be uploaded from the Arduino IDE over Wi-Fi.</small></p>
+    <div class="row">
+      <button data-action="update_mode">Update mode</button>
+    </div>
   </details>
 </main>
 <script type="module">
@@ -152,7 +157,7 @@ function render(s) {
 // The door only checks in every few minutes, so the server keeps the last
 // command and its outcome; every open page shows the same thing.
 let lastCmd = null;
-const VERB = { open: "Open", close: "Close", stop: "Stop" };
+const VERB = { open: "Open", close: "Close", stop: "Stop", update_mode: "Update mode" };
 const ago = (t) => {
   const m = Math.floor((Date.now() / 1000 - t) / 60);
   return m < 1 ? "just now" : `${m} min ago`;

@@ -56,3 +56,9 @@ static const QuietWindow QUIET_WINDOWS[] = {
 // -1 = not wired.
 #define USB_PIN         -1
 #define USB_DIV_RATIO   2.0f
+
+// ---- Wi-Fi firmware update ("Update mode" button on the dashboard) ----
+// The board stays awake this long, listening for an upload from the Arduino IDE
+// (network port OTA_HOSTNAME; password SECRET_OTA_PASS in arduino_secrets.h).
+#define OTA_WINDOW_S    600
+#define OTA_HOSTNAME    "coop-door"
