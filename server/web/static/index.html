@@ -96,6 +96,12 @@ async function api(path, opts) {
 }
 
 /* ---------------- status ---------------- */
+// Battery voltage change over the last hour, from the interim C6 button.
+function trend(mvPerH) {
+  const v = `${mvPerH > 0 ? "+" : ""}${mvPerH} mV/h`;
+  return mvPerH >= 10 ? `charging ${v}` : mvPerH <= -10 ? `draining ${v}` : `steady ${v}`;
+}
+
 function render(s) {
   const st = s.state || {};
   $("door_state").textContent = st.door_state ?? "–";
@@ -105,7 +111,8 @@ function render(s) {
   $("fault").textContent = st.fault ?? "–";
   $("fault").className = st.fault && st.fault !== "none" ? "alert" : "";
   $("battery").textContent = st.battery !== undefined
-    ? `${st.battery}%` + (st.voltage !== undefined ? ` (${(st.voltage / 1000).toFixed(1)} V)` : "") : "–";
+    ? `${st.battery}%` + (st.voltage !== undefined ? ` (${(st.voltage / 1000).toFixed(2)} V)` : "")
+      + (st.battery_trend_mv_h !== undefined ? ` · ${trend(st.battery_trend_mv_h)}` : "") : "–";
   $("light").textContent = st.light_mv !== undefined ? `${st.light_mv} mV (relative)` : "–";
   $("link").textContent = (s.availability ?? "–") + (st.linkquality !== undefined ? `, LQI ${st.linkquality}` : "");
   $("updated").textContent = s.updated ? new Date(s.updated * 1000).toLocaleString() : "–";
