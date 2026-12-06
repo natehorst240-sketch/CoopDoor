@@ -46,6 +46,7 @@ services:
       - GO2RTC_URL=http://go2rtc:1984
       - STREAM_SRC=coop_cam
       - CAMERA_SECONDS=${CAMERA_SECONDS:-60}
+      - COMMAND_TIMEOUT_S=${COMMAND_TIMEOUT_S:-1500}
       - APP_PASSWORD_HASH=${APP_PASSWORD_HASH:-}
       - SESSION_SECRET=${SESSION_SECRET:-}
     volumes:

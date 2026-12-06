@@ -47,6 +47,10 @@
 // ---- survives deep sleep ----
 RTC_DATA_ATTR bool     sleptThroughQuiet = false;
 RTC_DATA_ATTR char     lastAction[48]    = "none yet";
+// Explicit acknowledgement for the dashboard's "waiting / done / failed" display.
+RTC_DATA_ATTR char     ackCmd[8]         = "";   // open / close / stop
+RTC_DATA_ATTR char     ackResult[8]      = "";   // done / dropped / ignored
+RTC_DATA_ATTR time_t   ackAt             = 0;    // 0 if the clock was not set
 RTC_DATA_ATTR uint32_t refMv             = 0;   // battery reading at the start of the trend window
 RTC_DATA_ATTR time_t   refTime           = 0;
 RTC_DATA_ATTR int32_t  trendMvPerH       = 0;
@@ -189,6 +193,7 @@ bool connectAll() {
   }
   mqtt.setServer(MQTT_HOST, MQTT_PORT);
   mqtt.setCallback(onMessage);
+  mqtt.setBufferSize(512);                     // default 256 B is too small for the status message
   // cleanSession = false: the broker queues QoS 1 commands for this client id while we sleep.
   // The will marks us offline only if the connection drops while awake.
   if (!mqtt.connect(MQTT_CLIENT_ID, nullptr, nullptr, DEVICE_TOPIC "/availability", 1, true,
@@ -210,8 +215,12 @@ void listen(unsigned long ms) {
 }
 
 void publishStatus(uint32_t mv, uint32_t usbMv) {
-  char msg[240];
+  char msg[320];
   int n = snprintf(msg, sizeof(msg), "{\"door_state\":\"%s\"", lastAction);
+  if (ackCmd[0]) {
+    n += snprintf(msg + n, sizeof(msg) - n, ",\"ack\":\"%s\",\"ack_result\":\"%s\",\"ack_at\":%lld",
+                  ackCmd, ackResult, (long long)ackAt);
+  }
   if (mv) {
     n += snprintf(msg + n, sizeof(msg) - n, ",\"voltage\":%lu,\"battery\":%d",
                   (unsigned long)mv, batteryPercent(mv));
@@ -237,6 +246,12 @@ void pressOk() {
   digitalWrite(PIN_OK_BUTTON, HIGH);           // optocoupler LED on = button held
   listen(OK_HOLD_MS);
   digitalWrite(PIN_OK_BUTTON, LOW);
+}
+
+void setAck(const char *cmd, const char *result) {
+  snprintf(ackCmd, sizeof(ackCmd), "%s", cmd);
+  snprintf(ackResult, sizeof(ackResult), "%s", result);
+  ackAt = clockValid() ? time(nullptr) : 0;
 }
 
 void stampAction(const char *what) {
@@ -278,11 +293,14 @@ void setup() {
   // nothing is stale; without them, a command that did may be dropped.
   if ((cmd == CMD_OPEN || cmd == CMD_CLOSE) && cameFromQuiet && DROP_PRESS_AFTER_QUIET && QUIET_CHECK_S == 0) {
     stampAction("dropped stale command");
+    setAck(cmd == CMD_OPEN ? "open" : "close", "dropped");
   } else if (cmd == CMD_OPEN || cmd == CMD_CLOSE) {
     pressOk();
     stampAction(cmd == CMD_OPEN ? "pressed OK (open)" : "pressed OK (close)");
+    setAck(cmd == CMD_OPEN ? "open" : "close", "done");
   } else if (cmd == CMD_STOP) {
     stampAction("stop ignored");
+    setAck("stop", "ignored");
   }
 
   publishStatus(mv, usbMv);

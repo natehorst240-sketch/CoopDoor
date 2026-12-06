@@ -41,6 +41,7 @@ class Settings:
     go2rtc_url: str = "http://go2rtc:1984"
     stream_src: str = "coop_cam"
     camera_seconds: int = 60
+    command_timeout_s: int = 1500
     password_hash: str = ""
     session_secret: str = ""
     session_days: int = 30
@@ -60,6 +61,7 @@ class Settings:
             go2rtc_url=e("GO2RTC_URL", "http://go2rtc:1984").rstrip("/"),
             stream_src=e("STREAM_SRC", "coop_cam"),
             camera_seconds=int(e("CAMERA_SECONDS", "60")),
+            command_timeout_s=int(e("COMMAND_TIMEOUT_S", "1500")),
             password_hash=e("APP_PASSWORD_HASH", ""),
             session_secret=e("SESSION_SECRET", ""),
             session_days=int(e("SESSION_DAYS", "30")),
@@ -97,6 +99,31 @@ PUBLIC_PATHS = ({"/login", "/manifest.webmanifest", "/sw.js"} | {f"/icons/{n}" f
                 | {f"/assets/{n}" for n in ASSETS})
 
 
+TRACKED = {"open", "close", "stop"}
+
+
+def command_result(action: str, sent_at: float, msg: dict[str, Any]) -> Optional[tuple[str, str]]:
+    """Did this state message confirm (ok) or refuse (failed) the waiting command?
+    None = not decided yet. Understands the interim C6 button's explicit ack and
+    the Rev D controller's door_state."""
+    ack, ack_at = msg.get("ack"), msg.get("ack_at") or 0
+    if ack == action and (not ack_at or ack_at >= sent_at - 120):  # ack_at 0: device clock not set
+        result = msg.get("ack_result")
+        if result == "done":
+            return "ok", {"open": "Button pressed to open", "close": "Button pressed to close"}.get(action, "Done")
+        if result == "dropped":
+            return "failed", "The door dropped the command as stale"
+        if result == "ignored":
+            return "failed", "This door controller cannot stop a move"
+    ds = msg.get("door_state")
+    if ds in ("fault", "obstruction"):
+        return "failed", f"Door reports {ds}"
+    ok_states = {"open": {"opening", "open"}, "close": {"closing", "closed"}, "stop": {"stopped", "open", "closed"}}
+    if ds in ok_states.get(action, ()):
+        return "ok", f"Door {ds}"
+    return None
+
+
 class StatusHub:
     """Latest device state plus WebSocket fan-out. All methods run on the event loop."""
 
@@ -106,11 +133,12 @@ class StatusHub:
         self.availability: Optional[str] = None
         self.updated: Optional[float] = None
         self.mqtt_connected = False
+        self.command: Optional[dict[str, Any]] = None  # last command sent from the page and its outcome
         self._clients: set[WebSocket] = set()
 
     def snapshot(self) -> dict[str, Any]:
         return {"device": self.device, "state": self.state, "availability": self.availability,
-                "updated": self.updated, "mqtt_connected": self.mqtt_connected}
+                "updated": self.updated, "mqtt_connected": self.mqtt_connected, "command": self.command}
 
     async def broadcast(self) -> None:
         msg = json.dumps(self.snapshot())
@@ -123,7 +151,30 @@ class StatusHub:
     async def on_state(self, payload: dict[str, Any]) -> None:
         self.state.update(payload)
         self.updated = time.time()
+        c = self.command
+        if c and c["status"] == "pending":
+            outcome = command_result(c["action"], c["sent_at"], payload)
+            if outcome:
+                c.update(status=outcome[0], detail=outcome[1], done_at=self.updated)
         await self.broadcast()
+
+    async def command_sent(self, action: str, timeout_s: float) -> None:
+        """Track a command until the door confirms it, refuses it, or stays silent."""
+        if action not in TRACKED:
+            return
+        c = {"action": action, "sent_at": time.time(), "status": "pending", "detail": "", "done_at": None,
+             "timeout_s": timeout_s}
+        self.command = c
+        await self.broadcast()
+
+        async def expire() -> None:
+            await asyncio.sleep(timeout_s)
+            if self.command is c and c["status"] == "pending":
+                c.update(status="timeout", detail=f"No response from the door in {round(timeout_s / 60)} min",
+                         done_at=time.time())
+                await self.broadcast()
+
+        asyncio.get_running_loop().create_task(expire())
 
     async def on_availability(self, value: str) -> None:
         self.availability = value
@@ -371,6 +422,7 @@ def create_app(settings: Optional[Settings] = None,
         topic = f"{s.z2m_base}/{s.device}/set"
         if not bridge.publish(topic, payload):
             raise HTTPException(503, "MQTT broker not connected")
+        await hub.command_sent(action, s.command_timeout_s)
         return {"published": payload, "topic": topic}
 
     async def ws_allowed(websocket: WebSocket) -> bool:

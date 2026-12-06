@@ -31,6 +31,21 @@
   tr:last-child td { border-bottom: 0; }
   td:first-child { width: 42%; }
   td:last-child { color: var(--heading); }
+  .cmd { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin: 0 0 10px; }
+  .cmd[hidden] { display: none; }
+  .cmd .icon { flex: none; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center;
+               font-weight: 900; font-size: 1.2rem; }
+  .cmd.pending .icon { border-radius: 50%; border: 3px solid rgba(0,240,255,.2); border-top-color: var(--cyan);
+                       box-shadow: 0 0 10px rgba(0,240,255,.5); animation: spin .9s linear infinite; }
+  .cmd.ok { border-color: var(--green); box-shadow: 0 0 12px rgba(57,255,20,.45); }
+  .cmd.ok .icon { color: var(--green); text-shadow: 0 0 8px var(--green); }
+  .cmd.failed { border-color: var(--red); box-shadow: 0 0 12px rgba(255,41,117,.55); }
+  .cmd.failed .icon { color: var(--red); text-shadow: 0 0 8px var(--red); }
+  .cmd .title { font-family: var(--display); font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+                font-size: .85rem; color: var(--heading); }
+  .cmd .sub { font-size: .85rem; color: var(--text); margin-top: 2px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .cmd.pending .icon { animation-duration: 3s; } }
   #msg { min-height: 1.4em; color: var(--cyan); text-shadow: 0 0 6px rgba(0,240,255,.6); }
   details { margin-top: 14px; padding: 10px 12px; }
   summary { cursor: pointer; }
@@ -56,6 +71,10 @@
     <button class="primary" data-action="open">Open</button>
     <button class="primary" data-action="close">Close</button>
     <button class="warn" data-action="stop">Stop</button>
+  </div>
+  <div id="cmd" class="cmd glass" hidden>
+    <div class="icon" id="cmdIcon"></div>
+    <div><div class="title" id="cmdTitle"></div><div class="sub" id="cmdSub"></div></div>
   </div>
   <div id="msg"></div>
 
@@ -125,7 +144,39 @@ function render(s) {
   $("updated").textContent = s.updated ? new Date(s.updated * 1000).toLocaleString() : "–";
   $("mqtt").textContent = s.mqtt_connected ? "connected" : "DISCONNECTED";
   $("mqtt").className = s.mqtt_connected ? "" : "alert";
+  lastCmd = s.command || null;
+  showCommand();
 }
+
+/* ---------------- command progress: waiting → done / failed ---------------- */
+// The door only checks in every few minutes, so the server keeps the last
+// command and its outcome; every open page shows the same thing.
+let lastCmd = null;
+const VERB = { open: "Open", close: "Close", stop: "Stop" };
+const ago = (t) => {
+  const m = Math.floor((Date.now() / 1000 - t) / 60);
+  return m < 1 ? "just now" : `${m} min ago`;
+};
+function showCommand() {
+  const c = lastCmd, box = $("cmd");
+  // Results stay up for 30 minutes, then the banner goes away.
+  if (!c || (c.done_at && Date.now() / 1000 - c.done_at > 1800)) { box.hidden = true; return; }
+  box.hidden = false;
+  const verb = VERB[c.action] || c.action;
+  if (c.status === "pending") {
+    box.className = "cmd glass pending";
+    $("cmdIcon").textContent = "";
+    $("cmdTitle").textContent = `${verb}: waiting for the door`;
+    $("cmdSub").textContent = `Sent ${ago(c.sent_at)} · runs at the door's next check-in`;
+  } else {
+    const ok = c.status === "ok";
+    box.className = `cmd glass ${ok ? "ok" : "failed"}`;
+    $("cmdIcon").textContent = ok ? "✓" : "✕";
+    $("cmdTitle").textContent = ok ? `${verb}: done` : `${verb}: ${c.status === "timeout" ? "no response" : "failed"}`;
+    $("cmdSub").textContent = `${c.detail} · ${new Date(c.done_at * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+  }
+}
+setInterval(showCommand, 15000);  // keep "N min ago" current
 
 async function send(action, confirmText) {
   if (confirmText && !window.confirm(confirmText)) return;
@@ -133,7 +184,11 @@ async function send(action, confirmText) {
   try {
     const r = await api(`/api/door/${action}` + (confirmText ? "?confirm=true" : ""), { method: "POST" });
     const body = await r.json();
-    $("msg").textContent = r.ok ? `sent ${action} (the door applies it on its next check-in)` : `error: ${body.detail}`;
+    if (!r.ok) $("msg").textContent = `error: ${body.detail}`;
+    else if (body.published && VERB[action]) {
+      $("msg").textContent = "";
+      poll();  // show the waiting banner right away, even if the live connection is reconnecting
+    } else $("msg").textContent = `sent ${action}`;
   } catch (e) {
     if (e.message !== "login required") $("msg").textContent = `error: ${e}`;
   }
