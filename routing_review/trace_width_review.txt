@@ -1,0 +1,148 @@
+TRACE WIDTH AND VOLTAGE CLEARANCE REVIEW — 2026-12-05
+
+RESULT: NOT APPROVED FOR POWER-UP OR FABRICATION IN ITS PRESENT STATE.
+Several power paths do not meet the current-screening scenarios below, and
+the saved board has an actual battery-positive-to-ground short at BT1.
+This review made no edits to the PCB, schematic, or project settings.
+
+SCOPE AND DESIGN BASIS
+Reviewed coop_carrierrevD.kicad_pcb and the exported schematic netlist.
+The saved PCB reviewed was last modified 2026-12-04 23:56:05, local time.
+Both outer copper layers are specified as 0.035 mm (about 1 oz) in the PCB
+stackup. Actual finished copper must agree with the fabrication order.
+Schematic: protected 1S LiPo -> F1 -> VBAT -> Q1 -> Pololu U3V70F12 ->
+VM12_RAW -> F2 -> VM12 -> two BTT TMC2209 drivers. A1 OUT is unused;
+the motor current does not pass through the charger's load output.
+F1=5 A and F2=2 A are explicitly marked provisional. One motor at a time
+is explicitly required. These fuse values are screening scenarios, not
+proof of operating current or instantaneous current limits.
+
+The motor model, actual phase-current setting, on-time, repetition rate,
+enclosure temperature and battery low-voltage cutoff were not supplied.
+One motor at a time does not limit that motor's winding current, and a
+12 V supply fuse does not directly limit the driver's phase current.
+
+MEASURED ROUTES
+Path                                  Minimum width  Length   Cold R
+J1.1 -> F1.1, PACK_PLUS                0.80 mm        24.84 mm  15.3 mOhm
+F1.2 -> Q1 source, VBAT                1.20 mm        20.95 mm   8.6 mOhm
+Q1 drain -> A2 VIN, BOOST_IN           1.20 mm         8.57 mm   3.5 mOhm
+A2 VOUT -> F2.1, VM12_RAW              1.00 mm        12.84 mm   6.3 mOhm
+F2.2 -> A4 VM, VM12                   0.20 mm        72.96 mm 151.5 mOhm
+F2.2 -> A5 VM, VM12                   0.30 mm        51.69 mm  85.0 mOhm
+A4 -> J3, four left motor outputs     0.20 mm each   17.77–35.56 mm each
+A5 -> J4, four right motor outputs    0.30 mm each   18.05–21.87 mm each
+
+Lengths and resistance are paths through tracks, vias and connected pads;
+they are not sums of every branch on a net. The motor supply paths also
+contain layer changes, including a single 0.30 mm drill via feeding the
+left driver. Via plating was assumed 25 um for resistance calculations.
+Resistance excludes connectors, fuse elements, module internals, MOSFET
+resistance, wires and the ground return. It increases as copper heats.
+No power-net copper pours provide an alternate path for PACK_PLUS,
+VBAT, BOOST_IN, VM12_RAW or VM12: the two existing pours are GND and 3V3.
+
+At 2 A supply current, the positive VM12 route alone is approximately
+0.303 V / 0.606 W to A4, or 0.170 V / 0.340 W to A5.
+The longest left winding pair, L_B1 + L_B2, is about 0.135 Ohm; at 2 A
+conductor RMS current, that pair dissipates approximately 0.54 W.
+
+CURRENT SCREENING
+Used the Brooks/Adam outer-layer fit to IPC-2152 documented in KiCad's
+source. This is a steady-state estimate for isolated traces, not a
+thermal simulation or a guaranteed current rating. Nearby copper,
+enclosure conditions and duty cycle affect actual temperature rise.
+
+Conductor current   Calculated width, 10 C rise   Width, 20 C rise
+1.0 A               0.277 mm                     0.152 mm
+1.4 A               0.498 mm                     0.272 mm
+1.5 A               0.561 mm                     0.307 mm
+2.0 A               0.926 mm                     0.507 mm
+3.0 A               1.874 mm                     1.026 mm
+5.0 A               4.555 mm                     2.493 mm
+
+At the 10 C screening condition, 0.20 mm corresponds to about 0.83 A,
+0.30 mm to 1.05 A, 0.80 mm to 1.84 A, and 1.20 mm to 2.32 A.
+Therefore the current layout should not be treated as a 5 A battery /
+2 A motor-power design. For a 2 A conductor target, use at least about
+1.0 mm routed width or equivalently assessed copper area. At 1.4 A,
+the calculated minimum is about 0.50 mm before adding design margin.
+For a 5 A battery trunk, about 4.6 mm at 10 C or 2.5 mm at 20 C is the
+screening result; wide pours, thicker copper, or another suitably sized
+connection may be more practical. Every pad entry, layer transition and
+return path must support the chosen current too.
+
+BOOST CONVERTER LOAD
+I_battery ~= 12 * I_12V / (V_battery * efficiency).
+At an illustrative 3.0 V loaded battery voltage and 85% efficiency:
+  12 V / 1 A requires approximately 4.71 A from the battery.
+  12 V / 2 A requires approximately 9.41 A from the battery.
+These are power-balance examples, not the assumed motor operating point.
+The latter is incompatible with expecting normal operation through a
+provisional 5 A battery fuse and exceeds Pololu's typical sustained input
+current figures. Fuse selection must follow the actual load and its
+time-current behavior, not be increased to match a converter headline.
+
+GROUND RETURN AND LOW-CURRENT NETS
+The GND pour is on the front copper layer; the other pour is 3V3, not GND.
+Power GND pads mostly inherit 0.50 mm thermal spokes; A4.J2.2 has a local
+0.25 mm spoke override and an explicit 0.40 mm connection. Other GND
+connections are only 0.20–0.30 mm. Several module ground pins provide
+parallel connections, so the smallest GND trace cannot be treated as the
+entire return's rating. Ground-pour necks, thermal spokes and shared
+returns need review when the final current target is chosen. DRC proves
+connectivity, not adequate return-path current capacity.
+
+STEP/DIR/UART/enable signals carry logic currents and do not require
+motor-width traces merely because the driver supply is 12 V. The 3V3
+Hall-sensor, switched VIO logic and short MCU_BAT routes show no obvious
+width problem for their stated low-current functions. This does not
+assign an unlimited load rating to their connectors or modules.
+The separate 1.20 mm charger branch is not required to carry full motor
+current; Adafruit specifies up to 1.5 A charging current.
+
+VOLTAGE CLEARANCE AND CURRENT DRC
+The main rails are 1S LiPo (normally up to 4.2 V), 3.3 V logic, and 12 V
+nominal (Pololu specifies +/-4%). The project uses a 0.20 mm default
+copper clearance. KiCad's IPC-2221 spacing reference lists 0.10 mm for
+uncoated external conductors in the 0–15 V range; 0.20 mm is above that
+nominal-voltage benchmark. This is not an assessment of condensation,
+contamination, altitude or motor transients. Peak voltage must be used
+for any final spacing decision.
+
+Current DRC, with zone refill, all track errors and schematic parity:
+  1 PACK_PLUS-to-GND short at BT1 pad 1, (12.72, 94.94) mm.
+  The old B.Cu GND segment begins at (12.76, 94.90) mm and overlaps it.
+  Track UUID: a5338d88-e6b0-4229-b29c-a30160075e48.
+  Associated hole-clearance and solder-mask errors; BT1 ground unconnected.
+  BT1 is still an extra footprint relative to the schematic.
+No ordinary clearance or minimum-track-width errors were reported,
+because the default 0.20 mm width rule is not a power-current rule.
+
+REQUIRED NEXT DESIGN WORK
+Resolve the BT1 short / redundant connector cleanup. Establish the motor
+RMS phase-current setting, operating time and battery current budget.
+Resize motor phases, VM12 distribution and battery trunks to that budget;
+check ground copper and power vias. Add appropriate power routing rules,
+refill copper and repeat DRC. Validate voltage drop and heating on the
+assembled board under the selected worst-case load.
+
+EVIDENCE AND SOURCES
+power_path_audit.json: complete path segments, widths and calculations.
+trace_width_geometry.json: every saved-board trace and via grouped by net.
+trace_width_drc.json: full current DRC report.
+schematic_netlist.xml: exported schematic connections.
+power_trace_review.png: annotated power-routing overview.
+tools/audit_power_paths.py: reproducible read-only calculations.
+
+Current/thermal fit:
+https://gitlab.com/kicad/code/kicad/-/raw/master/pcb_calculator/tracks_width_versus_current_formula.md
+Voltage spacing / calculator reference:
+https://docs.kicad.org/10.0/en/pcb_calculator/pcb_calculator.html
+https://docs.kicad.org/master/en/pcb_calculator/pcb_calculator.pdf
+Boost regulator ratings and power balance:
+https://www.pololu.com/product/2895
+TMC2209 current guidance (not a guaranteed assembled-module rating):
+https://www.analog.com/media/en/technical-documentation/data-sheets/TMC2209_datasheet_rev1.09.pdf
+Charger capability:
+https://www.adafruit.com/product/4755

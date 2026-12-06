@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "CoopCarrier")(type "KiCad")(uri "${KIPRJMOD}/CoopCarrier.pretty")(options "")(descr "Coop carrier custom footprints"))
+)

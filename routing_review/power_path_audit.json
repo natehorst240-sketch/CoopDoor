@@ -1,0 +1,1573 @@
+{
+  "copper_mm": 0.035,
+  "model": "Brooks/Adam IPC-2152 outer-layer fit",
+  "assumptions": "Isolated traces; no credit for nearby pours. DC cold-copper resistance; nominal 25 um via plating.",
+  "paths": [
+    {
+      "net": "/PACK_PLUS",
+      "start": [
+        "J1",
+        "1"
+      ],
+      "finish": [
+        "F1",
+        "1"
+      ],
+      "resistance_ohm": 0.015257000206239225,
+      "length_mm": 24.836977079924328,
+      "min_width_mm": 0.8,
+      "segments": [
+        {
+          "uuid": "60b951c9-89d0-43c5-8172-e69c4fc98f4c",
+          "width_mm": 0.8,
+          "length_mm": 4.041115254481119,
+          "layer": "F.Cu",
+          "start_mm": [
+            40.5175,
+            99.26
+          ],
+          "end_mm": [
+            43.375,
+            96.4025
+          ]
+        },
+        {
+          "uuid": "d2fd1162-0887-44df-a807-1229abdd4eb7",
+          "width_mm": 0.8,
+          "length_mm": 11.6875,
+          "layer": "F.Cu",
+          "start_mm": [
+            28.83,
+            99.26
+          ],
+          "end_mm": [
+            40.5175,
+            99.26
+          ]
+        },
+        {
+          "uuid": "9bdf5084-93b1-4886-b631-639fc9350872",
+          "width_mm": 0.8,
+          "length_mm": 5.508361825443205,
+          "layer": "F.Cu",
+          "start_mm": [
+            24.935,
+            95.365
+          ],
+          "end_mm": [
+            28.83,
+            99.26
+          ]
+        },
+        {
+          "uuid": "c2fa1009-3958-4a02-b831-a5ab58fc580e",
+          "width_mm": 0.8,
+          "length_mm": 3.6,
+          "layer": "F.Cu",
+          "start_mm": [
+            21.335,
+            95.365
+          ],
+          "end_mm": [
+            24.935,
+            95.365
+          ]
+        }
+      ]
+    },
+    {
+      "net": "/VBAT",
+      "start": [
+        "F1",
+        "2"
+      ],
+      "finish": [
+        "Q1",
+        "1"
+      ],
+      "resistance_ohm": 0.008579825925875705,
+      "length_mm": 20.950737725975564,
+      "min_width_mm": 1.2,
+      "segments": [
+        {
+          "uuid": "e42d5d48-0a09-4793-8331-e6c138c2a6bf",
+          "width_mm": 1.2,
+          "length_mm": 3.63,
+          "layer": "F.Cu",
+          "start_mm": [
+            27.625,
+            91.965
+          ],
+          "end_mm": [
+            31.255,
+            91.965
+          ]
+        },
+        {
+          "uuid": "29dfd0d6-49b9-4005-bcda-6b11aaed2cf4",
+          "width_mm": 1.2,
+          "length_mm": 4.108290398693841,
+          "layer": "F.Cu",
+          "start_mm": [
+            24.72,
+            89.06
+          ],
+          "end_mm": [
+            27.625,
+            91.965
+          ]
+        },
+        {
+          "uuid": "e3b502e0-df72-4b22-bc83-9994d76e1e91",
+          "width_mm": 1.2,
+          "length_mm": 7.39,
+          "layer": "F.Cu",
+          "start_mm": [
+            17.33,
+            89.06
+          ],
+          "end_mm": [
+            24.72,
+            89.06
+          ]
+        },
+        {
+          "uuid": "480e8174-e161-41f7-ad42-25d87ec821cf",
+          "width_mm": 1.2,
+          "length_mm": 2.4324473272817233,
+          "layer": "F.Cu",
+          "start_mm": [
+            15.61,
+            87.34
+          ],
+          "end_mm": [
+            17.33,
+            89.06
+          ]
+        },
+        {
+          "uuid": "34774cbe-4af0-44cf-9352-d3f95e24484a",
+          "width_mm": 1.2,
+          "length_mm": 2.12,
+          "layer": "F.Cu",
+          "start_mm": [
+            15.61,
+            85.22
+          ],
+          "end_mm": [
+            15.61,
+            87.34
+          ]
+        },
+        {
+          "uuid": "b8dc83c1-000c-471a-886b-8d676885213f",
+          "width_mm": 1.2,
+          "length_mm": 1.27,
+          "layer": "F.Cu",
+          "start_mm": [
+            14.34,
+            85.22
+          ],
+          "end_mm": [
+            16.88,
+            85.22
+          ]
+        }
+      ]
+    },
+    {
+      "net": "/VBAT",
+      "start": [
+        "F1",
+        "2"
+      ],
+      "finish": [
+        "A1",
+        "5"
+      ],
+      "resistance_ohm": 0.022752995473803203,
+      "length_mm": 55.55964011044968,
+      "min_width_mm": 1.2,
+      "segments": [
+        {
+          "uuid": "e42d5d48-0a09-4793-8331-e6c138c2a6bf",
+          "width_mm": 1.2,
+          "length_mm": 3.63,
+          "layer": "F.Cu",
+          "start_mm": [
+            27.625,
+            91.965
+          ],
+          "end_mm": [
+            31.255,
+            91.965
+          ]
+        },
+        {
+          "uuid": "29dfd0d6-49b9-4005-bcda-6b11aaed2cf4",
+          "width_mm": 1.2,
+          "length_mm": 4.108290398693841,
+          "layer": "F.Cu",
+          "start_mm": [
+            24.72,
+            89.06
+          ],
+          "end_mm": [
+            27.625,
+            91.965
+          ]
+        },
+        {
+          "uuid": "e3b502e0-df72-4b22-bc83-9994d76e1e91",
+          "width_mm": 1.2,
+          "length_mm": 7.39,
+          "layer": "F.Cu",
+          "start_mm": [
+            17.33,
+            89.06
+          ],
+          "end_mm": [
+            24.72,
+            89.06
+          ]
+        },
+        {
+          "uuid": "480e8174-e161-41f7-ad42-25d87ec821cf",
+          "width_mm": 1.2,
+          "length_mm": 2.4324473272817233,
+          "layer": "F.Cu",
+          "start_mm": [
+            15.61,
+            87.34
+          ],
+          "end_mm": [
+            17.33,
+            89.06
+          ]
+        },
+        {
+          "uuid": "34774cbe-4af0-44cf-9352-d3f95e24484a",
+          "width_mm": 1.2,
+          "length_mm": 2.12,
+          "layer": "F.Cu",
+          "start_mm": [
+            15.61,
+            85.22
+          ],
+          "end_mm": [
+            15.61,
+            87.34
+          ]
+        },
+        {
+          "uuid": "b8dc83c1-000c-471a-886b-8d676885213f",
+          "width_mm": 1.2,
+          "length_mm": 1.27,
+          "layer": "F.Cu",
+          "start_mm": [
+            14.34,
+            85.22
+          ],
+          "end_mm": [
+            16.88,
+            85.22
+          ]
+        },
+        {
+          "uuid": "b97c77e5-a7c5-4cd1-b05b-3429d2d24379",
+          "width_mm": 1.2,
+          "length_mm": 1.07,
+          "layer": "F.Cu",
+          "start_mm": [
+            16.88,
+            85.22
+          ],
+          "end_mm": [
+            16.88,
+            84.15
+          ]
+        },
+        {
+          "uuid": "e15e4064-b4c6-460d-8633-6da797008e52",
+          "width_mm": 1.2,
+          "length_mm": 4.002224381515859,
+          "layer": "F.Cu",
+          "start_mm": [
+            16.88,
+            84.15
+          ],
+          "end_mm": [
+            19.71,
+            81.32
+          ]
+        },
+        {
+          "uuid": "a4765418-bfe2-449e-b0b4-aacee3fdcc4b",
+          "width_mm": 1.2,
+          "length_mm": 0.5375,
+          "layer": "F.Cu",
+          "start_mm": [
+            19.71,
+            81.32
+          ],
+          "end_mm": [
+            20.2475,
+            81.32
+          ]
+        },
+        {
+          "uuid": "6e61012e-a4aa-46ee-ac10-7c5faebc91dc",
+          "width_mm": 1.2,
+          "length_mm": 5.9375,
+          "layer": "F.Cu",
+          "start_mm": [
+            20.2475,
+            81.32
+          ],
+          "end_mm": [
+            20.2475,
+            75.3825
+          ]
+        },
+        {
+          "uuid": "673032c7-21e4-43dc-8fcd-f0f712071901",
+          "width_mm": 1.2,
+          "length_mm": 21.01167800295826,
+          "layer": "F.Cu",
+          "start_mm": [
+            20.2475,
+            75.3825
+          ],
+          "end_mm": [
+            35.105,
+            60.525
+          ]
+        },
+        {
+          "uuid": "a9776267-6dc7-47ae-b5e9-375b9ad2a278",
+          "width_mm": 1.2,
+          "length_mm": 2.05,
+          "layer": "F.Cu",
+          "start_mm": [
+            35.105,
+            60.525
+          ],
+          "end_mm": [
+            35.105,
+            58.475
+          ]
+        }
+      ]
+    },
+    {
+      "net": "/BOOST_IN",
+      "start": [
+        "Q1",
+        "5"
+      ],
+      "finish": [
+        "A2",
+        "1"
+      ],
+      "resistance_ohm": 0.003509139346738809,
+      "length_mm": 8.568828637385465,
+      "min_width_mm": 1.2,
+      "segments": [
+        {
+          "uuid": "b1b184b3-c9d0-43ed-b8c9-90868a986937",
+          "width_mm": 1.2,
+          "length_mm": 3.81,
+          "layer": "F.Cu",
+          "start_mm": [
+            14.34,
+            80.27
+          ],
+          "end_mm": [
+            18.15,
+            80.27
+          ]
+        },
+        {
+          "uuid": "8ef46615-f0ee-4ccc-ab58-59c2817e47b1",
+          "width_mm": 1.2,
+          "length_mm": 4.758828637385466,
+          "layer": "F.Cu",
+          "start_mm": [
+            14.34,
+            79.93
+          ],
+          "end_mm": [
+            10.975,
+            76.565
+          ]
+        }
+      ]
+    },
+    {
+      "net": "/VM12_RAW",
+      "start": [
+        "A2",
+        "4"
+      ],
+      "finish": [
+        "F2",
+        "1"
+      ],
+      "resistance_ohm": 0.006311620656436455,
+      "length_mm": 12.843414126469531,
+      "min_width_mm": 1.0,
+      "segments": [
+        {
+          "uuid": "df4da0de-fd7a-436d-9ad8-3ea3d128d390",
+          "width_mm": 1.0,
+          "length_mm": 1.36,
+          "layer": "B.Cu",
+          "start_mm": [
+            41.455,
+            72.845
+          ],
+          "end_mm": [
+            41.455,
+            71.485
+          ]
+        },
+        {
+          "uuid": "28ebdc96-f15b-496a-965e-8d5c0bafc90d",
+          "width_mm": 1.0,
+          "length_mm": 11.483414126469532,
+          "layer": "B.Cu",
+          "start_mm": [
+            33.335,
+            80.965
+          ],
+          "end_mm": [
+            41.455,
+            72.845
+          ]
+        }
+      ]
+    },
+    {
+      "net": "/VM12",
+      "start": [
+        "F2",
+        "2"
+      ],
+      "finish": [
+        "A4",
+        "J2.1"
+      ],
+      "resistance_ohm": 0.15148242663523395,
+      "length_mm": 72.96416864839203,
+      "min_width_mm": 0.2,
+      "segments": [
+        {
+          "uuid": "2bd33c4b-d5f0-42fc-9014-6172759d611b",
+          "width_mm": 0.3,
+          "length_mm": 2.4819448019647816,
+          "layer": "B.Cu",
+          "start_mm": [
+            41.5,
+            86.12
+          ],
+          "end_mm": [
+            43.255,
+            84.365
+          ]
+        },
+        {
+          "uuid": "482899f8-b0eb-406f-8396-842cff43691e",
+          "width_mm": 0.3,
+          "length_mm": 16.89,
+          "layer": "B.Cu",
+          "start_mm": [
+            41.5,
+            103.01
+          ],
+          "end_mm": [
+            41.5,
+            86.12
+          ]
+        },
+        {
+          "via": "12bca25c-ab00-4a19-8492-9dc6963f0c60"
+        },
+        {
+          "uuid": "6ab45200-c163-4205-b201-300f94cc72d2",
+          "width_mm": 0.3,
+          "length_mm": 0.13,
+          "layer": "F.Cu",
+          "start_mm": [
+            41.5,
+            103.14
+          ],
+          "end_mm": [
+            41.5,
+            103.01
+          ]
+        },
+        {
+          "uuid": "24447b04-235c-49fc-b441-8c4051893d01",
+          "width_mm": 0.3,
+          "length_mm": 3.4718942956259484,
+          "layer": "F.Cu",
+          "start_mm": [
+            39.045,
+            105.595
+          ],
+          "end_mm": [
+            41.5,
+            103.14
+          ]
+        },
+        {
+          "uuid": "057132b3-73ba-41e4-adba-85f63cc9d5c8",
+          "width_mm": 0.3,
+          "length_mm": 2.2805,
+          "layer": "F.Cu",
+          "start_mm": [
+            41.3255,
+            105.595
+          ],
+          "end_mm": [
+            39.045,
+            105.595
+          ]
+        },
+        {
+          "uuid": "8d777191-f73f-4349-978e-cb7fec287877",
+          "width_mm": 0.3,
+          "length_mm": 10.422400407295816,
+          "layer": "F.Cu",
+          "start_mm": [
+            48.695,
+            112.965
+          ],
+          "end_mm": [
+            41.3255,
+            105.595
+          ]
+        },
+        {
+          "uuid": "67f1c76a-9f46-4b6a-91cc-bbe1161599c8",
+          "width_mm": 0.2,
+          "length_mm": 6.083098217191631,
+          "layer": "F.Cu",
+          "start_mm": [
+            52.9964,
+            108.6636
+          ],
+          "end_mm": [
+            48.695,
+            112.965
+          ]
+        },
+        {
+          "uuid": "d207d9bd-4813-4bd0-baeb-5d4fa0bf6579",
+          "width_mm": 0.2,
+          "length_mm": 17.7579,
+          "layer": "F.Cu",
+          "start_mm": [
+            70.7543,
+            108.6636
+          ],
+          "end_mm": [
+            52.9964,
+            108.6636
+          ]
+        },
+        {
+          "uuid": "91e37039-ed10-4181-83fb-064f36994de7",
+          "width_mm": 0.2,
+          "length_mm": 1.4095466576172637,
+          "layer": "F.Cu",
+          "start_mm": [
+            71.751,
+            107.6669
+          ],
+          "end_mm": [
+            70.7543,
+            108.6636
+          ]
+        },
+        {
+          "uuid": "22c4ba5d-fb67-4f00-ac45-3ba1fee9e36f",
+          "width_mm": 0.2,
+          "length_mm": 1.9782,
+          "layer": "F.Cu",
+          "start_mm": [
+            71.751,
+            105.6887
+          ],
+          "end_mm": [
+            71.751,
+            107.6669
+          ]
+        },
+        {
+          "via": "277134b0-5abc-4112-bfa4-3385cfa394c9"
+        },
+        {
+          "uuid": "9af651a5-15a1-44d6-8bfe-71b4b3af20e4",
+          "width_mm": 0.2,
+          "length_mm": 6.9186,
+          "layer": "B.Cu",
+          "start_mm": [
+            71.751,
+            105.6887
+          ],
+          "end_mm": [
+            71.751,
+            112.6073
+          ]
+        },
+        {
+          "uuid": "e40b6795-8f9d-4393-bf38-826136e3ad54",
+          "width_mm": 0.2,
+          "length_mm": 1.9883842686965718,
+          "layer": "B.Cu",
+          "start_mm": [
+            71.751,
+            112.6073
+          ],
+          "end_mm": [
+            70.345,
+            114.0133
+          ]
+        },
+        {
+          "uuid": "3a634ba4-680b-49e6-887a-261821cf9417",
+          "width_mm": 0.2,
+          "length_mm": 1.1517,
+          "layer": "B.Cu",
+          "start_mm": [
+            70.345,
+            115.165
+          ],
+          "end_mm": [
+            70.345,
+            114.0133
+          ]
+        }
+      ]
+    },
+    {
+      "net": "/VM12",
+      "start": [
+        "F2",
+        "2"
+      ],
+      "finish": [
+        "A5",
+        "J2.1"
+      ],
+      "resistance_ohm": 0.08502239838702638,
+      "length_mm": 51.69452125081707,
+      "min_width_mm": 0.3,
+      "segments": [
+        {
+          "uuid": "2bd33c4b-d5f0-42fc-9014-6172759d611b",
+          "width_mm": 0.3,
+          "length_mm": 2.4819448019647816,
+          "layer": "B.Cu",
+          "start_mm": [
+            41.5,
+            86.12
+          ],
+          "end_mm": [
+            43.255,
+            84.365
+          ]
+        },
+        {
+          "uuid": "482899f8-b0eb-406f-8396-842cff43691e",
+          "width_mm": 0.3,
+          "length_mm": 16.89,
+          "layer": "B.Cu",
+          "start_mm": [
+            41.5,
+            103.01
+          ],
+          "end_mm": [
+            41.5,
+            86.12
+          ]
+        },
+        {
+          "via": "12bca25c-ab00-4a19-8492-9dc6963f0c60"
+        },
+        {
+          "uuid": "6ab45200-c163-4205-b201-300f94cc72d2",
+          "width_mm": 0.3,
+          "length_mm": 0.13,
+          "layer": "F.Cu",
+          "start_mm": [
+            41.5,
+            103.14
+          ],
+          "end_mm": [
+            41.5,
+            103.01
+          ]
+        },
+        {
+          "uuid": "24447b04-235c-49fc-b441-8c4051893d01",
+          "width_mm": 0.3,
+          "length_mm": 3.4718942956259484,
+          "layer": "F.Cu",
+          "start_mm": [
+            39.045,
+            105.595
+          ],
+          "end_mm": [
+            41.5,
+            103.14
+          ]
+        },
+        {
+          "uuid": "057132b3-73ba-41e4-adba-85f63cc9d5c8",
+          "width_mm": 0.3,
+          "length_mm": 2.2805,
+          "layer": "F.Cu",
+          "start_mm": [
+            41.3255,
+            105.595
+          ],
+          "end_mm": [
+            39.045,
+            105.595
+          ]
+        },
+        {
+          "uuid": "8d777191-f73f-4349-978e-cb7fec287877",
+          "width_mm": 0.3,
+          "length_mm": 10.422400407295816,
+          "layer": "F.Cu",
+          "start_mm": [
+            48.695,
+            112.965
+          ],
+          "end_mm": [
+            41.3255,
+            105.595
+          ]
+        },
+        {
+          "uuid": "d857157d-5a44-4214-9362-2d353635b010",
+          "width_mm": 0.3,
+          "length_mm": 2.87,
+          "layer": "F.Cu",
+          "start_mm": [
+            48.695,
+            115.835
+          ],
+          "end_mm": [
+            48.695,
+            112.965
+          ]
+        },
+        {
+          "uuid": "ebe2c2f9-3ed1-48cd-b3c2-fdf503003bdc",
+          "width_mm": 0.3,
+          "length_mm": 0.07778174593052022,
+          "layer": "F.Cu",
+          "start_mm": [
+            48.64,
+            115.89
+          ],
+          "end_mm": [
+            48.695,
+            115.835
+          ]
+        },
+        {
+          "uuid": "ed25f0dc-caf9-46b5-9d1b-17357c3434dc",
+          "width_mm": 0.3,
+          "length_mm": 13.07,
+          "layer": "F.Cu",
+          "start_mm": [
+            35.57,
+            115.89
+          ],
+          "end_mm": [
+            48.64,
+            115.89
+          ]
+        }
+      ]
+    },
+    {
+      "net": "/L_A2",
+      "start": [
+        "A4",
+        "J2.3"
+      ],
+      "finish": [
+        "J3",
+        "2"
+      ],
+      "resistance_ohm": 0.04365192396095616,
+      "length_mm": 17.765317891086816,
+      "min_width_mm": 0.2,
+      "segments": [
+        {
+          "uuid": "cd681bf0-c5a9-4935-a95a-a214eb852d3f",
+          "width_mm": 0.2,
+          "length_mm": 4.758828637385466,
+          "layer": "F.Cu",
+          "start_mm": [
+            68.63,
+            111.8
+          ],
+          "end_mm": [
+            65.265,
+            115.165
+          ]
+        },
+        {
+          "uuid": "e3771005-6e14-4691-a35f-31bdddf46b16",
+          "width_mm": 0.2,
+          "length_mm": 9.0002,
+          "layer": "F.Cu",
+          "start_mm": [
+            77.6302,
+            111.8
+          ],
+          "end_mm": [
+            68.63,
+            111.8
+          ]
+        },
+        {
+          "uuid": "04ec0712-7595-4037-b97b-48d58de2988a",
+          "width_mm": 0.2,
+          "length_mm": 2.4226892537013494,
+          "layer": "F.Cu",
+          "start_mm": [
+            79.3433,
+            113.5131
+          ],
+          "end_mm": [
+            77.6302,
+            111.8
+          ]
+        },
+        {
+          "uuid": "499e7ae2-2c9c-4aaf-9ad8-82751213b572",
+          "width_mm": 0.2,
+          "length_mm": 0.4319,
+          "layer": "F.Cu",
+          "start_mm": [
+            79.3433,
+            113.945
+          ],
+          "end_mm": [
+            79.3433,
+            113.5131
+          ]
+        },
+        {
+          "uuid": "73c62c87-15bb-4d2f-a2d8-f2031f4be0a9",
+          "width_mm": 0.2,
+          "length_mm": 1.1517,
+          "layer": "F.Cu",
+          "start_mm": [
+            80.495,
+            113.945
+          ],
+          "end_mm": [
+            79.3433,
+            113.945
+          ]
+        }
+      ]
+    },
+    {
+      "net": "/L_A1",
+      "start": [
+        "A4",
+        "J2.4"
+      ],
+      "finish": [
+        "J3",
+        "1"
+      ],
+      "resistance_ohm": 0.05630991203047172,
+      "length_mm": 22.91682466356408,
+      "min_width_mm": 0.2,
+      "segments": [
+        {
+          "uuid": "abc1209f-7595-40b4-b89d-ebc012ca97f2",
+          "width_mm": 0.2,
+          "length_mm": 5.381082604829627,
+          "layer": "F.Cu",
+          "start_mm": [
+            66.53,
+            111.36
+          ],
+          "end_mm": [
+            62.725,
+            115.165
+          ]
+        },
+        {
+          "uuid": "1f09440a-01fb-443d-9345-b9fe2c36cb38",
+          "width_mm": 0.2,
+          "length_mm": 13.88,
+          "layer": "F.Cu",
+          "start_mm": [
+            80.41,
+            111.36
+          ],
+          "end_mm": [
+            66.53,
+            111.36
+          ]
+        },
+        {
+          "uuid": "3e9a0891-f5b3-404a-8297-1974c366f08b",
+          "width_mm": 0.2,
+          "length_mm": 3.6557420587344507,
+          "layer": "F.Cu",
+          "start_mm": [
+            82.995,
+            113.945
+          ],
+          "end_mm": [
+            80.41,
+            111.36
+          ]
+        }
+      ]
+    },
+    {
+      "net": "/L_B1",
+      "start": [
+        "A4",
+        "J2.5"
+      ],
+      "finish": [
+        "J3",
+        "3"
+      ],
+      "resistance_ohm": 0.087381988742412,
+      "length_mm": 35.562437278888616,
+      "min_width_mm": 0.2,
+      "segments": [
+        {
+          "uuid": "63ea0c0d-6c6b-4747-9ee7-6669f6bfdb90",
+          "width_mm": 0.2,
+          "length_mm": 6.300321420372139,
+          "layer": "F.Cu",
+          "start_mm": [
+            60.185,
+            115.165
+          ],
+          "end_mm": [
+            64.64,
+            110.71
+          ]
+        },
+        {
+          "uuid": "92313e2b-34ca-4faf-8e80-630455dc0830",
+          "width_mm": 0.2,
+          "length_mm": 17.2313,
+          "layer": "F.Cu",
+          "start_mm": [
+            64.64,
+            110.71
+          ],
+          "end_mm": [
+            81.8713,
+            110.71
+          ]
+        },
+        {
+          "uuid": "5426e021-6828-4484-89ef-e1eaa41e9029",
+          "width_mm": 0.2,
+          "length_mm": 3.2782884589370718,
+          "layer": "F.Cu",
+          "start_mm": [
+            81.8713,
+            110.71
+          ],
+          "end_mm": [
+            84.1894,
+            113.0281
+          ]
+        },
+        {
+          "uuid": "5da54bed-33fe-4cad-a99c-29c95f322963",
+          "width_mm": 0.2,
+          "length_mm": 1.8789,
+          "layer": "F.Cu",
+          "start_mm": [
+            84.1894,
+            113.0281
+          ],
+          "end_mm": [
+            84.1894,
+            114.907
+          ]
+        },
+        {
+          "uuid": "90f33305-d29c-409f-be8f-f3517d01fa9f",
+          "width_mm": 0.2,
+          "length_mm": 0.4792769762882419,
+          "layer": "F.Cu",
+          "start_mm": [
+            84.1894,
+            114.907
+          ],
+          "end_mm": [
+            83.8505,
+            115.2459
+          ]
+        },
+        {
+          "uuid": "8a67f41e-adb5-4eb6-8435-cf9a6136dbe0",
+          "width_mm": 0.2,
+          "length_mm": 4.5546,
+          "layer": "F.Cu",
+          "start_mm": [
+            83.8505,
+            115.2459
+          ],
+          "end_mm": [
+            79.2959,
+            115.2459
+          ]
+        },
+        {
+          "uuid": "f96cba61-4c43-4a61-9606-be96dfd6440a",
+          "width_mm": 0.2,
+          "length_mm": 1.8397504232911592,
+          "layer": "F.Cu",
+          "start_mm": [
+            79.2959,
+            115.2459
+          ],
+          "end_mm": [
+            77.995,
+            113.945
+          ]
+        }
+      ]
+    },
+    {
+      "net": "/L_B2",
+      "start": [
+        "A4",
+        "J2.6"
+      ],
+      "finish": [
+        "J3",
+        "4"
+      ],
+      "resistance_ohm": 0.04744605273277775,
+      "length_mm": 19.309440065665363,
+      "min_width_mm": 0.2,
+      "segments": [
+        {
+          "uuid": "089196b8-91a6-4135-acba-2280e690a0c4",
+          "width_mm": 0.2,
+          "length_mm": 1.6287497597850935,
+          "layer": "F.Cu",
+          "start_mm": [
+            57.645,
+            115.165
+          ],
+          "end_mm": [
+            58.7967,
+            116.3167
+          ]
+        },
+        {
+          "uuid": "589d7bad-29b2-4799-bca3-3d67b9fbe5b4",
+          "width_mm": 0.2,
+          "length_mm": 12.5233,
+          "layer": "F.Cu",
+          "start_mm": [
+            58.7967,
+            116.3167
+          ],
+          "end_mm": [
+            71.32,
+            116.3167
+          ]
+        },
+        {
+          "uuid": "1a23e7c0-b04b-46d3-94a8-4681ba046095",
+          "width_mm": 0.2,
+          "length_mm": 3.3540903058802694,
+          "layer": "F.Cu",
+          "start_mm": [
+            71.32,
+            116.3167
+          ],
+          "end_mm": [
+            73.6917,
+            113.945
+          ]
+        },
+        {
+          "uuid": "fe3c76b1-58c0-4ad9-8c69-b9eedab1cccf",
+          "width_mm": 0.2,
+          "length_mm": 1.8033,
+          "layer": "F.Cu",
+          "start_mm": [
+            73.6917,
+            113.945
+          ],
+          "end_mm": [
+            75.495,
+            113.945
+          ]
+        }
+      ]
+    },
+    {
+      "net": "/R_A2",
+      "start": [
+        "A5",
+        "J2.3"
+      ],
+      "finish": [
+        "J4",
+        "2"
+      ],
+      "resistance_ohm": 0.02957570549720129,
+      "length_mm": 18.05493649538451,
+      "min_width_mm": 0.3,
+      "segments": [
+        {
+          "uuid": "927f9575-6ff5-42dc-a35a-ed68e6feeee0",
+          "width_mm": 0.3,
+          "length_mm": 2.9203510063004416,
+          "layer": "B.Cu",
+          "start_mm": [
+            31.83,
+            112.84
+          ],
+          "end_mm": [
+            29.765,
+            114.905
+          ]
+        },
+        {
+          "uuid": "43bd5cf6-76dd-44af-abb1-7b57d95918c3",
+          "width_mm": 0.3,
+          "length_mm": 3.09,
+          "layer": "B.Cu",
+          "start_mm": [
+            34.92,
+            112.84
+          ],
+          "end_mm": [
+            31.83,
+            112.84
+          ]
+        },
+        {
+          "uuid": "0f955862-36c3-43e4-bf66-1637882301a7",
+          "width_mm": 0.3,
+          "length_mm": 4.143645737753169,
+          "layer": "B.Cu",
+          "start_mm": [
+            37.85,
+            115.77
+          ],
+          "end_mm": [
+            34.92,
+            112.84
+          ]
+        },
+        {
+          "uuid": "e0aba675-0bcb-4dbf-bba6-40209ec2fa3f",
+          "width_mm": 0.3,
+          "length_mm": 5.32,
+          "layer": "B.Cu",
+          "start_mm": [
+            43.17,
+            115.77
+          ],
+          "end_mm": [
+            37.85,
+            115.77
+          ]
+        },
+        {
+          "uuid": "f89df1af-c054-4697-99a3-ce5ab4668359",
+          "width_mm": 0.3,
+          "length_mm": 2.5809397513308987,
+          "layer": "B.Cu",
+          "start_mm": [
+            44.995,
+            113.945
+          ],
+          "end_mm": [
+            43.17,
+            115.77
+          ]
+        }
+      ]
+    },
+    {
+      "net": "/R_A1",
+      "start": [
+        "A5",
+        "J2.4"
+      ],
+      "finish": [
+        "J4",
+        "1"
+      ],
+      "resistance_ohm": 0.03583006776817168,
+      "length_mm": 21.87300648638388,
+      "min_width_mm": 0.3,
+      "segments": [
+        {
+          "uuid": "8f86f534-e97a-4f8b-9654-eed686cc4a72",
+          "width_mm": 0.3,
+          "length_mm": 3.5991735162395266,
+          "layer": "F.Cu",
+          "start_mm": [
+            29.77,
+            112.62
+          ],
+          "end_mm": [
+            27.225,
+            115.165
+          ]
+        },
+        {
+          "uuid": "b3f7f96b-86cd-4a69-87a1-c96399ce03c4",
+          "width_mm": 0.3,
+          "length_mm": 16.4,
+          "layer": "F.Cu",
+          "start_mm": [
+            46.17,
+            112.62
+          ],
+          "end_mm": [
+            29.77,
+            112.62
+          ]
+        },
+        {
+          "uuid": "00b4511c-c8f1-49c1-bbb7-bf2f4047bac3",
+          "width_mm": 0.3,
+          "length_mm": 1.873832970144351,
+          "layer": "F.Cu",
+          "start_mm": [
+            47.495,
+            113.945
+          ],
+          "end_mm": [
+            46.17,
+            112.62
+          ]
+        }
+      ]
+    },
+    {
+      "net": "/R_B1",
+      "start": [
+        "A5",
+        "J2.5"
+      ],
+      "finish": [
+        "J4",
+        "3"
+      ],
+      "resistance_ohm": 0.03503388964699812,
+      "length_mm": 21.386967517062807,
+      "min_width_mm": 0.3,
+      "segments": [
+        {
+          "uuid": "f875a01d-e640-4af7-b4d0-60e73e37db4a",
+          "width_mm": 0.3,
+          "length_mm": 4.985102807365161,
+          "layer": "B.Cu",
+          "start_mm": [
+            28.21,
+            111.64
+          ],
+          "end_mm": [
+            24.685,
+            115.165
+          ]
+        },
+        {
+          "uuid": "454ef180-cd9a-4e04-ba02-9c8dbb5bdd18",
+          "width_mm": 0.3,
+          "length_mm": 7.76,
+          "layer": "B.Cu",
+          "start_mm": [
+            35.97,
+            111.64
+          ],
+          "end_mm": [
+            28.21,
+            111.64
+          ]
+        },
+        {
+          "uuid": "0aa69722-c47f-47df-8ad1-752175e4e2e6",
+          "width_mm": 0.3,
+          "length_mm": 0.11,
+          "layer": "B.Cu",
+          "start_mm": [
+            35.97,
+            111.75
+          ],
+          "end_mm": [
+            35.97,
+            111.64
+          ]
+        },
+        {
+          "uuid": "3a05d6db-ece8-44b2-a67a-bc74cabb6c16",
+          "width_mm": 0.3,
+          "length_mm": 4.978031739553294,
+          "layer": "B.Cu",
+          "start_mm": [
+            39.49,
+            115.27
+          ],
+          "end_mm": [
+            35.97,
+            111.75
+          ]
+        },
+        {
+          "uuid": "b38bea68-5a00-493b-ab9a-247e1219a9ea",
+          "width_mm": 0.3,
+          "length_mm": 1.68,
+          "layer": "B.Cu",
+          "start_mm": [
+            41.17,
+            115.27
+          ],
+          "end_mm": [
+            39.49,
+            115.27
+          ]
+        },
+        {
+          "uuid": "50fccee2-2107-4c24-abc3-522d58951e1d",
+          "width_mm": 0.3,
+          "length_mm": 1.873832970144351,
+          "layer": "B.Cu",
+          "start_mm": [
+            42.495,
+            113.945
+          ],
+          "end_mm": [
+            41.17,
+            115.27
+          ]
+        }
+      ]
+    },
+    {
+      "net": "/R_B2",
+      "start": [
+        "A5",
+        "J2.6"
+      ],
+      "finish": [
+        "J4",
+        "4"
+      ],
+      "resistance_ohm": 0.03494965656820938,
+      "length_mm": 21.335546160825498,
+      "min_width_mm": 0.3,
+      "segments": [
+        {
+          "uuid": "13b57ece-094f-4cce-8c4c-14d508442e08",
+          "width_mm": 0.3,
+          "length_mm": 6.752869760331529,
+          "layer": "B.Cu",
+          "start_mm": [
+            26.92,
+            110.39
+          ],
+          "end_mm": [
+            22.145,
+            115.165
+          ]
+        },
+        {
+          "uuid": "a649da4b-491b-4090-81c7-d68d3d01d403",
+          "width_mm": 0.3,
+          "length_mm": 9.58,
+          "layer": "B.Cu",
+          "start_mm": [
+            36.5,
+            110.39
+          ],
+          "end_mm": [
+            26.92,
+            110.39
+          ]
+        },
+        {
+          "uuid": "ddbc99d3-b2d1-419c-8cba-c83118acc984",
+          "width_mm": 0.3,
+          "length_mm": 0.0848528137423857,
+          "layer": "B.Cu",
+          "start_mm": [
+            36.56,
+            110.45
+          ],
+          "end_mm": [
+            36.5,
+            110.39
+          ]
+        },
+        {
+          "uuid": "aa0f0659-d61f-4f54-acf7-1fc81869ad25",
+          "width_mm": 0.3,
+          "length_mm": 0.06,
+          "layer": "B.Cu",
+          "start_mm": [
+            36.56,
+            110.51
+          ],
+          "end_mm": [
+            36.56,
+            110.45
+          ]
+        },
+        {
+          "uuid": "4dc7f661-3e35-4b76-9e47-561b4d3b6f79",
+          "width_mm": 0.3,
+          "length_mm": 4.857823586751581,
+          "layer": "B.Cu",
+          "start_mm": [
+            39.995,
+            113.945
+          ],
+          "end_mm": [
+            36.56,
+            110.51
+          ]
+        }
+      ]
+    }
+  ],
+  "screening": [
+    {
+      "width_mm": 0.2,
+      "current_A_10C": 0.8287203613034809,
+      "rise_C_at_2A": 58.24303163017503,
+      "rise_C_at_5A": 364.018947688594
+    },
+    {
+      "width_mm": 0.3,
+      "current_A_10C": 1.0463102585014588,
+      "rise_C_at_2A": 36.53751650989162,
+      "rise_C_at_5A": 228.3594781868226
+    },
+    {
+      "width_mm": 0.4,
+      "current_A_10C": 1.2345260454646987,
+      "rise_C_at_2A": 26.24577960027624,
+      "rise_C_at_5A": 164.03612250172648
+    },
+    {
+      "width_mm": 0.8,
+      "current_A_10C": 1.839045627566754,
+      "rise_C_at_2A": 11.827010503165427,
+      "rise_C_at_5A": 73.91881564478392
+    },
+    {
+      "width_mm": 1,
+      "current_A_10C": 2.09081574490885,
+      "rise_C_at_2A": 9.150155350353314,
+      "rise_C_at_5A": 57.18847093970821
+    },
+    {
+      "width_mm": 1.2,
+      "current_A_10C": 2.321907842289268,
+      "rise_C_at_2A": 7.4194213355162475,
+      "rise_C_at_5A": 46.37138334697654
+    },
+    {
+      "width_mm": 2,
+      "current_A_10C": 3.1146410947328182,
+      "rise_C_at_2A": 4.123290871233444,
+      "rise_C_at_5A": 25.77056794520902
+    },
+    {
+      "width_mm": 2.5,
+      "current_A_10C": 3.541043540732452,
+      "rise_C_at_2A": 3.19004976078966,
+      "rise_C_at_5A": 19.937811004935377
+    },
+    {
+      "width_mm": 4.6,
+      "current_A_10C": 5.028072314104082,
+      "rise_C_at_2A": 1.582183900721499,
+      "rise_C_at_5A": 9.888649379509367
+    }
+  ],
+  "required_widths": [
+    {
+      "current_A": 0.1,
+      "width_mm_10C": 0.005055902322013979,
+      "width_mm_20C": 0.002767154839795724
+    },
+    {
+      "current_A": 0.3,
+      "width_mm_10C": 0.03416447647499932,
+      "width_mm_20C": 0.01869862002975225
+    },
+    {
+      "current_A": 0.5,
+      "width_mm_10C": 0.08306129206155288,
+      "width_mm_20C": 0.04546042262862702
+    },
+    {
+      "current_A": 1,
+      "width_mm_10C": 0.2772867450210222,
+      "width_mm_20C": 0.15176229872069175
+    },
+    {
+      "current_A": 1.4,
+      "width_mm_10C": 0.4978113841055803,
+      "width_mm_20C": 0.2724580288735562
+    },
+    {
+      "current_A": 1.5,
+      "width_mm_10C": 0.5612738098724932,
+      "width_mm_20C": 0.30719176133540826
+    },
+    {
+      "current_A": 2,
+      "width_mm_10C": 0.9256771361969098,
+      "width_mm_20C": 0.5066339902103121
+    },
+    {
+      "current_A": 3,
+      "width_mm_10C": 1.873722210939829,
+      "width_mm_20C": 1.0255102164176177
+    },
+    {
+      "current_A": 5,
+      "width_mm_10C": 4.555427270164099,
+      "width_mm_20C": 2.493238954219091
+    },
+    {
+      "current_A": 7,
+      "width_mm_10C": 8.178333783610066,
+      "width_mm_20C": 4.476098324179391
+    },
+    {
+      "current_A": 9.4,
+      "width_mm_10C": 13.656058761847074,
+      "width_mm_20C": 7.474121667826686
+    }
+  ]
+}

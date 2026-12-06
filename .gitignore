@@ -1,0 +1,23 @@
+# KiCad local state, locks, and automatic backups
+*.kicad_prl
+~*.lck
+*-backups/
+*.bak
+
+# Editor history and temporary/review scratch files
+.history/
+/tmp/
+/_to_delete/
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+
+# Local credentials and environment files
+.env
+.env.*
+!.env.example
+
+# Unavailable older OneDrive placeholders; current final STEP is included
+/coop_carrierrevD.step
+/Review_DRC.rpt

@@ -1,0 +1,17 @@
+Widened 4b151f76-1733-40a3-8a13-118591dfb740 to 0.20 mm
+Widened bcd68a24-3960-4dd7-993a-a67b1b580b2c to 0.20 mm
+Widened dec22d59-ee3d-476a-b982-b4f00dbcb56f to 0.20 mm
+Widened f082228d-2f3f-44ce-8215-eee921ecc0a5 to 0.20 mm
+Widened 0ea9650a-aad2-434d-855a-96ba7de608ce to 0.20 mm
+Widened da9472d4-20ea-465a-aba9-dcc08b62a628 to 0.20 mm
+Set U3.4 thermal gap/spokes to 0.25 mm
+Set U3.7 thermal gap/spokes to 0.25 mm
+Set Q2.2 thermal gap/spokes to 0.25 mm
+Set A4.J2.2 thermal gap/spokes to 0.25 mm
+Set A3.EXT2.12 thermal gap/spokes to 0.25 mm
+Set C5.2 thermal gap/spokes to 0.25 mm
+Removed redundant via 49c2a92b-eef8-43e3-8983-099ffdeaf466
+Removed redundant via bf2a8498-e0b8-4315-98d1-99db80117eeb
+Removed redundant via b614ba93-212f-40d9-bd7b-1188f0c52682
+Removed redundant via 14d6b918-03e7-470c-b420-9ee39a2b2d6f
+Added explicit ground routes for A3.EXT2.12, U3.4/U3.7, and C5.2

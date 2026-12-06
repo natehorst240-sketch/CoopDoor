@@ -1,0 +1,2781 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-05T00:23:04",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning"
+    ],
+    "kicad_version": "10.0.6",
+    "schematic_parity": [],
+    "source": "candidate.kicad_pcb",
+    "unconnected_items": [
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Zone 'GROUND' [/GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": -1.55,
+                        "y": 17.0
+                    },
+                    "uuid": "93534327-35c4-4056-a53a-2c2c2e948220"
+                },
+                {
+                    "description": "PTH pad J2.8 [/GND] of A4",
+                    "pos": {
+                        "x": 52.565,
+                        "y": 115.165
+                    },
+                    "uuid": "6e7e2f3f-e155-4b32-bb4d-bd19d7ea8dee"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        }
+    ],
+    "violations": [
+        {
+            "description": "Clearance violation ( clearance 0.2000 mm; actual 0.1401 mm)",
+            "items": [
+                {
+                    "description": "Via [/UART_RX] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 73.8069,
+                        "y": 68.3036
+                    },
+                    "uuid": "33e14097-ac63-4490-a32b-ad85f51a19e0"
+                },
+                {
+                    "description": "Track [/VM12] on F.Cu, length 15.9735 mm",
+                    "pos": {
+                        "x": 64.65,
+                        "y": 78.79
+                    },
+                    "uuid": "676472b5-486b-403f-8c9f-d55488110cf7"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Items shorting two nets (nets /L_B1 and /L_A1)",
+            "items": [
+                {
+                    "description": "Track [/L_B1] on F.Cu, length 17.2313 mm",
+                    "pos": {
+                        "x": 64.64,
+                        "y": 110.71
+                    },
+                    "uuid": "92313e2b-34ca-4faf-8e80-630455dc0830"
+                },
+                {
+                    "description": "Track [/L_A1] on F.Cu, length 5.3811 mm",
+                    "pos": {
+                        "x": 66.53,
+                        "y": 111.36
+                    },
+                    "uuid": "abc1209f-7595-40b4-b89d-ebc012ca97f2"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets /L_B2 and /L_A1)",
+            "items": [
+                {
+                    "description": "Track [/L_B2] on F.Cu, length 12.5233 mm",
+                    "pos": {
+                        "x": 58.7967,
+                        "y": 116.3167
+                    },
+                    "uuid": "589d7bad-29b2-4799-bca3-3d67b9fbe5b4"
+                },
+                {
+                    "description": "PTH pad J2.4 [/L_A1] of A4",
+                    "pos": {
+                        "x": 62.725,
+                        "y": 115.165
+                    },
+                    "uuid": "d46e8af2-b982-466a-bfce-2845a73fe00a"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets /L_B2 and /VM12)",
+            "items": [
+                {
+                    "description": "Track [/L_B2] on F.Cu, length 3.3541 mm",
+                    "pos": {
+                        "x": 71.32,
+                        "y": 116.3167
+                    },
+                    "uuid": "1a23e7c0-b04b-46d3-94a8-4681ba046095"
+                },
+                {
+                    "description": "PTH pad J2.1 [/VM12] of A4",
+                    "pos": {
+                        "x": 70.345,
+                        "y": 115.165
+                    },
+                    "uuid": "a0759b3f-4cbd-4222-b20d-d15769cdfcc6"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.1517 mm)",
+            "items": [
+                {
+                    "description": "Track [/L_B2] on F.Cu, length 12.5233 mm",
+                    "pos": {
+                        "x": 58.7967,
+                        "y": 116.3167
+                    },
+                    "uuid": "589d7bad-29b2-4799-bca3-3d67b9fbe5b4"
+                },
+                {
+                    "description": "PTH pad J2.4 [/L_A1] of A4",
+                    "pos": {
+                        "x": 62.725,
+                        "y": 115.165
+                    },
+                    "uuid": "d46e8af2-b982-466a-bfce-2845a73fe00a"
+                }
+            ],
+            "severity": "error",
+            "type": "hole_clearance"
+        },
+        {
+            "description": "Items shorting two nets (nets /L_B1 and /L_B2)",
+            "items": [
+                {
+                    "description": "PTH pad J2.5 [/L_B1] of A4",
+                    "pos": {
+                        "x": 60.185,
+                        "y": 115.165
+                    },
+                    "uuid": "05c9bfac-0c4b-4026-a53d-c09c35389c5a"
+                },
+                {
+                    "description": "Track [/L_B2] on F.Cu, length 12.5233 mm",
+                    "pos": {
+                        "x": 58.7967,
+                        "y": 116.3167
+                    },
+                    "uuid": "589d7bad-29b2-4799-bca3-3d67b9fbe5b4"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets /L_A2 and /L_B1)",
+            "items": [
+                {
+                    "description": "PTH pad 2 [/L_A2] of J3",
+                    "pos": {
+                        "x": 80.495,
+                        "y": 113.945
+                    },
+                    "uuid": "6286add8-91e3-463a-89a9-3080d194493b"
+                },
+                {
+                    "description": "Track [/L_B1] on F.Cu, length 4.5546 mm",
+                    "pos": {
+                        "x": 83.8505,
+                        "y": 115.2459
+                    },
+                    "uuid": "8a67f41e-adb5-4eb6-8435-cf9a6136dbe0"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets /L_A1 and /L_B1)",
+            "items": [
+                {
+                    "description": "PTH pad 1 [/L_A1] of J3",
+                    "pos": {
+                        "x": 82.995,
+                        "y": 113.945
+                    },
+                    "uuid": "4709413a-f432-4d6d-8246-1a93751b23e4"
+                },
+                {
+                    "description": "Track [/L_B1] on F.Cu, length 0.4793 mm",
+                    "pos": {
+                        "x": 84.1894,
+                        "y": 114.907
+                    },
+                    "uuid": "90f33305-d29c-409f-be8f-f3517d01fa9f"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.2000 mm; actual 0.0900 mm)",
+            "items": [
+                {
+                    "description": "Track [/L_A2] on F.Cu, length 2.4227 mm",
+                    "pos": {
+                        "x": 79.3433,
+                        "y": 113.5131
+                    },
+                    "uuid": "04ec0712-7595-4037-b97b-48d58de2988a"
+                },
+                {
+                    "description": "Track [/L_B1] on F.Cu, length 17.2313 mm",
+                    "pos": {
+                        "x": 64.64,
+                        "y": 110.71
+                    },
+                    "uuid": "92313e2b-34ca-4faf-8e80-630455dc0830"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.1517 mm)",
+            "items": [
+                {
+                    "description": "Track [/L_B2] on F.Cu, length 12.5233 mm",
+                    "pos": {
+                        "x": 58.7967,
+                        "y": 116.3167
+                    },
+                    "uuid": "589d7bad-29b2-4799-bca3-3d67b9fbe5b4"
+                },
+                {
+                    "description": "PTH pad J2.5 [/L_B1] of A4",
+                    "pos": {
+                        "x": 60.185,
+                        "y": 115.165
+                    },
+                    "uuid": "05c9bfac-0c4b-4026-a53d-c09c35389c5a"
+                }
+            ],
+            "severity": "error",
+            "type": "hole_clearance"
+        },
+        {
+            "description": "Items shorting two nets (nets /L_A1 and /L_B1)",
+            "items": [
+                {
+                    "description": "PTH pad 1 [/L_A1] of J3",
+                    "pos": {
+                        "x": 82.995,
+                        "y": 113.945
+                    },
+                    "uuid": "4709413a-f432-4d6d-8246-1a93751b23e4"
+                },
+                {
+                    "description": "Track [/L_B1] on F.Cu, length 4.5546 mm",
+                    "pos": {
+                        "x": 83.8505,
+                        "y": 115.2459
+                    },
+                    "uuid": "8a67f41e-adb5-4eb6-8435-cf9a6136dbe0"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.2000 mm; actual 0.1517 mm)",
+            "items": [
+                {
+                    "description": "Track [/L_B2] on F.Cu, length 12.5233 mm",
+                    "pos": {
+                        "x": 58.7967,
+                        "y": 116.3167
+                    },
+                    "uuid": "589d7bad-29b2-4799-bca3-3d67b9fbe5b4"
+                },
+                {
+                    "description": "Track [/L_A2] on F.Cu, length 4.7588 mm",
+                    "pos": {
+                        "x": 68.63,
+                        "y": 111.8
+                    },
+                    "uuid": "cd681bf0-c5a9-4935-a95a-a214eb852d3f"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.2000 mm; actual 0.1517 mm)",
+            "items": [
+                {
+                    "description": "Track [/L_B2] on F.Cu, length 12.5233 mm",
+                    "pos": {
+                        "x": 58.7967,
+                        "y": 116.3167
+                    },
+                    "uuid": "589d7bad-29b2-4799-bca3-3d67b9fbe5b4"
+                },
+                {
+                    "description": "Track [/L_A1] on F.Cu, length 5.3811 mm",
+                    "pos": {
+                        "x": 66.53,
+                        "y": 111.36
+                    },
+                    "uuid": "abc1209f-7595-40b4-b89d-ebc012ca97f2"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Items shorting two nets (nets /L_A1 and /L_B1)",
+            "items": [
+                {
+                    "description": "PTH pad 1 [/L_A1] of J3",
+                    "pos": {
+                        "x": 82.995,
+                        "y": 113.945
+                    },
+                    "uuid": "4709413a-f432-4d6d-8246-1a93751b23e4"
+                },
+                {
+                    "description": "Track [/L_B1] on F.Cu, length 3.2783 mm",
+                    "pos": {
+                        "x": 81.8713,
+                        "y": 110.71
+                    },
+                    "uuid": "5426e021-6828-4484-89ef-e1eaa41e9029"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets /L_B2 and /GND)",
+            "items": [
+                {
+                    "description": "Track [/L_B2] on F.Cu, length 12.5233 mm",
+                    "pos": {
+                        "x": 58.7967,
+                        "y": 116.3167
+                    },
+                    "uuid": "589d7bad-29b2-4799-bca3-3d67b9fbe5b4"
+                },
+                {
+                    "description": "PTH pad J2.2 [/GND] of A4",
+                    "pos": {
+                        "x": 67.805,
+                        "y": 115.165
+                    },
+                    "uuid": "c014e2d2-ee33-4830-97c0-001502e48c36"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets /L_A1 and /L_B1)",
+            "items": [
+                {
+                    "description": "PTH pad 1 [/L_A1] of J3",
+                    "pos": {
+                        "x": 82.995,
+                        "y": 113.945
+                    },
+                    "uuid": "4709413a-f432-4d6d-8246-1a93751b23e4"
+                },
+                {
+                    "description": "Track [/L_B1] on F.Cu, length 1.8789 mm",
+                    "pos": {
+                        "x": 84.1894,
+                        "y": 113.0281
+                    },
+                    "uuid": "5da54bed-33fe-4cad-a99c-29c95f322963"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.1517 mm)",
+            "items": [
+                {
+                    "description": "Track [/L_B2] on F.Cu, length 12.5233 mm",
+                    "pos": {
+                        "x": 58.7967,
+                        "y": 116.3167
+                    },
+                    "uuid": "589d7bad-29b2-4799-bca3-3d67b9fbe5b4"
+                },
+                {
+                    "description": "PTH pad J2.2 [/GND] of A4",
+                    "pos": {
+                        "x": 67.805,
+                        "y": 115.165
+                    },
+                    "uuid": "c014e2d2-ee33-4830-97c0-001502e48c36"
+                }
+            ],
+            "severity": "error",
+            "type": "hole_clearance"
+        },
+        {
+            "description": "Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.2194 mm)",
+            "items": [
+                {
+                    "description": "Track [/L_B1] on F.Cu, length 1.8789 mm",
+                    "pos": {
+                        "x": 84.1894,
+                        "y": 113.0281
+                    },
+                    "uuid": "5da54bed-33fe-4cad-a99c-29c95f322963"
+                },
+                {
+                    "description": "PTH pad 1 [/L_A1] of J3",
+                    "pos": {
+                        "x": 82.995,
+                        "y": 113.945
+                    },
+                    "uuid": "4709413a-f432-4d6d-8246-1a93751b23e4"
+                }
+            ],
+            "severity": "error",
+            "type": "hole_clearance"
+        },
+        {
+            "description": "Items shorting two nets (nets /L_A1 and /L_B1)",
+            "items": [
+                {
+                    "description": "Track [/L_A1] on F.Cu, length 3.6557 mm",
+                    "pos": {
+                        "x": 82.995,
+                        "y": 113.945
+                    },
+                    "uuid": "3e9a0891-f5b3-404a-8297-1974c366f08b"
+                },
+                {
+                    "description": "Track [/L_B1] on F.Cu, length 17.2313 mm",
+                    "pos": {
+                        "x": 64.64,
+                        "y": 110.71
+                    },
+                    "uuid": "92313e2b-34ca-4faf-8e80-630455dc0830"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets /L_A2 and /L_B1)",
+            "items": [
+                {
+                    "description": "Track [/L_A2] on F.Cu, length 1.1517 mm",
+                    "pos": {
+                        "x": 80.495,
+                        "y": 113.945
+                    },
+                    "uuid": "73c62c87-15bb-4d2f-a2d8-f2031f4be0a9"
+                },
+                {
+                    "description": "Track [/L_B1] on F.Cu, length 1.8398 mm",
+                    "pos": {
+                        "x": 79.2959,
+                        "y": 115.2459
+                    },
+                    "uuid": "f96cba61-4c43-4a61-9606-be96dfd6440a"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets /L_A1 and /L_A2)",
+            "items": [
+                {
+                    "description": "Track [/L_A1] on F.Cu, length 13.8800 mm",
+                    "pos": {
+                        "x": 80.41,
+                        "y": 111.36
+                    },
+                    "uuid": "1f09440a-01fb-443d-9345-b9fe2c36cb38"
+                },
+                {
+                    "description": "Track [/L_A2] on F.Cu, length 9.0002 mm",
+                    "pos": {
+                        "x": 77.6302,
+                        "y": 111.8
+                    },
+                    "uuid": "e3771005-6e14-4691-a35f-31bdddf46b16"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets /L_A1 and /L_A2)",
+            "items": [
+                {
+                    "description": "Track [/L_A1] on F.Cu, length 13.8800 mm",
+                    "pos": {
+                        "x": 80.41,
+                        "y": 111.36
+                    },
+                    "uuid": "1f09440a-01fb-443d-9345-b9fe2c36cb38"
+                },
+                {
+                    "description": "Track [/L_A2] on F.Cu, length 4.7588 mm",
+                    "pos": {
+                        "x": 68.63,
+                        "y": 111.8
+                    },
+                    "uuid": "cd681bf0-c5a9-4935-a95a-a214eb852d3f"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets /L_B1 and /L_A2)",
+            "items": [
+                {
+                    "description": "PTH pad 3 [/L_B1] of J3",
+                    "pos": {
+                        "x": 77.995,
+                        "y": 113.945
+                    },
+                    "uuid": "647ceafd-4a88-41e1-af43-6044d4a1744f"
+                },
+                {
+                    "description": "Track [/L_A2] on F.Cu, length 1.1517 mm",
+                    "pos": {
+                        "x": 80.495,
+                        "y": 113.945
+                    },
+                    "uuid": "73c62c87-15bb-4d2f-a2d8-f2031f4be0a9"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.2000 mm; actual 0.1944 mm)",
+            "items": [
+                {
+                    "description": "Track [/L_A1] on F.Cu, length 3.6557 mm",
+                    "pos": {
+                        "x": 82.995,
+                        "y": 113.945
+                    },
+                    "uuid": "3e9a0891-f5b3-404a-8297-1974c366f08b"
+                },
+                {
+                    "description": "Track [/L_B1] on F.Cu, length 1.8789 mm",
+                    "pos": {
+                        "x": 84.1894,
+                        "y": 113.0281
+                    },
+                    "uuid": "5da54bed-33fe-4cad-a99c-29c95f322963"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.2000 mm; actual 0.0900 mm)",
+            "items": [
+                {
+                    "description": "Track [/L_B1] on F.Cu, length 17.2313 mm",
+                    "pos": {
+                        "x": 64.64,
+                        "y": 110.71
+                    },
+                    "uuid": "92313e2b-34ca-4faf-8e80-630455dc0830"
+                },
+                {
+                    "description": "Track [/L_A2] on F.Cu, length 9.0002 mm",
+                    "pos": {
+                        "x": 77.6302,
+                        "y": 111.8
+                    },
+                    "uuid": "e3771005-6e14-4691-a35f-31bdddf46b16"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.2000 mm; actual 0.0900 mm)",
+            "items": [
+                {
+                    "description": "Track [/L_B1] on F.Cu, length 17.2313 mm",
+                    "pos": {
+                        "x": 64.64,
+                        "y": 110.71
+                    },
+                    "uuid": "92313e2b-34ca-4faf-8e80-630455dc0830"
+                },
+                {
+                    "description": "Track [/L_A2] on F.Cu, length 4.7588 mm",
+                    "pos": {
+                        "x": 68.63,
+                        "y": 111.8
+                    },
+                    "uuid": "cd681bf0-c5a9-4935-a95a-a214eb852d3f"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Items shorting two nets (nets /L_A2 and /L_B1)",
+            "items": [
+                {
+                    "description": "Track [/L_A2] on F.Cu, length 0.4319 mm",
+                    "pos": {
+                        "x": 79.3433,
+                        "y": 113.945
+                    },
+                    "uuid": "499e7ae2-2c9c-4aaf-9ad8-82751213b572"
+                },
+                {
+                    "description": "Track [/L_B1] on F.Cu, length 1.8398 mm",
+                    "pos": {
+                        "x": 79.2959,
+                        "y": 115.2459
+                    },
+                    "uuid": "f96cba61-4c43-4a61-9606-be96dfd6440a"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets /L_A2 and /L_B1)",
+            "items": [
+                {
+                    "description": "Track [/L_A2] on F.Cu, length 0.4319 mm",
+                    "pos": {
+                        "x": 79.3433,
+                        "y": 113.945
+                    },
+                    "uuid": "499e7ae2-2c9c-4aaf-9ad8-82751213b572"
+                },
+                {
+                    "description": "PTH pad 3 [/L_B1] of J3",
+                    "pos": {
+                        "x": 77.995,
+                        "y": 113.945
+                    },
+                    "uuid": "647ceafd-4a88-41e1-af43-6044d4a1744f"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets /L_A2 and /L_B1)",
+            "items": [
+                {
+                    "description": "Track [/L_A2] on F.Cu, length 2.4227 mm",
+                    "pos": {
+                        "x": 79.3433,
+                        "y": 113.5131
+                    },
+                    "uuid": "04ec0712-7595-4037-b97b-48d58de2988a"
+                },
+                {
+                    "description": "PTH pad 3 [/L_B1] of J3",
+                    "pos": {
+                        "x": 77.995,
+                        "y": 113.945
+                    },
+                    "uuid": "647ceafd-4a88-41e1-af43-6044d4a1744f"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.2000 mm; actual 0.0143 mm)",
+            "items": [
+                {
+                    "description": "Track [/VM12] on F.Cu, length 15.9735 mm",
+                    "pos": {
+                        "x": 64.65,
+                        "y": 78.79
+                    },
+                    "uuid": "676472b5-486b-403f-8c9f-d55488110cf7"
+                },
+                {
+                    "description": "Via [/S_EN_L_N] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 68.1795,
+                        "y": 74.1089
+                    },
+                    "uuid": "fd2a9a75-d7a7-49db-866b-4538a41b5b1c"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.1643 mm)",
+            "items": [
+                {
+                    "description": "Track [/VM12] on F.Cu, length 15.9735 mm",
+                    "pos": {
+                        "x": 64.65,
+                        "y": 78.79
+                    },
+                    "uuid": "676472b5-486b-403f-8c9f-d55488110cf7"
+                },
+                {
+                    "description": "Via [/S_EN_L_N] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 68.1795,
+                        "y": 74.1089
+                    },
+                    "uuid": "fd2a9a75-d7a7-49db-866b-4538a41b5b1c"
+                }
+            ],
+            "severity": "error",
+            "type": "hole_clearance"
+        },
+        {
+            "description": "Items shorting two nets (nets /R_B1 and /R_A2)",
+            "items": [
+                {
+                    "description": "Track [/R_B1] on B.Cu, length 1.6800 mm",
+                    "pos": {
+                        "x": 41.17,
+                        "y": 115.27
+                    },
+                    "uuid": "b38bea68-5a00-493b-ab9a-247e1219a9ea"
+                },
+                {
+                    "description": "Track [/R_A2] on B.Cu, length 5.3200 mm",
+                    "pos": {
+                        "x": 43.17,
+                        "y": 115.77
+                    },
+                    "uuid": "e0aba675-0bcb-4dbf-bba6-40209ec2fa3f"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets /R_B2 and /R_B1)",
+            "items": [
+                {
+                    "description": "PTH pad 4 [/R_B2] of J4",
+                    "pos": {
+                        "x": 39.995,
+                        "y": 113.945
+                    },
+                    "uuid": "40235edc-34ab-4992-8bb3-55876afee67f"
+                },
+                {
+                    "description": "Track [/R_B1] on B.Cu, length 1.6800 mm",
+                    "pos": {
+                        "x": 41.17,
+                        "y": 115.27
+                    },
+                    "uuid": "b38bea68-5a00-493b-ab9a-247e1219a9ea"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets /R_B1 and /R_B2)",
+            "items": [
+                {
+                    "description": "Track [/R_B1] on B.Cu, length 4.9780 mm",
+                    "pos": {
+                        "x": 39.49,
+                        "y": 115.27
+                    },
+                    "uuid": "3a05d6db-ece8-44b2-a67a-bc74cabb6c16"
+                },
+                {
+                    "description": "PTH pad 4 [/R_B2] of J4",
+                    "pos": {
+                        "x": 39.995,
+                        "y": 113.945
+                    },
+                    "uuid": "40235edc-34ab-4992-8bb3-55876afee67f"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets /R_A1 and /R_A2)",
+            "items": [
+                {
+                    "description": "Track [/R_A1] on F.Cu, length 16.4000 mm",
+                    "pos": {
+                        "x": 46.17,
+                        "y": 112.62
+                    },
+                    "uuid": "b3f7f96b-86cd-4a69-87a1-c96399ce03c4"
+                },
+                {
+                    "description": "PTH pad 2 [/R_A2] of J4",
+                    "pos": {
+                        "x": 44.995,
+                        "y": 113.945
+                    },
+                    "uuid": "bae29fa3-1297-477c-92d8-e4bdcb48ca86"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets /R_B1 and /R_A1)",
+            "items": [
+                {
+                    "description": "PTH pad 3 [/R_B1] of J4",
+                    "pos": {
+                        "x": 42.495,
+                        "y": 113.945
+                    },
+                    "uuid": "36813b6e-b51d-4843-ae2c-363725bc3dcf"
+                },
+                {
+                    "description": "Track [/R_A1] on F.Cu, length 16.4000 mm",
+                    "pos": {
+                        "x": 46.17,
+                        "y": 112.62
+                    },
+                    "uuid": "b3f7f96b-86cd-4a69-87a1-c96399ce03c4"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets /R_B1 and /R_A2)",
+            "items": [
+                {
+                    "description": "Track [/R_B1] on B.Cu, length 4.9780 mm",
+                    "pos": {
+                        "x": 39.49,
+                        "y": 115.27
+                    },
+                    "uuid": "3a05d6db-ece8-44b2-a67a-bc74cabb6c16"
+                },
+                {
+                    "description": "Track [/R_A2] on B.Cu, length 5.3200 mm",
+                    "pos": {
+                        "x": 43.17,
+                        "y": 115.77
+                    },
+                    "uuid": "e0aba675-0bcb-4dbf-bba6-40209ec2fa3f"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets /R_B2 and /R_A1)",
+            "items": [
+                {
+                    "description": "PTH pad 4 [/R_B2] of J4",
+                    "pos": {
+                        "x": 39.995,
+                        "y": 113.945
+                    },
+                    "uuid": "40235edc-34ab-4992-8bb3-55876afee67f"
+                },
+                {
+                    "description": "Track [/R_A1] on F.Cu, length 16.4000 mm",
+                    "pos": {
+                        "x": 46.17,
+                        "y": 112.62
+                    },
+                    "uuid": "b3f7f96b-86cd-4a69-87a1-c96399ce03c4"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets /R_B1 and /R_A2)",
+            "items": [
+                {
+                    "description": "Track [/R_B1] on B.Cu, length 1.8738 mm",
+                    "pos": {
+                        "x": 42.495,
+                        "y": 113.945
+                    },
+                    "uuid": "50fccee2-2107-4c24-abc3-522d58951e1d"
+                },
+                {
+                    "description": "Track [/R_A2] on B.Cu, length 5.3200 mm",
+                    "pos": {
+                        "x": 43.17,
+                        "y": 115.77
+                    },
+                    "uuid": "e0aba675-0bcb-4dbf-bba6-40209ec2fa3f"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets /R_A2 and /VM12)",
+            "items": [
+                {
+                    "description": "Track [/R_A2] on B.Cu, length 4.1436 mm",
+                    "pos": {
+                        "x": 37.85,
+                        "y": 115.77
+                    },
+                    "uuid": "0f955862-36c3-43e4-bf66-1637882301a7"
+                },
+                {
+                    "description": "PTH pad J2.1 [/VM12] of A5",
+                    "pos": {
+                        "x": 34.845,
+                        "y": 115.165
+                    },
+                    "uuid": "2875daa2-8e1b-4b08-ad5f-32c105ea5c7b"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.2000 mm; actual 0.1560 mm)",
+            "items": [
+                {
+                    "description": "PTH pad 17 [/DIAG_L] of A4",
+                    "pos": {
+                        "x": 70.345,
+                        "y": 107.545
+                    },
+                    "uuid": "73137425-d0ae-47df-8a2a-12179bb92739"
+                },
+                {
+                    "description": "Track [/VM12] on B.Cu, length 6.9186 mm",
+                    "pos": {
+                        "x": 71.751,
+                        "y": 105.6887
+                    },
+                    "uuid": "9af651a5-15a1-44d6-8bfe-71b4b3af20e4"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.2000 mm; actual 0.0750 mm)",
+            "items": [
+                {
+                    "description": "Track [/VM12] on B.Cu, length 16.8900 mm",
+                    "pos": {
+                        "x": 41.5,
+                        "y": 103.01
+                    },
+                    "uuid": "482899f8-b0eb-406f-8396-842cff43691e"
+                },
+                {
+                    "description": "PTH pad 1 [/PACK_PLUS] of J1",
+                    "pos": {
+                        "x": 43.375,
+                        "y": 96.4025
+                    },
+                    "uuid": "bc39be4f-7ccd-4c6a-9305-df48f3142e83"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Items shorting two nets (nets /R_A1 and /VM12)",
+            "items": [
+                {
+                    "description": "PTH pad 1 [/R_A1] of J4",
+                    "pos": {
+                        "x": 47.495,
+                        "y": 113.945
+                    },
+                    "uuid": "d5da8a0d-a615-4d3f-b6ad-5f0f116979bd"
+                },
+                {
+                    "description": "Track [/VM12] on F.Cu, length 2.8700 mm",
+                    "pos": {
+                        "x": 48.695,
+                        "y": 115.835
+                    },
+                    "uuid": "d857157d-5a44-4214-9362-2d353635b010"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets /DIAG_L and /VM12)",
+            "items": [
+                {
+                    "description": "PTH pad 17 [/DIAG_L] of A4",
+                    "pos": {
+                        "x": 70.345,
+                        "y": 107.545
+                    },
+                    "uuid": "73137425-d0ae-47df-8a2a-12179bb92739"
+                },
+                {
+                    "description": "Track [/VM12] on F.Cu, length 17.7579 mm",
+                    "pos": {
+                        "x": 70.7543,
+                        "y": 108.6636
+                    },
+                    "uuid": "d207d9bd-4813-4bd0-baeb-5d4fa0bf6579"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.2250 mm)",
+            "items": [
+                {
+                    "description": "Track [/VM12] on F.Cu, length 2.8700 mm",
+                    "pos": {
+                        "x": 48.695,
+                        "y": 115.835
+                    },
+                    "uuid": "d857157d-5a44-4214-9362-2d353635b010"
+                },
+                {
+                    "description": "PTH pad 1 [/R_A1] of J4",
+                    "pos": {
+                        "x": 47.495,
+                        "y": 113.945
+                    },
+                    "uuid": "d5da8a0d-a615-4d3f-b6ad-5f0f116979bd"
+                }
+            ],
+            "severity": "error",
+            "type": "hole_clearance"
+        },
+        {
+            "description": "Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.1186 mm)",
+            "items": [
+                {
+                    "description": "Track [/VM12] on F.Cu, length 17.7579 mm",
+                    "pos": {
+                        "x": 70.7543,
+                        "y": 108.6636
+                    },
+                    "uuid": "d207d9bd-4813-4bd0-baeb-5d4fa0bf6579"
+                },
+                {
+                    "description": "PTH pad 17 [/DIAG_L] of A4",
+                    "pos": {
+                        "x": 70.345,
+                        "y": 107.545
+                    },
+                    "uuid": "73137425-d0ae-47df-8a2a-12179bb92739"
+                }
+            ],
+            "severity": "error",
+            "type": "hole_clearance"
+        },
+        {
+            "description": "Items shorting two nets (nets /DIAG_L and /VM12)",
+            "items": [
+                {
+                    "description": "PTH pad 17 [/DIAG_L] of A4",
+                    "pos": {
+                        "x": 70.345,
+                        "y": 107.545
+                    },
+                    "uuid": "73137425-d0ae-47df-8a2a-12179bb92739"
+                },
+                {
+                    "description": "Track [/VM12] on F.Cu, length 1.4095 mm",
+                    "pos": {
+                        "x": 71.751,
+                        "y": 107.6669
+                    },
+                    "uuid": "91e37039-ed10-4181-83fb-064f36994de7"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets /VM12 and /R_A1)",
+            "items": [
+                {
+                    "description": "Track [/VM12] on F.Cu, length 10.4224 mm",
+                    "pos": {
+                        "x": 48.695,
+                        "y": 112.965
+                    },
+                    "uuid": "8d777191-f73f-4349-978e-cb7fec287877"
+                },
+                {
+                    "description": "PTH pad 1 [/R_A1] of J4",
+                    "pos": {
+                        "x": 47.495,
+                        "y": 113.945
+                    },
+                    "uuid": "d5da8a0d-a615-4d3f-b6ad-5f0f116979bd"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.0804 mm)",
+            "items": [
+                {
+                    "description": "Track [/VM12] on F.Cu, length 1.4095 mm",
+                    "pos": {
+                        "x": 71.751,
+                        "y": 107.6669
+                    },
+                    "uuid": "91e37039-ed10-4181-83fb-064f36994de7"
+                },
+                {
+                    "description": "PTH pad 17 [/DIAG_L] of A4",
+                    "pos": {
+                        "x": 70.345,
+                        "y": 107.545
+                    },
+                    "uuid": "73137425-d0ae-47df-8a2a-12179bb92739"
+                }
+            ],
+            "severity": "error",
+            "type": "hole_clearance"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.2000 mm; actual 0.0063 mm)",
+            "items": [
+                {
+                    "description": "Pad 2 [/GND] of C8 on F.Cu",
+                    "pos": {
+                        "x": 44.445,
+                        "y": 105.595
+                    },
+                    "uuid": "5b461b51-f340-4623-b558-ff1251a41b4b"
+                },
+                {
+                    "description": "Track [/VM12] on F.Cu, length 10.4224 mm",
+                    "pos": {
+                        "x": 48.695,
+                        "y": 112.965
+                    },
+                    "uuid": "8d777191-f73f-4349-978e-cb7fec287877"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Items shorting two nets (nets /VM12 and /R_A1)",
+            "items": [
+                {
+                    "description": "Track [/VM12] on F.Cu, length 6.0831 mm",
+                    "pos": {
+                        "x": 52.9964,
+                        "y": 108.6636
+                    },
+                    "uuid": "67f1c76a-9f46-4b6a-91cc-bbe1161599c8"
+                },
+                {
+                    "description": "PTH pad 1 [/R_A1] of J4",
+                    "pos": {
+                        "x": 47.495,
+                        "y": 113.945
+                    },
+                    "uuid": "d5da8a0d-a615-4d3f-b6ad-5f0f116979bd"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.2000 mm; actual 0.1657 mm)",
+            "items": [
+                {
+                    "description": "Track [/VM12] on F.Cu, length 15.9735 mm",
+                    "pos": {
+                        "x": 64.65,
+                        "y": 78.79
+                    },
+                    "uuid": "676472b5-486b-403f-8c9f-d55488110cf7"
+                },
+                {
+                    "description": "Pad 2 [/UART_RX] of R7 on F.Cu",
+                    "pos": {
+                        "x": 69.6375,
+                        "y": 71.795
+                    },
+                    "uuid": "d794ac6b-ad57-4ada-877d-688633d549f9"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.2000 mm; actual 0.1560 mm)",
+            "items": [
+                {
+                    "description": "Track [/VM12] on F.Cu, length 1.9782 mm",
+                    "pos": {
+                        "x": 71.751,
+                        "y": 105.6887
+                    },
+                    "uuid": "22c4ba5d-fb67-4f00-ac45-3ba1fee9e36f"
+                },
+                {
+                    "description": "PTH pad 17 [/DIAG_L] of A4",
+                    "pos": {
+                        "x": 70.345,
+                        "y": 107.545
+                    },
+                    "uuid": "73137425-d0ae-47df-8a2a-12179bb92739"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Items shorting two nets (nets /GND and /L_A2)",
+            "items": [
+                {
+                    "description": "Track [/GND] on F.Cu, length 1.6650 mm",
+                    "pos": {
+                        "x": 67.805,
+                        "y": 115.165
+                    },
+                    "uuid": "1fd3a941-1563-4012-a2f4-a4a2f1c2b4f4"
+                },
+                {
+                    "description": "Track [/L_A2] on F.Cu, length 4.7588 mm",
+                    "pos": {
+                        "x": 68.63,
+                        "y": 111.8
+                    },
+                    "uuid": "cd681bf0-c5a9-4935-a95a-a214eb852d3f"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets /L_A2 and /L_A1)",
+            "items": [
+                {
+                    "description": "Track [/L_A2] on F.Cu, length 2.4227 mm",
+                    "pos": {
+                        "x": 79.3433,
+                        "y": 113.5131
+                    },
+                    "uuid": "04ec0712-7595-4037-b97b-48d58de2988a"
+                },
+                {
+                    "description": "Track [/L_A1] on F.Cu, length 13.8800 mm",
+                    "pos": {
+                        "x": 80.41,
+                        "y": 111.36
+                    },
+                    "uuid": "1f09440a-01fb-443d-9345-b9fe2c36cb38"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets /L_B2 and /VM12)",
+            "items": [
+                {
+                    "description": "Track [/L_B2] on F.Cu, length 12.5233 mm",
+                    "pos": {
+                        "x": 58.7967,
+                        "y": 116.3167
+                    },
+                    "uuid": "589d7bad-29b2-4799-bca3-3d67b9fbe5b4"
+                },
+                {
+                    "description": "PTH pad J2.1 [/VM12] of A4",
+                    "pos": {
+                        "x": 70.345,
+                        "y": 115.165
+                    },
+                    "uuid": "a0759b3f-4cbd-4222-b20d-d15769cdfcc6"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets /L_A1 and /L_B1)",
+            "items": [
+                {
+                    "description": "Track [/L_A1] on F.Cu, length 13.8800 mm",
+                    "pos": {
+                        "x": 80.41,
+                        "y": 111.36
+                    },
+                    "uuid": "1f09440a-01fb-443d-9345-b9fe2c36cb38"
+                },
+                {
+                    "description": "Track [/L_B1] on F.Cu, length 17.2313 mm",
+                    "pos": {
+                        "x": 64.64,
+                        "y": 110.71
+                    },
+                    "uuid": "92313e2b-34ca-4faf-8e80-630455dc0830"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.1517 mm)",
+            "items": [
+                {
+                    "description": "Track [/L_B2] on F.Cu, length 12.5233 mm",
+                    "pos": {
+                        "x": 58.7967,
+                        "y": 116.3167
+                    },
+                    "uuid": "589d7bad-29b2-4799-bca3-3d67b9fbe5b4"
+                },
+                {
+                    "description": "PTH pad J2.1 [/VM12] of A4",
+                    "pos": {
+                        "x": 70.345,
+                        "y": 115.165
+                    },
+                    "uuid": "a0759b3f-4cbd-4222-b20d-d15769cdfcc6"
+                }
+            ],
+            "severity": "error",
+            "type": "hole_clearance"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.2000 mm; actual 0.1517 mm)",
+            "items": [
+                {
+                    "description": "Track [/L_B2] on F.Cu, length 12.5233 mm",
+                    "pos": {
+                        "x": 58.7967,
+                        "y": 116.3167
+                    },
+                    "uuid": "589d7bad-29b2-4799-bca3-3d67b9fbe5b4"
+                },
+                {
+                    "description": "Track [/L_B1] on F.Cu, length 6.3003 mm",
+                    "pos": {
+                        "x": 60.185,
+                        "y": 115.165
+                    },
+                    "uuid": "63ea0c0d-6c6b-4747-9ee7-6669f6bfdb90"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Items shorting two nets (nets /L_B2 and /L_A2)",
+            "items": [
+                {
+                    "description": "Track [/L_B2] on F.Cu, length 12.5233 mm",
+                    "pos": {
+                        "x": 58.7967,
+                        "y": 116.3167
+                    },
+                    "uuid": "589d7bad-29b2-4799-bca3-3d67b9fbe5b4"
+                },
+                {
+                    "description": "PTH pad J2.3 [/L_A2] of A4",
+                    "pos": {
+                        "x": 65.265,
+                        "y": 115.165
+                    },
+                    "uuid": "dfbe5d5e-478e-4d0b-aad3-b7ab1d3665be"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.1517 mm)",
+            "items": [
+                {
+                    "description": "Track [/L_B2] on F.Cu, length 12.5233 mm",
+                    "pos": {
+                        "x": 58.7967,
+                        "y": 116.3167
+                    },
+                    "uuid": "589d7bad-29b2-4799-bca3-3d67b9fbe5b4"
+                },
+                {
+                    "description": "PTH pad J2.3 [/L_A2] of A4",
+                    "pos": {
+                        "x": 65.265,
+                        "y": 115.165
+                    },
+                    "uuid": "dfbe5d5e-478e-4d0b-aad3-b7ab1d3665be"
+                }
+            ],
+            "severity": "error",
+            "type": "hole_clearance"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Track [/L_A2] on F.Cu, length 2.4227 mm",
+                    "pos": {
+                        "x": 79.3433,
+                        "y": 113.5131
+                    },
+                    "uuid": "04ec0712-7595-4037-b97b-48d58de2988a"
+                },
+                {
+                    "description": "PTH pad 3 [/L_B1] of J3",
+                    "pos": {
+                        "x": 77.995,
+                        "y": 113.945
+                    },
+                    "uuid": "647ceafd-4a88-41e1-af43-6044d4a1744f"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Track [/L_A2] on F.Cu, length 0.4319 mm",
+                    "pos": {
+                        "x": 79.3433,
+                        "y": 113.945
+                    },
+                    "uuid": "499e7ae2-2c9c-4aaf-9ad8-82751213b572"
+                },
+                {
+                    "description": "PTH pad 3 [/L_B1] of J3",
+                    "pos": {
+                        "x": 77.995,
+                        "y": 113.945
+                    },
+                    "uuid": "647ceafd-4a88-41e1-af43-6044d4a1744f"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Track [/L_A2] on F.Cu, length 1.1517 mm",
+                    "pos": {
+                        "x": 80.495,
+                        "y": 113.945
+                    },
+                    "uuid": "73c62c87-15bb-4d2f-a2d8-f2031f4be0a9"
+                },
+                {
+                    "description": "PTH pad 3 [/L_B1] of J3",
+                    "pos": {
+                        "x": 77.995,
+                        "y": 113.945
+                    },
+                    "uuid": "647ceafd-4a88-41e1-af43-6044d4a1744f"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Track [/L_B1] on F.Cu, length 3.2783 mm",
+                    "pos": {
+                        "x": 81.8713,
+                        "y": 110.71
+                    },
+                    "uuid": "5426e021-6828-4484-89ef-e1eaa41e9029"
+                },
+                {
+                    "description": "PTH pad 1 [/L_A1] of J3",
+                    "pos": {
+                        "x": 82.995,
+                        "y": 113.945
+                    },
+                    "uuid": "4709413a-f432-4d6d-8246-1a93751b23e4"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Track [/L_B1] on F.Cu, length 1.8789 mm",
+                    "pos": {
+                        "x": 84.1894,
+                        "y": 113.0281
+                    },
+                    "uuid": "5da54bed-33fe-4cad-a99c-29c95f322963"
+                },
+                {
+                    "description": "PTH pad 1 [/L_A1] of J3",
+                    "pos": {
+                        "x": 82.995,
+                        "y": 113.945
+                    },
+                    "uuid": "4709413a-f432-4d6d-8246-1a93751b23e4"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Track [/L_B1] on F.Cu, length 4.5546 mm",
+                    "pos": {
+                        "x": 83.8505,
+                        "y": 115.2459
+                    },
+                    "uuid": "8a67f41e-adb5-4eb6-8435-cf9a6136dbe0"
+                },
+                {
+                    "description": "PTH pad 1 [/L_A1] of J3",
+                    "pos": {
+                        "x": 82.995,
+                        "y": 113.945
+                    },
+                    "uuid": "4709413a-f432-4d6d-8246-1a93751b23e4"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Track [/L_B1] on F.Cu, length 4.5546 mm",
+                    "pos": {
+                        "x": 83.8505,
+                        "y": 115.2459
+                    },
+                    "uuid": "8a67f41e-adb5-4eb6-8435-cf9a6136dbe0"
+                },
+                {
+                    "description": "PTH pad 2 [/L_A2] of J3",
+                    "pos": {
+                        "x": 80.495,
+                        "y": 113.945
+                    },
+                    "uuid": "6286add8-91e3-463a-89a9-3080d194493b"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Track [/L_B1] on F.Cu, length 0.4793 mm",
+                    "pos": {
+                        "x": 84.1894,
+                        "y": 114.907
+                    },
+                    "uuid": "90f33305-d29c-409f-be8f-f3517d01fa9f"
+                },
+                {
+                    "description": "PTH pad 1 [/L_A1] of J3",
+                    "pos": {
+                        "x": 82.995,
+                        "y": 113.945
+                    },
+                    "uuid": "4709413a-f432-4d6d-8246-1a93751b23e4"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Track [/L_B2] on F.Cu, length 3.3541 mm",
+                    "pos": {
+                        "x": 71.32,
+                        "y": 116.3167
+                    },
+                    "uuid": "1a23e7c0-b04b-46d3-94a8-4681ba046095"
+                },
+                {
+                    "description": "PTH pad J2.1 [/VM12] of A4",
+                    "pos": {
+                        "x": 70.345,
+                        "y": 115.165
+                    },
+                    "uuid": "a0759b3f-4cbd-4222-b20d-d15769cdfcc6"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Track [/L_B2] on F.Cu, length 12.5233 mm",
+                    "pos": {
+                        "x": 58.7967,
+                        "y": 116.3167
+                    },
+                    "uuid": "589d7bad-29b2-4799-bca3-3d67b9fbe5b4"
+                },
+                {
+                    "description": "PTH pad J2.1 [/VM12] of A4",
+                    "pos": {
+                        "x": 70.345,
+                        "y": 115.165
+                    },
+                    "uuid": "a0759b3f-4cbd-4222-b20d-d15769cdfcc6"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Track [/L_B2] on F.Cu, length 12.5233 mm",
+                    "pos": {
+                        "x": 58.7967,
+                        "y": 116.3167
+                    },
+                    "uuid": "589d7bad-29b2-4799-bca3-3d67b9fbe5b4"
+                },
+                {
+                    "description": "PTH pad J2.2 [/GND] of A4",
+                    "pos": {
+                        "x": 67.805,
+                        "y": 115.165
+                    },
+                    "uuid": "c014e2d2-ee33-4830-97c0-001502e48c36"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Track [/L_B2] on F.Cu, length 12.5233 mm",
+                    "pos": {
+                        "x": 58.7967,
+                        "y": 116.3167
+                    },
+                    "uuid": "589d7bad-29b2-4799-bca3-3d67b9fbe5b4"
+                },
+                {
+                    "description": "PTH pad J2.3 [/L_A2] of A4",
+                    "pos": {
+                        "x": 65.265,
+                        "y": 115.165
+                    },
+                    "uuid": "dfbe5d5e-478e-4d0b-aad3-b7ab1d3665be"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Track [/L_B2] on F.Cu, length 12.5233 mm",
+                    "pos": {
+                        "x": 58.7967,
+                        "y": 116.3167
+                    },
+                    "uuid": "589d7bad-29b2-4799-bca3-3d67b9fbe5b4"
+                },
+                {
+                    "description": "PTH pad J2.4 [/L_A1] of A4",
+                    "pos": {
+                        "x": 62.725,
+                        "y": 115.165
+                    },
+                    "uuid": "d46e8af2-b982-466a-bfce-2845a73fe00a"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Track [/L_B2] on F.Cu, length 12.5233 mm",
+                    "pos": {
+                        "x": 58.7967,
+                        "y": 116.3167
+                    },
+                    "uuid": "589d7bad-29b2-4799-bca3-3d67b9fbe5b4"
+                },
+                {
+                    "description": "PTH pad J2.5 [/L_B1] of A4",
+                    "pos": {
+                        "x": 60.185,
+                        "y": 115.165
+                    },
+                    "uuid": "05c9bfac-0c4b-4026-a53d-c09c35389c5a"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Rear solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Track [/R_A2] on B.Cu, length 4.1436 mm",
+                    "pos": {
+                        "x": 37.85,
+                        "y": 115.77
+                    },
+                    "uuid": "0f955862-36c3-43e4-bf66-1637882301a7"
+                },
+                {
+                    "description": "PTH pad J2.1 [/VM12] of A5",
+                    "pos": {
+                        "x": 34.845,
+                        "y": 115.165
+                    },
+                    "uuid": "2875daa2-8e1b-4b08-ad5f-32c105ea5c7b"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Track [/R_A1] on F.Cu, length 16.4000 mm",
+                    "pos": {
+                        "x": 46.17,
+                        "y": 112.62
+                    },
+                    "uuid": "b3f7f96b-86cd-4a69-87a1-c96399ce03c4"
+                },
+                {
+                    "description": "PTH pad 2 [/R_A2] of J4",
+                    "pos": {
+                        "x": 44.995,
+                        "y": 113.945
+                    },
+                    "uuid": "bae29fa3-1297-477c-92d8-e4bdcb48ca86"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Track [/R_A1] on F.Cu, length 16.4000 mm",
+                    "pos": {
+                        "x": 46.17,
+                        "y": 112.62
+                    },
+                    "uuid": "b3f7f96b-86cd-4a69-87a1-c96399ce03c4"
+                },
+                {
+                    "description": "PTH pad 3 [/R_B1] of J4",
+                    "pos": {
+                        "x": 42.495,
+                        "y": 113.945
+                    },
+                    "uuid": "36813b6e-b51d-4843-ae2c-363725bc3dcf"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Track [/R_A1] on F.Cu, length 16.4000 mm",
+                    "pos": {
+                        "x": 46.17,
+                        "y": 112.62
+                    },
+                    "uuid": "b3f7f96b-86cd-4a69-87a1-c96399ce03c4"
+                },
+                {
+                    "description": "PTH pad 4 [/R_B2] of J4",
+                    "pos": {
+                        "x": 39.995,
+                        "y": 113.945
+                    },
+                    "uuid": "40235edc-34ab-4992-8bb3-55876afee67f"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Rear solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Track [/R_B1] on B.Cu, length 4.9780 mm",
+                    "pos": {
+                        "x": 39.49,
+                        "y": 115.27
+                    },
+                    "uuid": "3a05d6db-ece8-44b2-a67a-bc74cabb6c16"
+                },
+                {
+                    "description": "PTH pad 4 [/R_B2] of J4",
+                    "pos": {
+                        "x": 39.995,
+                        "y": 113.945
+                    },
+                    "uuid": "40235edc-34ab-4992-8bb3-55876afee67f"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Rear solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Track [/R_B1] on B.Cu, length 1.6800 mm",
+                    "pos": {
+                        "x": 41.17,
+                        "y": 115.27
+                    },
+                    "uuid": "b38bea68-5a00-493b-ab9a-247e1219a9ea"
+                },
+                {
+                    "description": "PTH pad 4 [/R_B2] of J4",
+                    "pos": {
+                        "x": 39.995,
+                        "y": 113.945
+                    },
+                    "uuid": "40235edc-34ab-4992-8bb3-55876afee67f"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Track [/VM12] on F.Cu, length 6.0831 mm",
+                    "pos": {
+                        "x": 52.9964,
+                        "y": 108.6636
+                    },
+                    "uuid": "67f1c76a-9f46-4b6a-91cc-bbe1161599c8"
+                },
+                {
+                    "description": "PTH pad 1 [/R_A1] of J4",
+                    "pos": {
+                        "x": 47.495,
+                        "y": 113.945
+                    },
+                    "uuid": "d5da8a0d-a615-4d3f-b6ad-5f0f116979bd"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Track [/VM12] on F.Cu, length 10.4224 mm",
+                    "pos": {
+                        "x": 48.695,
+                        "y": 112.965
+                    },
+                    "uuid": "8d777191-f73f-4349-978e-cb7fec287877"
+                },
+                {
+                    "description": "PTH pad 1 [/R_A1] of J4",
+                    "pos": {
+                        "x": 47.495,
+                        "y": 113.945
+                    },
+                    "uuid": "d5da8a0d-a615-4d3f-b6ad-5f0f116979bd"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Track [/VM12] on F.Cu, length 1.4095 mm",
+                    "pos": {
+                        "x": 71.751,
+                        "y": 107.6669
+                    },
+                    "uuid": "91e37039-ed10-4181-83fb-064f36994de7"
+                },
+                {
+                    "description": "PTH pad 17 [/DIAG_L] of A4",
+                    "pos": {
+                        "x": 70.345,
+                        "y": 107.545
+                    },
+                    "uuid": "73137425-d0ae-47df-8a2a-12179bb92739"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Track [/VM12] on F.Cu, length 17.7579 mm",
+                    "pos": {
+                        "x": 70.7543,
+                        "y": 108.6636
+                    },
+                    "uuid": "d207d9bd-4813-4bd0-baeb-5d4fa0bf6579"
+                },
+                {
+                    "description": "PTH pad 17 [/DIAG_L] of A4",
+                    "pos": {
+                        "x": 70.345,
+                        "y": 107.545
+                    },
+                    "uuid": "73137425-d0ae-47df-8a2a-12179bb92739"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Track [/VM12] on F.Cu, length 2.8700 mm",
+                    "pos": {
+                        "x": 48.695,
+                        "y": 115.835
+                    },
+                    "uuid": "d857157d-5a44-4214-9362-2d353635b010"
+                },
+                {
+                    "description": "PTH pad 1 [/R_A1] of J4",
+                    "pos": {
+                        "x": 47.495,
+                        "y": 113.945
+                    },
+                    "uuid": "d5da8a0d-a615-4d3f-b6ad-5f0f116979bd"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Rectangle on Edge.Cuts",
+                    "pos": {
+                        "x": 5.275,
+                        "y": 17.1
+                    },
+                    "uuid": "72765906-d5aa-41c7-8dbd-6f3548013695"
+                },
+                {
+                    "description": "Reference field of C3",
+                    "pos": {
+                        "x": 4.845,
+                        "y": 83.845
+                    },
+                    "uuid": "bc54bb5a-51f8-4dd3-aaf3-841c2a51067f"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Rectangle on Edge.Cuts",
+                    "pos": {
+                        "x": 5.275,
+                        "y": 17.1
+                    },
+                    "uuid": "72765906-d5aa-41c7-8dbd-6f3548013695"
+                },
+                {
+                    "description": "Reference field of J4",
+                    "pos": {
+                        "x": 43.745,
+                        "y": 117.495
+                    },
+                    "uuid": "26ab30ea-eb7c-44fd-91a1-75f79521c290"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Rectangle on Edge.Cuts",
+                    "pos": {
+                        "x": 5.275,
+                        "y": 17.1
+                    },
+                    "uuid": "72765906-d5aa-41c7-8dbd-6f3548013695"
+                },
+                {
+                    "description": "Reference field of J7",
+                    "pos": {
+                        "x": 80.745,
+                        "y": 17.345
+                    },
+                    "uuid": "455424af-4273-47b6-91a7-9c16fa5fcd0d"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Rectangle on Edge.Cuts",
+                    "pos": {
+                        "x": 5.275,
+                        "y": 17.1
+                    },
+                    "uuid": "72765906-d5aa-41c7-8dbd-6f3548013695"
+                },
+                {
+                    "description": "Reference field of R10",
+                    "pos": {
+                        "x": 87.725,
+                        "y": 17.545
+                    },
+                    "uuid": "5b9b2164-a3b7-4f69-bc3b-05b2fcac6cee"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Rectangle on Edge.Cuts",
+                    "pos": {
+                        "x": 5.275,
+                        "y": 17.1
+                    },
+                    "uuid": "72765906-d5aa-41c7-8dbd-6f3548013695"
+                },
+                {
+                    "description": "Reference field of J3",
+                    "pos": {
+                        "x": 79.245,
+                        "y": 117.495
+                    },
+                    "uuid": "ae62baff-84ca-4482-a9a2-ef50a11d7a74"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Drilled holes co-located",
+            "items": [
+                {
+                    "description": "PTH pad J1.6 [/GND] of A5",
+                    "pos": {
+                        "x": 22.145,
+                        "y": 102.465
+                    },
+                    "uuid": "2f3dde72-30ad-45a2-ae80-204035318730"
+                },
+                {
+                    "description": "Via [/GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 22.145,
+                        "y": 102.465
+                    },
+                    "uuid": "a1e0ef27-a82b-43f4-aa99-0c217ae9eb04"
+                }
+            ],
+            "severity": "warning",
+            "type": "holes_co_located"
+        },
+        {
+            "description": "Drilled holes co-located",
+            "items": [
+                {
+                    "description": "PTH pad J1.6 [/GND] of A5",
+                    "pos": {
+                        "x": 22.145,
+                        "y": 102.465
+                    },
+                    "uuid": "2f3dde72-30ad-45a2-ae80-204035318730"
+                },
+                {
+                    "description": "Via [/GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 22.145,
+                        "y": 102.465
+                    },
+                    "uuid": "a1e0ef27-a82b-43f4-aa99-0c217ae9eb04"
+                }
+            ],
+            "severity": "warning",
+            "type": "holes_co_located"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'CoopCarrier'",
+            "items": [
+                {
+                    "description": "Footprint A5",
+                    "pos": {
+                        "x": 34.845,
+                        "y": 102.465
+                    },
+                    "uuid": "150e3b50-fcb0-47aa-9601-a74b50eb9c99"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'CoopCarrier'",
+            "items": [
+                {
+                    "description": "Footprint A3",
+                    "pos": {
+                        "x": 97.8,
+                        "y": 29.3
+                    },
+                    "uuid": "1fdd2445-7c41-4a78-95ee-3500a5984715"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'CoopCarrier'",
+            "items": [
+                {
+                    "description": "Footprint A4",
+                    "pos": {
+                        "x": 70.345,
+                        "y": 102.465
+                    },
+                    "uuid": "40352c7a-6a90-4520-b69c-e336ceb45c67"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'CoopCarrier'",
+            "items": [
+                {
+                    "description": "Footprint A1",
+                    "pos": {
+                        "x": 5.895,
+                        "y": 27.995
+                    },
+                    "uuid": "867eb080-1743-4bf1-8f63-b578dda63b20"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'CoopCarrier'",
+            "items": [
+                {
+                    "description": "Footprint A2",
+                    "pos": {
+                        "x": 5.895,
+                        "y": 62.595
+                    },
+                    "uuid": "f7e4fc6c-66fc-421e-bd0f-6305cf384096"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Reference field of R7",
+                    "pos": {
+                        "x": 68.725,
+                        "y": 70.145
+                    },
+                    "uuid": "956bb01a-32fe-4f36-89cd-e4e6d877a02e"
+                },
+                {
+                    "description": "Reference field of R6",
+                    "pos": {
+                        "x": 68.725,
+                        "y": 71.07
+                    },
+                    "uuid": "e1272b34-77f9-4a0e-b84a-24f26e05b8be"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segment of R7 on F.Silkscreen",
+                    "pos": {
+                        "x": 68.497936,
+                        "y": 71.06
+                    },
+                    "uuid": "7273bbc5-5263-46e3-8eda-b16f3e287c00"
+                },
+                {
+                    "description": "Reference field of R6",
+                    "pos": {
+                        "x": 68.725,
+                        "y": 71.07
+                    },
+                    "uuid": "e1272b34-77f9-4a0e-b84a-24f26e05b8be"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Reference field of F2",
+                    "pos": {
+                        "x": 38.295,
+                        "y": 78.295
+                    },
+                    "uuid": "c29fd2e2-9e83-441c-8be7-e69012317d50"
+                },
+                {
+                    "description": "Segment of A2 on F.Silkscreen",
+                    "pos": {
+                        "x": 46.645,
+                        "y": 77.945
+                    },
+                    "uuid": "e56b35cb-190f-470c-9ba9-efb1cd136c8d"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Reference field of Q1",
+                    "pos": {
+                        "x": 12.845,
+                        "y": 82.745
+                    },
+                    "uuid": "2c9c3b20-3617-4cf2-a62c-81513988752e"
+                },
+                {
+                    "description": "Segment of C3 on F.Silkscreen",
+                    "pos": {
+                        "x": 12.605,
+                        "y": 86.190563
+                    },
+                    "uuid": "b7c5c1c2-ec81-40ae-9881-ac543f2ff123"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segment of Q1 on F.Silkscreen",
+                    "pos": {
+                        "x": 18.805,
+                        "y": 80.685
+                    },
+                    "uuid": "0c79d155-6443-4f46-9f08-75480b34717a"
+                },
+                {
+                    "description": "Reference field of Q2",
+                    "pos": {
+                        "x": 18.845,
+                        "y": 85.175
+                    },
+                    "uuid": "713f06da-c9ea-4c26-ac39-94e34cbd1444"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segment of A1 on F.Silkscreen",
+                    "pos": {
+                        "x": 41.455,
+                        "y": 61.125
+                    },
+                    "uuid": "5e35d653-d4e1-4e69-ba34-32501148f17c"
+                },
+                {
+                    "description": "Reference field of A2",
+                    "pos": {
+                        "x": 26.215,
+                        "y": 60.795
+                    },
+                    "uuid": "e43be0d3-befa-46c3-aa24-03bd05617e19"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Reference field of R7",
+                    "pos": {
+                        "x": 68.725,
+                        "y": 70.145
+                    },
+                    "uuid": "956bb01a-32fe-4f36-89cd-e4e6d877a02e"
+                },
+                {
+                    "description": "Segment of R6 on F.Silkscreen",
+                    "pos": {
+                        "x": 68.497936,
+                        "y": 69.93
+                    },
+                    "uuid": "d59729ce-e108-416b-ab2a-c17bd83d935d"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Reference field of C6",
+                    "pos": {
+                        "x": 51.245,
+                        "y": 62.705
+                    },
+                    "uuid": "60b5c5bd-11a4-4481-ba9d-2d2e7b1fbaef"
+                },
+                {
+                    "description": "Reference field of U4",
+                    "pos": {
+                        "x": 52.745,
+                        "y": 61.945
+                    },
+                    "uuid": "77397bba-1fc8-4c53-bbe7-44774a4c1339"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segment of U4 on F.Silkscreen",
+                    "pos": {
+                        "x": 50.685,
+                        "y": 62.79
+                    },
+                    "uuid": "4fe48865-c9b5-4ef9-b5f9-d154d2991714"
+                },
+                {
+                    "description": "Reference field of C6",
+                    "pos": {
+                        "x": 51.245,
+                        "y": 62.705
+                    },
+                    "uuid": "60b5c5bd-11a4-4481-ba9d-2d2e7b1fbaef"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Polygon of U4 on F.Silkscreen",
+                    "pos": {
+                        "x": 50.145,
+                        "y": 62.855
+                    },
+                    "uuid": "11026e14-c400-4e91-a17e-edc67d6db782"
+                },
+                {
+                    "description": "Reference field of C6",
+                    "pos": {
+                        "x": 51.245,
+                        "y": 62.705
+                    },
+                    "uuid": "60b5c5bd-11a4-4481-ba9d-2d2e7b1fbaef"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Reference field of R5",
+                    "pos": {
+                        "x": 68.725,
+                        "y": 64.945
+                    },
+                    "uuid": "26db31f2-5b84-4286-be07-db6eda4fc289"
+                },
+                {
+                    "description": "Segment of R4 on F.Silkscreen",
+                    "pos": {
+                        "x": 68.497936,
+                        "y": 64.73
+                    },
+                    "uuid": "ac06f185-3c27-4194-85c5-2a978205d66b"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Reference field of J2",
+                    "pos": {
+                        "x": 63.435,
+                        "y": 60.115
+                    },
+                    "uuid": "04e0491e-4a45-4fb6-b0e9-3f1bb3b2a394"
+                },
+                {
+                    "description": "Reference field of C7",
+                    "pos": {
+                        "x": 63.165,
+                        "y": 60.37
+                    },
+                    "uuid": "b7f35dd6-0c79-4d93-b9a0-b024a171f90f"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Reference field of R6",
+                    "pos": {
+                        "x": 68.725,
+                        "y": 71.07
+                    },
+                    "uuid": "e1272b34-77f9-4a0e-b84a-24f26e05b8be"
+                },
+                {
+                    "description": "Pad 1 [/TMC_UART] of R7 on F.Cu",
+                    "pos": {
+                        "x": 67.8125,
+                        "y": 71.795
+                    },
+                    "uuid": "6ba8e473-6b6e-422d-956a-3d7657ffcb1a"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Reference field of R6",
+                    "pos": {
+                        "x": 68.725,
+                        "y": 71.07
+                    },
+                    "uuid": "e1272b34-77f9-4a0e-b84a-24f26e05b8be"
+                },
+                {
+                    "description": "Pad 2 [/UART_RX] of R7 on F.Cu",
+                    "pos": {
+                        "x": 69.6375,
+                        "y": 71.795
+                    },
+                    "uuid": "d794ac6b-ad57-4ada-877d-688633d549f9"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Reference field of Q2",
+                    "pos": {
+                        "x": 18.845,
+                        "y": 85.175
+                    },
+                    "uuid": "713f06da-c9ea-4c26-ac39-94e34cbd1444"
+                },
+                {
+                    "description": "Pad 4 [/P_GATE] of Q1 on F.Cu",
+                    "pos": {
+                        "x": 18.15,
+                        "y": 85.22
+                    },
+                    "uuid": "328a270e-4140-4462-be44-ffa024082710"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Reference field of R7",
+                    "pos": {
+                        "x": 68.725,
+                        "y": 70.145
+                    },
+                    "uuid": "956bb01a-32fe-4f36-89cd-e4e6d877a02e"
+                },
+                {
+                    "description": "Pad 1 [/S_UART_TX] of R6 on F.Cu",
+                    "pos": {
+                        "x": 67.8125,
+                        "y": 69.195
+                    },
+                    "uuid": "9cc5cac0-8527-466b-8129-38e20fafb5dc"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Reference field of R7",
+                    "pos": {
+                        "x": 68.725,
+                        "y": 70.145
+                    },
+                    "uuid": "956bb01a-32fe-4f36-89cd-e4e6d877a02e"
+                },
+                {
+                    "description": "Pad 2 [/TMC_UART] of R6 on F.Cu",
+                    "pos": {
+                        "x": 69.6375,
+                        "y": 69.195
+                    },
+                    "uuid": "428076a3-9894-42dc-921f-9f0fca67b216"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Reference field of U4",
+                    "pos": {
+                        "x": 52.745,
+                        "y": 61.945
+                    },
+                    "uuid": "77397bba-1fc8-4c53-bbe7-44774a4c1339"
+                },
+                {
+                    "description": "Pad 1 [/VIO_SW] of C6 on F.Cu",
+                    "pos": {
+                        "x": 52.195,
+                        "y": 61.025
+                    },
+                    "uuid": "03e77170-e292-4d49-9126-60925affed8b"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Reference field of R5",
+                    "pos": {
+                        "x": 68.725,
+                        "y": 64.945
+                    },
+                    "uuid": "26db31f2-5b84-4286-be07-db6eda4fc289"
+                },
+                {
+                    "description": "Pad 1 [/3V3] of R4 on F.Cu",
+                    "pos": {
+                        "x": 67.8125,
+                        "y": 63.995
+                    },
+                    "uuid": "7943f471-21c7-4106-8ebf-3a19585daa87"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Reference field of R5",
+                    "pos": {
+                        "x": 68.725,
+                        "y": 64.945
+                    },
+                    "uuid": "26db31f2-5b84-4286-be07-db6eda4fc289"
+                },
+                {
+                    "description": "Pad 2 [/EN_L_N] of R4 on F.Cu",
+                    "pos": {
+                        "x": 69.6375,
+                        "y": 63.995
+                    },
+                    "uuid": "1506a625-5a44-41f2-9344-24b628f8cbcd"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Reference field of C5",
+                    "pos": {
+                        "x": 80.345,
+                        "y": 64.745
+                    },
+                    "uuid": "198959be-10cf-44b7-aae7-6d37ae718b6a"
+                },
+                {
+                    "description": "Pad 2 [/GND] of U2 on F.Cu",
+                    "pos": {
+                        "x": 76.0325,
+                        "y": 65.545
+                    },
+                    "uuid": "98e433b5-6e67-45fe-9dc9-94ea1d7d2bac"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Reference field of C6",
+                    "pos": {
+                        "x": 51.245,
+                        "y": 62.705
+                    },
+                    "uuid": "60b5c5bd-11a4-4481-ba9d-2d2e7b1fbaef"
+                },
+                {
+                    "description": "Pad 1 [/GND] of U4 on F.Cu",
+                    "pos": {
+                        "x": 50.27,
+                        "y": 63.415
+                    },
+                    "uuid": "baff61c7-b43d-494f-ad5e-affb8a96096b"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        }
+    ]
+}

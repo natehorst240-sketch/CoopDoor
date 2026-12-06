@@ -1,0 +1,7 @@
+BT1_B2PS-VH.wrl
+Part: JST B2PS-VH, 2-pin side-entry connector, 3.96 mm pitch.
+Source: https://www.protoflow.ai/library/parts/C158007
+Asset: https://www.protoflow.ai/library/parts/C158007/files/CONN-TH_VH3.96-WI-2P.wrl
+Source attribution: JLCEDA/EasyEDA Official Library; converted by ProtoFlow/FastEDA.
+Downloaded 2026-12-04.
+KiCad transform for the standard pin-1-origin footprint: scale 1, rotation 0, offset X=1.98 mm, Y=0, Z=0.

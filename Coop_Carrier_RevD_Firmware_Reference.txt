@@ -1,0 +1,541 @@
+COOP CARRIER REV D HARDWARE AND FIRMWARE REFERENCE
+Prepared 2026-12-06 for firmware development with an AI coding assistant.
+
+1. PROJECT GOAL AND AUTHORITATIVE REQUIREMENTS
+
+Build firmware for an already-ordered Coop Carrier Rev D PCB controlling an
+existing two-leaf sliding chicken-coop door. Replace the original brown motors
+with two STEPPERONLINE 11HS20-0674S NEMA 11 bipolar stepper motors, driving the
+racks directly. BOTH MOTORS OPERATE SIMULTANEOUSLY IN OPPOSITE ROTATIONS.
+
+The left door has a spring-loaded anti-crush tab. Pressing the tab moves the
+door's ORIGINAL Hall sensor toward a magnet. This is an obstruction input,
+not a normal open/closed limit switch. The original sensor is being retained.
+
+Provide Zigbee control throughout the day and night while minimizing energy
+use so the solar panel can replenish the rechargeable battery. The MCU stays
+powered; the 12 V motor subsystem is switched off between movements.
+
+Facts below were extracted from coop_carrierrevD.kicad_pcb,
+coop_carrierrevD.kicad_sch, production/bom.csv, production/netlist.ipc, and the
+saved production Gerbers. Module details were cross-checked against the
+manufacturers' sources listed in section 16. Firmware policies explicitly
+identified as proposed are implementation starting points, not measured values.
+
+Some schematic annotations describe a previous concept: "one motor at a time,"
+"closed confirmed by Hall," and DRV5032FA sensors. Those annotations are
+SUPERSEDED by the owner's requirements above. Keep the actual PCB pin map.
+The function and connection of the SECOND Hall input remain to be established.
+
+2. POWER ARCHITECTURE
+
+The motor supply is 12 V, produced by the boost converter. The battery is a
+single-cell Li-ion/LiPo pack, nominally approximately 3.7 V and 4.2 V full.
+These are different rails; there is no 5 V motor supply in this design.
+
+Solar charging path:
+  Intended 6 V, 5 W panel -> A1 DC input -> BQ24074 charger -> battery node.
+
+Motor power path:
+  J1 battery positive -> F1 -> VBAT -> Q1 high-side switch -> BOOST_IN
+  -> A2 boost converter -> VM12_RAW -> F2 -> VM12 -> both stepper drivers.
+
+Switched motor logic:
+  VM12 -> U2 3.3 V regulator -> VIO_SW -> driver logic and U3/U4 buffers.
+
+Always-powered controller path:
+  VBAT -> J2 service jumper -> MCU_BAT -> A3 BAT1 battery connector
+  -> A3 onboard regulator -> carrier 3V3 -> MCU and remote sensors.
+
+A1's OUT load-sharing output is NOT connected to the carrier load. The load
+is connected to the battery node. Do not describe the system as being powered
+through A1 OUT, or assume the charger output directly supplies the motors.
+
+A2 ENABLE is not connected to a GPIO. Firmware switches the boost INPUT
+through Q1/Q2 using GPIO4. GPIO4 HIGH turns motor power on; LOW turns it off.
+Q1 switches both drivers together. It does not interrupt the MCU supply.
+
+F1 is listed as 5 A provisional on the battery side; F2 is listed as 2 A
+provisional on the 12 V side. These are fuse ratings, not supply voltages.
+Actual installed fuses, pack capacity, pack protection/current rating, and
+wiring must be recorded during assembly/commissioning.
+
+3. COMPONENTS AND THEIR FUNCTIONS
+
+A1  Adafruit #4755 BQ24074 solar/USB/DC single-cell charger.
+    Charging and input-power management are autonomous hardware functions.
+    THERM connects to TH1; LIPO connects to VBAT. CE, ISET, PGOOD, CHG,
+    VBUS, and OUT have no carrier MCU connection. Module default jumpers
+    still determine charging behavior; a carrier pad marked unconnected
+    does not remove the module's own onboard circuitry.
+
+A2  Pololu #2895 U3V70F12 boost module.
+    Produces 12 V from the switched battery input for both motors.
+
+A3  Olimex ESP32-H2-DevKit-LiPo Rev A, socketed controller module.
+    Provides ESP32-H2 MCU, native IEEE 802.15.4 Zigbee radio, flash,
+    battery regulator, and USB programming. No Wi-Fi radio is available.
+
+A4  Left BIGTREETECH TMC2209 V1.3 driver, UART address 0.
+A5  Right BIGTREETECH TMC2209 V1.3 driver, UART address 1.
+    Each regulates current in one bipolar stepper motor's two windings.
+    Each has its own STEP, active-low enable, and DIAG signal.
+
+U2  AP7381-33Y-13 regulator. Converts VM12 to switched 3.3 V VIO_SW.
+U3  SN74LVC125AD buffer for left STEP, DIR, enable, and UART TX.
+U4  SN74LVC125AD buffer for right STEP, DIR, and enable.
+    Buffer output-enable pins are tied LOW. Firmware does not control OE.
+    Buffers are powered from VIO_SW; their powered-down behavior must not
+    be treated as proof of complete isolation on every connected signal.
+
+Q1  DMP2008USS P-channel high-side battery switch, listed as candidate.
+Q2  2N7002 N-channel MOSFET driving Q1's gate from GPIO4.
+R1  100 kOhm Q1 gate-to-source pull-up: motor supply defaults off.
+R2  100 kOhm GPIO4/Q2-gate pull-down: motor supply defaults off.
+R13 4.7 kOhm gate resistor; C13 22 nF gate-to-drain capacitor.
+    These shape Q1 turn-on. They do not provide a firmware-readable
+    power-good signal or a validated motor-rail startup delay.
+
+R4, R5 100 kOhm pull-ups on left/right active-low enable inputs.
+R6  1 kOhm between buffered UART TX and common TMC_UART bus.
+R7  1 kOhm between TMC_UART bus and MCU UART RX.
+
+TH1 10 kOhm NTC, specified 103AT-2, attached thermally to the battery.
+    Connected to charger THERM and ground, not to an MCU ADC.
+D1  P6KE18A TVS across VM12 for transient suppression. Not voltage sensing.
+F1, F2 Protective fuses as described above.
+
+C2  10 uF on always-powered 3V3.
+C3  100 uF on BOOST_IN.
+C4  470 uF on VM12; C8/C9 100 uF on VM12 near the motor modules.
+C11 1 uF on VM12; C5 2.2 uF on VIO_SW; C6/C7 100 nF on VIO_SW.
+    These provide supply filtering and decoupling.
+
+R10 1 MOhm light-sensor emitter-to-ground resistor.
+R11 1 kOhm series resistor on the off-board manual-button lead.
+R12 10 kOhm manual-button pull-up to 3V3.
+C12 100 nF manual-button filtering capacitor.
+    Software still needs button debouncing.
+
+4. EXACT MCU GPIO MAP
+
+Use ESP32-H2 GPIO numbers, not physical header numbers or generic ESP32 pins.
+EXT1/EXT2 below refer to the carrier's A3 socket pin names.
+
+GPIO | Carrier net    | A3 header | Function
+-----|----------------|-----------|--------------------------------------------
+0    | DIAG_L         | EXT1.3    | Left TMC2209 diagnostic input
+1    | LIGHT_ADC      | EXT1.4    | Remote light sensor ADC1 channel 0
+2    | module-local   | EXT1.5    | Battery ADC1 channel 1 through module divider
+3    | DIAG_R         | EXT1.6    | Right TMC2209 diagnostic input
+4    | MOTOR_PWR_EN   | EXT1.9    | HIGH enables Q1/boost/motor power
+5    | EN_R_N         | EXT1.10   | LOW enables right motor output stage
+10   | HALL_L         | EXT2.4    | Left anti-crush input, proposed J5 connection
+11   | HALL_R         | EXT2.5    | Second Hall input; installed function unknown
+12   | STEP_L         | EXT2.7    | Left motor STEP through U3
+13   | UART_RX        | EXT1.7    | Receive from shared TMC_UART bus via R7
+14   | EN_L_N         | EXT1.8    | LOW enables left motor output stage
+22   | STEP_R         | EXT2.9    | Right motor STEP through U4
+23   | MAN_SW         | EXT2.3    | Manual door button, active LOW
+24   | DIR_SHARED     | EXT2.2    | Shared motor direction through U3/U4
+25   | UART_TX        | EXT2.6    | TMC UART transmit through U3/R6
+
+GPIO8 is the Olimex module's onboard active-low user LED and a strapping pin.
+GPIO9 is the module's onboard user/boot button and a strapping pin. Neither
+is connected to a carrier peripheral. Any LED/pairing/reset-button use is an
+optional firmware feature and must preserve normal boot behavior.
+GPIO26/27 are native USB D-/D+ on the module; keep available for USB service.
+
+GPIO2 is intentionally unconnected in the CARRIER schematic because the
+battery divider is INSIDE the Olimex module. It is not a missing sensor wire.
+
+5. EXTERNAL CONNECTORS
+
+J1 battery: pin 1 PACK_PLUS, pin 2 GND.
+J2 MCU battery service jumper: pin 1 VBAT, pin 2 MCU_BAT.
+J3 left motor:  pin 1 A1, pin 2 A2, pin 3 B1, pin 4 B2.
+J4 right motor: pin 1 A1, pin 2 A2, pin 3 B1, pin 4 B2.
+J5 Hall: pin 1 3V3, pin 2 GND, pin 3 HALL_L/GPIO10.
+J6 Hall: pin 1 3V3, pin 2 GND, pin 3 HALL_R/GPIO11.
+J7 light sensor: pin 1 3V3/collector, pin 2 LIGHT_ADC/emitter.
+J8 manual switch: pin 1 MAN_SW_EXT, pin 2 GND; normally-open momentary switch.
+
+Connector pin numbering comes from the PCB. Verify the physical pin-1 mark;
+do not infer order from an arbitrary photograph or wire colors.
+
+6. MOTOR CONTROL REQUIREMENTS
+
+Motor: 11HS20-0674S; bipolar, four wires; 1.8 degrees/full step (200/rev).
+Provided datasheet: 0.67 A/phase, 9.2 Ohm/phase, 5.8 mH/phase,
+0.12 N m HOLDING torque; 5 mm shaft. Holding torque is not running torque.
+Datasheet wires: A+ black, A- green; B+ red, B- blue.
+
+Proposed commissioning settings: 16 external microsteps/full step and
+450 mA RMS per driver, approximately 640 mA sine peak. This is a conservative
+starting point, not a guarantee of sufficient direct-rack torque. Document
+current in RMS units and verify the actual driver/sense-resistor configuration.
+Do not use a driver module's factory current setting without checking it.
+
+Both motors start, accelerate, run, decelerate, and stop together. Use timed
+pulse generation suitable for two channels, not delays inside Zigbee callbacks.
+Allow separately calibrated travel counts if the two mechanics differ.
+During motion, hold the power-management locks required by the selected pulse
+peripheral and safety-input path so automatic light sleep cannot pause steps
+or delay obstruction detection. Release those locks after motor shutdown.
+
+The shared DIR signal does not prevent opposing rotation. Either invert ONE
+driver using its GCONF shaft bit or reverse the two wires of ONE winding on
+one motor. Do not accidentally apply both inversions. Validate physical motion
+at commissioning before enabling automatic close.
+
+The hardware address straps differ: left MS2/MS1=00, right=01. Their defaults
+are 8 and 32 microsteps respectively. EXPLICITLY program BOTH drivers to the
+same chosen external microstep resolution using UART on EVERY power-up.
+Interpolation to 256 internal microsteps is distinct from external resolution.
+
+Reinitialize both UART addresses after every motor-power cycle. Confirm UART
+writes/readback before enabling movement. Configuration includes current,
+microstep resolution, direction inversion, hold behavior, chopper mode, and
+diagnostic options. Avoid trusting cached driver settings after power removal.
+
+STEP/DIR setup, hold, and pulse widths must satisfy the TMC2209 datasheet.
+Choose one consistent idle STEP level and establish it with both drivers
+disabled; avoid an unintended step while switching pin modes.
+
+The direct-rack mechanism may back-drive without motor power. Software must
+not assume a step count remains an absolute position after external movement.
+Continuously holding both motors energized would substantially change the
+energy budget and requires an explicit mechanical/energy decision.
+
+7. MOTOR POWER SEQUENCING AND PIN CONFLICTS
+
+Boot/idle requirements:
+  - Keep GPIO4 LOW; initialize both motor enables HIGH as early as possible.
+  - Keep GPIO12/22 HIGH or high-impedance while motor power is off. The Olimex
+    module has 2.2 kOhm pull-ups on these former I2C pins. Pulling them LOW
+    continuously wastes about 1.5 mA each. Never start I2C on these pins.
+  - Leave DIAG inputs and TMC UART RX without internal pull-ups while VIO_SW
+    is off. They connect to unpowered driver circuitry.
+  - GPIO25 is a strap pin: configure UART TX only after boot; do not add an
+    external boot-time pull just to force a UART idle level.
+  - GPIO24/23 are normally UART0 TX/RX. Here they are DIR and manual switch.
+    Do not use them as a firmware serial console. Keep GPIO4 off through
+    bootloader/ROM activity and configure application logging for native USB.
+
+Power on:
+  1. Check battery/start permission, position validity, and obstruction state.
+  2. Keep both enables HIGH and STEP outputs stable.
+  3. Drive GPIO4 HIGH, then wait a commissioning-verified startup interval for
+     VM12 and VIO_SW. There is no MCU-connected VM12 power-good measurement.
+  4. Configure and verify both drivers, still disabled.
+  5. Arm obstruction/diagnostic handling, establish direction, then enable both
+     drivers and generate the coordinated motion profile.
+
+Power off:
+  1. Stop both pulse generators with a defined emergency/normal stop policy.
+  2. Drive BOTH enables HIGH BEFORE driving GPIO4 LOW.
+  3. Disable motor UART/pulls as appropriate and restore low-consumption STEP
+     levels. Account for the motor-rail capacitors' discharge time.
+  4. Leave the MCU, battery sensing, button, sensors, and Zigbee service active.
+
+All fault/timeout exits must reach a bounded motor shutdown path. Do not leave
+either winding energized indefinitely because a callback or UART read failed.
+
+8. ANTI-CRUSH, POSITION, AND LOCAL CONTROL
+
+The intended anti-crush connection is the original left Hall sensor to J5.
+Its part number, pinout, supply voltage, output type, active polarity, current
+consumption, and response delay are UNKNOWN. J5 provides 3.3 V, and its signal
+connects directly to the MCU. Verify compatibility or add an appropriate
+interface before connection. Do not assume the original sensor is DRV5032FA,
+that it is push-pull, or that its output is active LOW. A higher-voltage
+push-pull output must not be connected directly to the GPIO.
+
+Make sensor polarity configurable. Qualify signal behavior at rest, pressed,
+released, unplugged, and at normal full closure. A single digital input does
+not automatically distinguish an unplugged sensor from a normal state.
+
+Required behavior while closing: detect an obstruction locally, stop BOTH
+motors promptly, then perform a bounded controlled reopening to relieve
+pressure when power/mechanics permit. Latch/report the event and inhibit an
+automatic reclose until the chosen recovery conditions are met. Do not wait
+for Zigbee, a report, a network acknowledgement, or a general-purpose long
+debounce interval to stop movement. Stop sensing must stay active during all
+closing operations, including commissioning/homing.
+
+Validate the full detection-to-stop distance against spring travel and force.
+Simply stopping STEP while retaining winding current may sustain pressure;
+power removal alone is not proof that the mechanism releases an obstruction.
+
+DIAG_L/DIAG_R may support additional driver-fault/stall monitoring after
+configuration. StallGuard is operating-condition dependent and is not a
+substitute for the physical anti-crush tab or a known end-position reference.
+
+J6's installed function is not confirmed. Do not fabricate a second limit
+sensor or claim either leaf has an absolute open/closed reference. Select a
+commissioning/homing strategy once actual sensor functions are known. Persist
+travel calibration; invalidate absolute position after interrupted motion,
+reset, loss of steps, or suspected manual/back-driven movement. Do not resume
+an interrupted close automatically after reboot.
+
+J8 is an active-low local momentary button with hardware filtering. Original
+intent is door toggle. Proposed behavior: toggle open/close at rest; stop
+during motion. Define behavior in unknown-position/fault states explicitly.
+Pairing/reset use of the onboard GPIO9 button is optional and separate.
+
+9. BATTERY AND LIGHT MEASUREMENT
+
+Battery: bridge BAT_SENS_E1 on the OLIMEX MODULE. Its resistor divider is
+4.7 MOhm above the ADC node and 1 MOhm below it, with 100 nF filtering.
+GPIO2/ADC1 channel 1 sees battery voltage divided by 5.7:
+  battery_mV = calibrated_GPIO2_mV * 5.7 * calibration_correction.
+At 4.2 V battery, the ADC node is about 737 mV. Select ADC attenuation for
+that span, use ADC calibration/multiple samples, and verify with a meter.
+The divider's approximately 82 ms RC time constant needs boot/settling care.
+Do not use a guessed factor of 2 or a generic ESP32 board battery formula.
+
+Keep PWR_SENS_E1 on the module OPEN: GPIO25 is used for driver UART TX.
+Remove module R26 (10 kOhm pull-up on GPIO1) as specified by the carrier
+design before relying on low-current light measurement.
+
+Light: J7 expects a TEPT4400 phototransistor, collector at 3V3 and emitter at
+GPIO1 with carrier R10=1 MOhm to ground. More illumination generally raises
+the voltage until saturation. Report an ADC/mV or relative light value until
+calibrated; do not label it lux without a suitable calibration. If dawn/dusk
+automation is implemented, use separate thresholds, persistence delays, and
+a manual override. Autonomous scheduling is an optional feature, not a
+confirmed user requirement for this firmware.
+
+TH1 is read by the charger, not the MCU. There is no fuel gauge, battery
+current sensor, panel voltage sensor, or carrier-connected charge-status
+signal. Firmware cannot truthfully report these as measured telemetry.
+Voltage-based battery percentage is only an estimate affected by charging,
+load, temperature, chemistry, and relaxation.
+
+10. SOLAR CHARGING AND ENERGY MANAGEMENT
+
+A1 handles charging in hardware even while the MCU sleeps. Firmware cannot
+PWM/control charging, select charging current, or read charger status through
+the present carrier connections. CE/ISET/PGOOD/CHG are not MCU signals.
+Do not infer "charging" solely because the light sensor sees daylight or
+battery voltage rises. Hardware charge settings and THERM protection remain
+responsible for charging behavior.
+
+Assembly requirement from the schematic: cut A1's THERM bypass jumper and
+connect the matched 10 kOhm NTC at the battery. Confirm temperature behavior
+and charge-current jumper setting against the actual battery specification.
+
+Keep the 12 V subsystem OFF whenever motion is unnecessary. Avoid continuous
+motor holding, busy loops, excessive LED use, rapid periodic reporting, and
+unbounded Zigbee rejoin attempts. The original Hall sensor is always powered
+from 3V3 if wired directly to J5; its unknown idle current matters.
+
+Implement NORMAL, LOW_BATTERY, and CRITICAL_BATTERY operating states with
+configurable hysteresis. The existing schematic calls for motor cutoff at
+or above 3.3 V loaded battery voltage; this is a provisional floor, not a
+complete cell-protection or door-reserve policy. Set warning/start-inhibit
+and recovery thresholds using the actual pack and measured load sag.
+Keep a reserve for a defined obstruction-release action, limit repeated
+movement attempts, and distinguish stale/failed ADC data from healthy voltage.
+After a brownout or critical-battery stop, require recovery and a valid
+position/reference before ordinary automatic operation.
+
+Measure battery at rest, before movement, and at a bounded rate during dual
+motor operation. A sufficient no-load voltage does not establish adequate
+loaded voltage. Local protection and anti-crush actions take priority over
+radio reporting. Do not claim indefinite Zigbee operation with no solar input
+or after hardware battery protection disconnects.
+
+Energy budget, using measured whole-board currents:
+  idle_Wh_per_day = battery_V * average_idle_A * 24
+  motor_Wh_per_day = sum(12 * measured_VM12_A * movement_seconds / 3600)
+                     / measured_boost_efficiency
+  daily_battery_Wh = idle_Wh_per_day + motor_Wh_per_day
+  solar_cell_Wh_per_day must exceed daily_battery_Wh with seasonal reserve.
+  usable_battery_Wh must cover the required number of sunless days.
+
+Include regulator, sensor, radio-polling, driver, and charging losses in the
+appropriate measurement. The 5 W panel label is a peak rating, not 5 W
+available continuously or 5 W delivered directly into the cell. Battery
+capacity, installation sunlight, winter yield, movement duration, friction,
+and actual idle current are not supplied, so runtime cannot yet be promised.
+
+For context only, cold-winding copper loss of BOTH motors is
+4 * I_RMS^2 * 9.2 Ohm. At 450 mA RMS this is about 7.45 W; at 670 mA RMS,
+about 16.52 W. At 3.3 V battery and assumed 85% boost efficiency these alone
+represent about 2.66 A and 5.89 A battery current respectively. These are
+calculations, not measured consumption; hot windings, driver losses, and
+mechanical output add load. This explains why phase current and battery
+current must be treated separately and why the 5 A battery fuse matters.
+
+11. ZIGBEE CONTROL AVAILABLE THROUGHOUT THE DAY AND NIGHT
+
+Proposed architecture: a Zigbee SLEEPY END DEVICE, retaining its network
+association and polling its parent regularly. It is not a Zigbee router.
+The radio can sleep between polls while the product remains controllable.
+Commands arriving during sleep are delivered through the parent's buffering;
+maximum practical command delay depends on polling, network conditions, and
+parent support. Do not promise instantaneous wake-on-radio.
+
+Proposed initial normal poll target: approximately 1 second, adjustable after
+latency/current tests. This is a design target, not a verified SDK default.
+Configure parent keep-alive/child timeout separately from application command
+polling; a keep-alive interval is not automatically a command-latency setting.
+Respect indirect-message lifetime and test the intended coordinator/router.
+Use faster polling where appropriate during commissioning/transactions and
+return to normal operation afterward. Preserve network credentials in NVS.
+
+Use a matched, pinned ESP-IDF and ESP Zigbee SDK version for target esp32h2.
+Start from that version's official light-sleep end-device example. Current
+SDK 2.x documentation uses renamed ezb_/esp_zigbee_ interfaces; avoid mixing
+those with 1.x esp_zb_ code. Enable supported power management/tickless idle
+and configure light sleep through the chosen SDK's documented workflow.
+Do not use repeated deep-sleep reboot/rejoin as the default for a continuously
+controllable door. Measure actual product current, not just chip datasheet
+sleep current.
+
+Proposed Zigbee application: one logical cover representing BOTH leaves.
+Use Window Covering cluster 0x0102 for open/close/stop and position reporting
+when position is valid. Add Basic/Identify, Power Configuration, and appropriate
+diagnostic/obstruction attributes. Confirm endpoint/cluster interoperability
+with the user's coordinator before fixing the public model. Percentage UI
+conventions must be mapped deliberately. Report unknown position as unknown,
+and label step-derived position as estimated rather than sensor-confirmed.
+
+Report changes in motion/state, obstruction/faults, battery voltage, low-battery
+status, and optional relative light. Bound routine telemetry frequency. Do not
+expose nonexistent charge-current, temperature, or solar-power measurements.
+
+Zigbee callbacks enqueue commands and return promptly. A local motion task owns
+actuation. Keep stack access/thread locking compliant with the pinned SDK.
+Do not let network loss stop local obstruction monitoring or button service.
+Bound rejoin scans/backoff and preserve a functioning local stop path.
+
+12. RECOMMENDED FIRMWARE STRUCTURE AND STATES
+
+Separate board/pins, switched power, TMC UART, coordinated pulse generation,
+door state machine, safety inputs, ADC/power policy, Zigbee, and persistent
+configuration. Use watchdogs, bounded I/O waits, and cancellation-aware motion.
+
+Door states should distinguish UNCALIBRATED/POSITION_UNKNOWN, OPEN, CLOSED,
+OPENING, CLOSING, STOPPED, OBSTRUCTION, and FAULT. Track energy/network status
+separately rather than encoding every combination as a different door state.
+
+One command arbiter handles radio commands, manual commands, optional automatic
+requests, and fault/release requests. Reject unsafe close requests, coalesce
+duplicates, and bound retries. Ordinary direction changes stop the existing
+trajectory before reversal. A stop/fault interrupts both channels together.
+
+Persist validated calibration, polarity, current limits, microsteps, per-leaf
+travel, speed/acceleration limits, battery thresholds, poll/report intervals,
+and network state. Avoid flash writes per step. On reset, begin with motors
+disabled; treat an interrupted movement as unknown position and report it.
+
+13. REQUIRED CONFIGURATION AND UNKNOWN HARDWARE DETAILS
+
+Provide explicit commissioning fields for:
+  - Original Hall sensor identification/interface, polarity, and response.
+  - Second Hall input's actual installed function and polarity, if used.
+  - Whether normal full closure also compresses the anti-crush tab.
+  - End-position/homing method for each leaf.
+  - Pinion geometry, usable travel, per-leaf step counts, speed/acceleration.
+  - Bounded obstruction reopening distance and fault acknowledgement policy.
+  - Verified minimum torque/current and whether unpowered doors can back-drive.
+  - Battery capacity/protection/current rating and installed fuse values.
+  - Measured motor-power startup/discharge times and loaded voltage sag.
+  - Solar installation/yield, actual charger settings, and module modifications.
+  - Zigbee coordinator/integration and acceptable command latency.
+
+Leave unknown values explicitly unconfigured. Default to a diagnostic mode
+that does not enable automatic movement until essential commissioning is
+complete. This is not permission to invent extra sensors or change GPIOs.
+
+14. SERVICE AND MODULE ASSEMBLY CONSTRAINTS
+
+The carrier calls for native USB service rather than the module's UART1 USB
+bridge connection, whose associated signals conflict with carrier functions.
+UART0 GPIO23/24 must remain manual switch/DIR during normal operation.
+The Olimex module also contains a battery charger (its own U1, not carrier U2).
+The schematic requires opening J2 to disconnect its BAT1+ during USB service
+unless the onboard Olimex charger U1 has been removed. Record the actual
+assembly configuration; firmware cannot resolve parallel charger wiring.
+
+Carrier 3V3 is supplied by the Olimex module. Never apply battery/12 V to it.
+The NTC is a charger component, and charger thermal protection is autonomous.
+The original supplier's UART door-command protocol and the old UART sniffer
+sketches are separate reverse-engineering tools, not the NEMA 11 control API.
+
+15. ACCEPTANCE CHECKS FOR THE FIRMWARE DEVELOPER
+
+Verify on hardware, using appropriate fixtures/test objects:
+  - Boot/reset/watchdog leave motor power off and both stages disabled.
+  - Both drivers answer at addresses 0 and 1 after each motor-power cycle.
+  - Both get identical microsteps and intended RMS current settings.
+  - Both leaves move together in the required opposing shaft rotations.
+  - An anti-crush event stops both and releases pressure with bounded travel.
+  - Stop, UART failure, DIAG fault, timeout, and low battery cannot leave a
+    motor energized indefinitely or allow an unintended automatic reclose.
+  - Battery ADC agrees with a meter at rest and under dual-motor load.
+  - Sleep/resume preserves GPIO4 LOW and valid button/wake behavior.
+  - Zigbee open/close/stop delivery works at idle, during motion, after parent
+    loss/rejoin, and after reboot; local protection works without the network.
+  - A complete low-battery day/night energy test confirms the solar/battery
+    budget and an appropriate reserve, including the original Hall sensor.
+
+16. SOURCES
+
+Project sources (authoritative for carrier wiring):
+  coop_carrierrevD.kicad_pcb
+  coop_carrierrevD.kicad_sch
+  production/bom.csv
+  production/netlist.ipc
+  production/coop_carrierrevD.zip
+  Attached 11HS20-0674S_Full_Datasheet.pdf
+  Owner's stated mechanism and operating requirements in this conversation.
+
+Manufacturer sources (authoritative for module/device behavior):
+  Olimex Rev A schematic and source:
+  https://github.com/OLIMEX/ESP32-H2-DevKit-Lipo/tree/main/HARDWARE/ESP32-H2-DevKit-Lipo-Rev.A
+  https://www.olimex.com/Products/IoT/ESP32-H2/ESP32-H2-DevKit-LiPo/open-source-hardware
+  Adafruit charger pinouts:
+  https://learn.adafruit.com/adafruit-bq24074-universal-usb-dc-solar-charger-breakout/pinouts
+  Pololu 12 V boost:
+  https://www.pololu.com/product/2895
+  BIGTREETECH TMC2209 module/current-setting documentation:
+  https://global.bttwiki.com/TMC2209.html
+  TMC2209 register/timing/electrical documentation:
+  https://www.analog.com/media/en/technical-documentation/data-sheets/TMC2209_datasheet_rev1.09.pdf
+  SN74LVC125A buffer documentation:
+  https://www.ti.com/lit/ds/symlink/sn74lvc125a.pdf
+  ESP32-H2 ADC documentation:
+  https://docs.espressif.com/projects/esp-idf/en/stable/esp32h2/api-reference/peripherals/adc/index.html
+  Zigbee sleep/parent configuration:
+  https://docs.espressif.com/projects/esp-zigbee-sdk/en/latest/esp32h2/faq.html
+  SDK 2.x migration guide:
+  https://docs.espressif.com/projects/esp-zigbee-sdk/en/latest/esp32h2/migration-guide/v2.x/common.html
+  Zigbee Window Covering interfaces:
+  https://docs.espressif.com/projects/esp-zigbee-sdk/en/latest/esp32h2/api-reference/esp_zigbee_core/zcl/cluster/closures.html
+
+17. READY-TO-USE REQUEST FOR THE FIRMWARE-WRITING AI
+
+Use this reference and the actual KiCad files to develop firmware for my
+already-ordered Coop Carrier Rev D. Target the Olimex ESP32-H2-DevKit-LiPo
+Rev A using a verified compatible, pinned ESP-IDF/ESP Zigbee SDK toolchain.
+
+Implement a low-power Zigbee end device controlling both NEMA 11 motors
+simultaneously in opposite rotations, with the original left spring-tab Hall
+sensor as anti-crush input. Keep the 12 V motor subsystem off between moves
+while maintaining Zigbee parent polling and local-button operation. Honor the
+exact GPIO map, active-low enables, driver addresses, matching microsteps,
+power sequencing, battery divider, and module pin conflicts in this reference.
+
+Produce the source project, dependency versions, build/flash instructions,
+configuration defaults, commissioning procedure, and meaningful tests for
+state transitions, cancellation, obstruction handling, and power sequencing.
+Verify the project builds for esp32h2. Keep unmeasured hardware values explicit
+and gate automatic movement on completed commissioning. Distinguish tests
+run in software from hardware tests still needed. Charging is autonomous:
+optimize load consumption and battery reserve rather than inventing charger
+control or telemetry pins. First identify any remaining hardware information
+that is essential for safe motor commissioning, while implementing independent
+Zigbee, diagnostics, pin setup, and configuration work.

@@ -1,0 +1,19 @@
+Chickcozy main board -> motor drive board serial command (decoded from captures cap3, cap4, cap8 - 2026-12-05)
+
+Line: main board "Tx" wire (GPIO5 on sniffer), idles high
+Format: 9600 baud, 8 data bits, no parity, 1 stop bit
+Each command frame is 6 bytes, sent 5 times about 506 ms apart (~2 s total):
+
+  7E 5A 03 A1 5E DA   (cap3)
+  7E 5A 03 A2 5D DA   (cap4, cap8)
+
+  7E 5A = header
+  03    = length (command + checksum + end)
+  A1/A2 = command (which is open vs close: still to confirm from the order the door was run)
+  5E/5D = 0xFF - command byte (bitwise NOT)
+  DA    = end byte
+
+Drive board -> main board ("Rx" wire, GPIO6): no valid serial data seen. Its edges line up with the
+Tx edges to within 0.2 us, which looks like crosstalk on an undriven line, so the link appears one-way.
+Captures 1, 2, 5, 6, 7, 9, 10 contain only a few stray edges (handling / power events), no frames.
+Full decode of all captures: decode_all.txt

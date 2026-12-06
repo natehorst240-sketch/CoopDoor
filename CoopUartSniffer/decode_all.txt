@@ -1,0 +1,82 @@
+===== cap1.bin edges 2 start lvls [0, 0]
+  TX(main->drive) no edges
+  RX(drive->main): 2 edges, first 2938.1 ms, span 0.0 ms, baud~115200
+       2938.1 ms: 00!
+===== cap2.bin edges 6 start lvls [0, 0]
+  TX(main->drive): 3 edges, first 97098.7 ms, span 0.9 ms, baud~115200
+      97098.7 ms: 00!
+  RX(drive->main): 3 edges, first 97098.7 ms, span 0.9 ms, baud~115200
+      97098.7 ms: 00! 00!
+===== cap3.bin edges 335 start lvls [1, 0]
+  TX(main->drive): 170 edges, first 592.7 ms, span 2027.6 ms, baud~9600
+        592.7 ms: 7E 5A 03 A1 5E DA
+       1095.0 ms: 7E 5A 03 A1 5E DA
+       1601.4 ms: 7E 5A 03 A1 5E DA
+       2107.7 ms: 7E 5A 03 A1 5E DA
+       2614.3 ms: 7E 5A 03 A1 5E DA
+  RX(drive->main): 165 edges, first 592.9 ms, span 2027.4 ms, baud~115200
+        592.9 ms: 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00!
+       1095.2 ms: 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00!
+       1601.6 ms: 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00!
+       2107.9 ms: 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00!
+       2614.5 ms: 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00!
+===== cap4.bin edges 359 start lvls [1, 0]
+  TX(main->drive): 180 edges, first 4837.1 ms, span 2027.6 ms, baud~9600
+       4837.1 ms: 7E 5A 03 A2 5D DA
+       5339.2 ms: 7E 5A 03 A2 5D DA
+       5845.8 ms: 7E 5A 03 A2 5D DA
+       6352.3 ms: 7E 5A 03 A2 5D DA
+       6858.8 ms: 7E 5A 03 A2 5D DA
+  RX(drive->main): 179 edges, first 4837.3 ms, span 2027.4 ms, baud~115200
+       4837.3 ms: 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00!
+       5339.4 ms: 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00!
+       5846.0 ms: 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00!
+       6352.5 ms: 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00!
+       6859.0 ms: 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00!
+===== cap5.bin edges 3 start lvls [1, 0]
+  TX(main->drive): 1 edges, first 624.7 ms, span 0.0 ms, baud~None
+  RX(drive->main): 2 edges, first 624.7 ms, span 9.0 ms, baud~1200
+        633.7 ms: 00!
+===== cap6.bin edges 14 start lvls [1, 0]
+  TX(main->drive): 7 edges, first 211.5 ms, span 1076.1 ms, baud~115200
+        594.2 ms: 00!
+       1287.5 ms: 00! 00!
+  RX(drive->main): 7 edges, first 211.5 ms, span 1076.1 ms, baud~115200
+        216.2 ms: 00!
+       1287.5 ms: 00! 00!
+===== cap7.bin edges 15 start lvls [0, 0]
+  TX(main->drive): 10 edges, first 14607.7 ms, span 871.9 ms, baud~115200
+      14607.7 ms: 04!
+      15479.5 ms: FF
+  RX(drive->main): 5 edges, first 14607.7 ms, span 0.0 ms, baud~115200
+      14607.7 ms: 00!
+===== cap8.bin edges 360 start lvls [1, 0]
+  TX(main->drive): 180 edges, first 804.9 ms, span 2026.8 ms, baud~9600
+        804.9 ms: 7E 5A 03 A2 5D DA
+       1307.0 ms: 7E 5A 03 A2 5D DA
+       1813.2 ms: 7E 5A 03 A2 5D DA
+       2319.6 ms: 7E 5A 03 A2 5D DA
+       2825.9 ms: 7E 5A 03 A2 5D DA
+  RX(drive->main): 180 edges, first 805.2 ms, span 2026.6 ms, baud~115200
+        805.2 ms: 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00!
+       1307.2 ms: 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00!
+       1813.4 ms: 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00!
+       2319.8 ms: 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00!
+       2826.1 ms: 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00! 00!
+===== cap9.bin edges 161 start lvls [1, 0]
+  TX(main->drive): 12 edges, first 327.7 ms, span 714.2 ms, baud~115200
+       1035.0 ms: FF
+       1041.9 ms: 00!
+  RX(drive->main): 149 edges, first 327.7 ms, span 661.8 ms, baud~115200
+        389.0 ms: EE! EC FE 3C FF 5F AF! EB 7F BE 1B 76! EB! 1E! 2B!
+        590.4 ms: CE E0 00!
+        989.5 ms: 00!
+===== cap10.bin edges 96 start lvls [0, 0]
+  TX(main->drive): 88 edges, first 5164.9 ms, span 1075.5 ms, baud~115200
+       5222.2 ms: 00!
+       5363.7 ms: 00! E3 C0 FC 7F!
+       5656.7 ms: 3F! F8 03! 18! D9 F6 00! FC
+       6148.2 ms: 00!
+       6240.4 ms: 00!
+  RX(drive->main): 8 edges, first 5471.6 ms, span 0.2 ms, baud~115200
+       5471.6 ms: FD 00!

@@ -1,0 +1,1916 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<export version="E">
+  <design>
+    <source>C:\Users\nateh\OneDrive - WorksCalendar\coop_carrier_revD\coop_carrier_revD\coop_carrierrevD\coop_carrierrevD.kicad_sch</source>
+    <date>2026-12-05T00:01:02</date>
+    <tool>Eeschema 10.0.6</tool>
+    <sheet number="1" name="/" tstamps="/">
+      <title_block>
+        <title>Coop door modular carrier</title>
+        <company/>
+        <rev>D - ENGINEERING DRAFT</rev>
+        <date/>
+        <source>coop_carrierrevD.kicad_sch</source>
+        <comment number="1" value="Olimex H2 / Adafruit 4755 / Pololu 2895 / dual BTT TMC2209"/>
+        <comment number="2" value="No PCB layout; module footprints and ERC pending"/>
+        <comment number="3" value=""/>
+        <comment number="4" value=""/>
+        <comment number="5" value=""/>
+        <comment number="6" value=""/>
+        <comment number="7" value=""/>
+        <comment number="8" value=""/>
+        <comment number="9" value=""/>
+      </title_block>
+    </sheet>
+  </design>
+  <components>
+    <comp ref="A1">
+      <value>Adafruit #4755 BQ24074</value>
+      <footprint>CoopCarrier:Adafruit_BQ24074_4755</footprint>
+      <fields>
+        <field name="Footprint">CoopCarrier:Adafruit_BQ24074_4755</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="A1" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>77a2daa9-bf8b-49cf-b277-87e5cb18cf0d</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="4"/>
+            <pin num="5"/>
+            <pin num="6"/>
+            <pin num="7"/>
+            <pin num="8"/>
+            <pin num="9"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="A2">
+      <value>Pololu #2895 U3V70F12</value>
+      <footprint>CoopCarrier:Pololu_U3V70x</footprint>
+      <fields>
+        <field name="Footprint">CoopCarrier:Pololu_U3V70x</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="A2" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>ead68a0b-71ea-43aa-bf6f-8998a0beb6fc</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="4"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="A3">
+      <value>Olimex ESP32-H2-DEVKIT-LIPO Rev A</value>
+      <footprint>CoopCarrier:Olimex_ESP32-H2-DevKit-LiPo_RevA_Socketed</footprint>
+      <fields>
+        <field name="Footprint">CoopCarrier:Olimex_ESP32-H2-DevKit-LiPo_RevA_Socketed</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="A3" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>8a4d1e79-9c83-4abd-84e8-7b2fd7ef626f</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="BAT1.1"/>
+            <pin num="BAT1.2"/>
+            <pin num="EXT1.1"/>
+            <pin num="EXT1.2"/>
+            <pin num="EXT1.3"/>
+            <pin num="EXT1.4"/>
+            <pin num="EXT1.5"/>
+            <pin num="EXT1.6"/>
+            <pin num="EXT1.7"/>
+            <pin num="EXT1.8"/>
+            <pin num="EXT1.9"/>
+            <pin num="EXT1.10"/>
+            <pin num="EXT1.11"/>
+            <pin num="EXT1.12"/>
+            <pin num="EXT1.13"/>
+            <pin num="EXT1.14"/>
+            <pin num="EXT1.15"/>
+            <pin num="EXT2.1"/>
+            <pin num="EXT2.2"/>
+            <pin num="EXT2.3"/>
+            <pin num="EXT2.4"/>
+            <pin num="EXT2.5"/>
+            <pin num="EXT2.6"/>
+            <pin num="EXT2.7"/>
+            <pin num="EXT2.8"/>
+            <pin num="EXT2.9"/>
+            <pin num="EXT2.10"/>
+            <pin num="EXT2.11"/>
+            <pin num="EXT2.12"/>
+            <pin num="EXT2.13"/>
+            <pin num="EXT2.14"/>
+            <pin num="EXT2.15"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="A4">
+      <value>BTT TMC2209 V1.3</value>
+      <footprint>CoopCarrier:BTT_TMC2209_StepStick</footprint>
+      <fields>
+        <field name="Footprint">CoopCarrier:BTT_TMC2209_StepStick</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="TMC_L" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>2c871a8a-09e4-48f7-910d-79f8cca252d8</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="J1.1"/>
+            <pin num="J1.2"/>
+            <pin num="J1.3"/>
+            <pin num="J1.4"/>
+            <pin num="J1.5"/>
+            <pin num="J1.6"/>
+            <pin num="J1.7"/>
+            <pin num="J1.8"/>
+            <pin num="J2.1"/>
+            <pin num="J2.2"/>
+            <pin num="J2.3"/>
+            <pin num="J2.4"/>
+            <pin num="J2.5"/>
+            <pin num="J2.6"/>
+            <pin num="J2.7"/>
+            <pin num="J2.8"/>
+            <pin num="17"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="A5">
+      <value>BTT TMC2209 V1.3</value>
+      <footprint>CoopCarrier:BTT_TMC2209_StepStick</footprint>
+      <fields>
+        <field name="Footprint">CoopCarrier:BTT_TMC2209_StepStick</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="TMC_R" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>b49a305f-1f5d-4f4e-aa99-58b28c5b6465</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="J1.1"/>
+            <pin num="J1.2"/>
+            <pin num="J1.3"/>
+            <pin num="J1.4"/>
+            <pin num="J1.5"/>
+            <pin num="J1.6"/>
+            <pin num="J1.7"/>
+            <pin num="J1.8"/>
+            <pin num="J2.1"/>
+            <pin num="J2.2"/>
+            <pin num="J2.3"/>
+            <pin num="J2.4"/>
+            <pin num="J2.5"/>
+            <pin num="J2.6"/>
+            <pin num="J2.7"/>
+            <pin num="J2.8"/>
+            <pin num="17"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C2">
+      <value>10uF / 10V</value>
+      <footprint>Capacitor_SMD:C_0805_2012Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="C" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>0539787e-8d01-4ac9-a6ad-cad6568345d0</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C3">
+      <value>100uF / 10V</value>
+      <footprint>Capacitor_SMD:CP_Elec_6.3x5.4</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:CP_Elec_6.3x5.4</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="C" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>e645eec3-fb67-4dc9-a360-b66d39f28104</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C4">
+      <value>470uF / 35V</value>
+      <footprint>Capacitor_SMD:CP_Elec_10x10.5</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:CP_Elec_10x10.5</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="C" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>bd88e9f4-46b0-4a71-9de1-7ec1d3010488</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C5">
+      <value>2.2uF / 10V</value>
+      <footprint>Capacitor_SMD:C_0805_2012Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="C" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>f1929421-23eb-46ff-aedc-580f2355e4f2</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C6">
+      <value>100nF</value>
+      <footprint>Capacitor_SMD:C_0805_2012Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="C" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>fdd4181c-a97b-4e91-84eb-684ea6c1f56c</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C7">
+      <value>100nF</value>
+      <footprint>Capacitor_SMD:C_0805_2012Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="C" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>295eae55-3ea1-4754-a53c-8458c25d5599</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C8">
+      <value>100uF / 35V</value>
+      <footprint>Capacitor_SMD:CP_Elec_6.3x7.7</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:CP_Elec_6.3x7.7</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="C" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>1d84aabf-8332-4b20-a271-6bb675558a83</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C9">
+      <value>100uF / 35V</value>
+      <footprint>Capacitor_SMD:CP_Elec_6.3x7.7</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:CP_Elec_6.3x7.7</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="C" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>db99b515-7772-42cf-a694-d4e4ae873af4</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C11">
+      <value>1uF / 50V</value>
+      <footprint>Capacitor_SMD:C_0805_2012Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="C" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>8941cfaa-748e-49c3-8b31-9dada02fa745</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C12">
+      <value>100nF</value>
+      <footprint>Capacitor_SMD:C_0805_2012Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="C" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>da4e5017-49f5-4c75-895d-cab47b383f8f</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C13">
+      <value>22nF / 25V X7R</value>
+      <footprint>Capacitor_SMD:C_0805_2012Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="C" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>f2d95824-d6ff-4d25-a571-df2caa3e6516</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="D1">
+      <value>SMBJ15A</value>
+      <footprint>Diode_SMD:D_SMB</footprint>
+      <fields>
+        <field name="Footprint">Diode_SMD:D_SMB</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="TVS" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>42413b44-77aa-4428-b479-9d491e302a7d</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="2"/>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="F1">
+      <value>5A provisional</value>
+      <footprint>Fuse:Fuseholder_Blade_Mini_Keystone_3568</footprint>
+      <fields>
+        <field name="Footprint">Fuse:Fuseholder_Blade_Mini_Keystone_3568</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="Fuse" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>3bf99d57-313e-4f4e-9853-9cc151c1c645</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="F2">
+      <value>2A provisional 12V wiring fuse</value>
+      <footprint>Fuse:Fuseholder_Blade_Mini_Keystone_3568</footprint>
+      <fields>
+        <field name="Footprint">Fuse:Fuseholder_Blade_Mini_Keystone_3568</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="Fuse" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>2cba7d39-0dcd-437c-a72d-c030054a8acc</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="H1">
+      <value>MountingHole</value>
+      <footprint>MountingHole:MountingHole_4.3mm_M4_Pad</footprint>
+      <description>Mounting Hole without connection</description>
+      <fields>
+        <field name="Footprint">MountingHole:MountingHole_4.3mm_M4_Pad</field>
+        <field name="Datasheet"/>
+        <field name="Description">Mounting Hole without connection</field>
+      </fields>
+      <libsource lib="Mechanical" part="MountingHole" description="Mounting Hole without connection"/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="ki_keywords" value="mounting hole"/>
+      <property name="ki_fp_filters" value="MountingHole*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>725d3d08-cf51-4c08-b20a-979203cf9ef7</tstamps>
+      <units>
+        <unit name="A">
+          <pins/>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="H2">
+      <value>MountingHole</value>
+      <footprint>MountingHole:MountingHole_4.3mm_M4_Pad</footprint>
+      <description>Mounting Hole without connection</description>
+      <fields>
+        <field name="Footprint">MountingHole:MountingHole_4.3mm_M4_Pad</field>
+        <field name="Datasheet"/>
+        <field name="Description">Mounting Hole without connection</field>
+      </fields>
+      <libsource lib="Mechanical" part="MountingHole" description="Mounting Hole without connection"/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="ki_keywords" value="mounting hole"/>
+      <property name="ki_fp_filters" value="MountingHole*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>4e562bc0-ace6-4566-8a19-11425cd7e86a</tstamps>
+      <units>
+        <unit name="A">
+          <pins/>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="H3">
+      <value>MountingHole</value>
+      <footprint>MountingHole:MountingHole_4.3mm_M4_Pad</footprint>
+      <description>Mounting Hole without connection</description>
+      <fields>
+        <field name="Footprint">MountingHole:MountingHole_4.3mm_M4_Pad</field>
+        <field name="Datasheet"/>
+        <field name="Description">Mounting Hole without connection</field>
+      </fields>
+      <libsource lib="Mechanical" part="MountingHole" description="Mounting Hole without connection"/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="ki_keywords" value="mounting hole"/>
+      <property name="ki_fp_filters" value="MountingHole*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>57fe7742-c71d-4ac8-8c24-aed1327c284c</tstamps>
+      <units>
+        <unit name="A">
+          <pins/>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="H4">
+      <value>MountingHole</value>
+      <footprint>MountingHole:MountingHole_4.3mm_M4_Pad</footprint>
+      <description>Mounting Hole without connection</description>
+      <fields>
+        <field name="Footprint">MountingHole:MountingHole_4.3mm_M4_Pad</field>
+        <field name="Datasheet"/>
+        <field name="Description">Mounting Hole without connection</field>
+      </fields>
+      <libsource lib="Mechanical" part="MountingHole" description="Mounting Hole without connection"/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="ki_keywords" value="mounting hole"/>
+      <property name="ki_fp_filters" value="MountingHole*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>42436068-1d14-402b-91b8-3d90eabb90e8</tstamps>
+      <units>
+        <unit name="A">
+          <pins/>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="J1">
+      <value>1S LiPo pouch, screw terminal</value>
+      <footprint>TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal</footprint>
+      <fields>
+        <field name="Footprint">TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="Batt_Terminal_2P" description="2-pin 5.08 mm screw terminal for 1S pouch LiPo: 1 = +, 2 = -. Pack must have its own protection PCB."/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>a6212b5d-b4c7-4a58-9822-0f4d28c2c5d7</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="J2">
+      <value>MCU battery service disconnect</value>
+      <footprint>Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="J2" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>69d27859-52ff-44a3-bac6-aaa8c18f51d7</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="J3">
+      <value>Motor L</value>
+      <footprint>Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="J3" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>8cc8a44c-f91e-4612-a923-9388088a1a1f</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="4"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="J4">
+      <value>Motor R</value>
+      <footprint>Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="J4" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>22c700b9-fec8-4dbb-86d8-d4e435454764</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="4"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="J5">
+      <value>Left Hall (push-pull)</value>
+      <footprint>Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="J5" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>3dddba31-f44a-485c-9546-6067bc032cbc</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="J6">
+      <value>Right Hall (push-pull)</value>
+      <footprint>Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="J6" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>09b3df72-ece1-4caf-9be2-7ff59c97d6c7</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="J7">
+      <value>TEPT4400 remote</value>
+      <footprint>Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="J7" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>0de114ee-650a-416a-bb89-efddf40091a0</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="J8">
+      <value>Manual door button</value>
+      <footprint>Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="J8" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>0e2fa93a-3673-4d8b-bf59-0571f315fbae</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="Q1">
+      <value>DMP2008USS (candidate)</value>
+      <footprint>Package_SO:SOIC-8_3.9x4.9mm_P1.27mm</footprint>
+      <fields>
+        <field name="Footprint">Package_SO:SOIC-8_3.9x4.9mm_P1.27mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="Q1" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>26a374a3-83c9-4458-9565-1f53b4f82992</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="4"/>
+            <pin num="5"/>
+            <pin num="6"/>
+            <pin num="7"/>
+            <pin num="8"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="Q2">
+      <value>2N7002</value>
+      <footprint>Package_TO_SOT_SMD:SOT-23</footprint>
+      <fields>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-23</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="Q2" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>7f691b21-2c91-46b8-bd44-1f45fdd40d9b</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R1">
+      <value>100k</value>
+      <footprint>Resistor_SMD:R_0805_2012Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="R" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>91018ee3-60af-4666-963e-e4c384887805</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R2">
+      <value>100k</value>
+      <footprint>Resistor_SMD:R_0805_2012Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="R" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>9273a195-12d6-40ec-b171-95749f0b6589</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R4">
+      <value>100k</value>
+      <footprint>Resistor_SMD:R_0805_2012Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="R" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>b397446d-9d66-4215-addc-4f46b1524a2e</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R5">
+      <value>100k</value>
+      <footprint>Resistor_SMD:R_0805_2012Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="R" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>0971db62-5293-4833-aa46-e803b23d4d61</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R6">
+      <value>1k</value>
+      <footprint>Resistor_SMD:R_0805_2012Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="R" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>4a045a41-8555-4477-914a-7b1cc00ae294</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R7">
+      <value>1k</value>
+      <footprint>Resistor_SMD:R_0805_2012Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="R" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>a2d718c2-0502-46ac-b9df-2bb0797c29e1</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R10">
+      <value>1M</value>
+      <footprint>Resistor_SMD:R_0805_2012Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="R" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>fa1ee7ac-054d-4d89-9eb8-5ffb8e25fffd</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R11">
+      <value>1k</value>
+      <footprint>Resistor_SMD:R_0805_2012Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="R" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>0889510a-1515-4cb2-82e7-2db652b38a3a</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R12">
+      <value>10k</value>
+      <footprint>Resistor_SMD:R_0805_2012Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="R" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>9ef7d495-8c05-470e-a9ab-f60f9e1902b1</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R13">
+      <value>4.7k</value>
+      <footprint>Resistor_SMD:R_0805_2012Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="R" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>9d45eebe-92c1-4302-bc3b-67bd5f5fa739</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TH1">
+      <value>10k NTC 103AT-2</value>
+      <footprint>Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P2.54mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P2.54mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="R" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>10616ac6-9f2c-4908-94b4-f374ea052379</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U2">
+      <value>AP7381-33Y-13</value>
+      <footprint>Package_TO_SOT_SMD:SOT-89-3</footprint>
+      <fields>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-89-3</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="U2" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>9dbaed23-8980-43f6-b220-112d9084a0d3</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="3"/>
+            <pin num="2"/>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U3">
+      <value>SN74LVC125AD</value>
+      <footprint>Package_SO:SOIC-14_3.9x8.7mm_P1.27mm</footprint>
+      <fields>
+        <field name="Footprint">Package_SO:SOIC-14_3.9x8.7mm_P1.27mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="Buffer_U3" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>8e1cfe3c-d1f1-4ab5-a918-68e9cd14d676</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="4"/>
+            <pin num="5"/>
+            <pin num="10"/>
+            <pin num="9"/>
+            <pin num="13"/>
+            <pin num="12"/>
+            <pin num="14"/>
+            <pin num="7"/>
+            <pin num="3"/>
+            <pin num="6"/>
+            <pin num="8"/>
+            <pin num="11"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U4">
+      <value>SN74LVC125AD</value>
+      <footprint>Package_SO:SOIC-14_3.9x8.7mm_P1.27mm</footprint>
+      <fields>
+        <field name="Footprint">Package_SO:SOIC-14_3.9x8.7mm_P1.27mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CoopCarrier" part="Buffer_U4" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="coop_carrierrevD.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>8d32c576-27f0-49c1-b9e0-cb31fcd4638b</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="4"/>
+            <pin num="5"/>
+            <pin num="10"/>
+            <pin num="9"/>
+            <pin num="13"/>
+            <pin num="12"/>
+            <pin num="14"/>
+            <pin num="7"/>
+            <pin num="3"/>
+            <pin num="6"/>
+            <pin num="8"/>
+            <pin num="11"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+  </components>
+  <libparts>
+    <libpart lib="CoopCarrier" part="A1">
+      <docs>https://www.adafruit.com/product/4755</docs>
+      <fields>
+        <field name="Reference">A</field>
+        <field name="Value">A1</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">https://www.adafruit.com/product/4755</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="THERM" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+        <pin num="3" name="CE" type="passive"/>
+        <pin num="4" name="ISET" type="passive"/>
+        <pin num="5" name="LIPO" type="passive"/>
+        <pin num="6" name="OUT" type="passive"/>
+        <pin num="7" name="VBUS" type="passive"/>
+        <pin num="8" name="PGOOD" type="passive"/>
+        <pin num="9" name="CHG" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CoopCarrier" part="A2">
+      <docs>https://www.pololu.com/product/4016</docs>
+      <fields>
+        <field name="Reference">A</field>
+        <field name="Value">A2</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">https://www.pololu.com/product/4016</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="VIN" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+        <pin num="3" name="ENABLE" type="passive"/>
+        <pin num="4" name="VOUT" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CoopCarrier" part="A3">
+      <fields>
+        <field name="Reference">A</field>
+        <field name="Value">A3</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="BAT1.1" name="BAT1_+" type="passive"/>
+        <pin num="BAT1.2" name="BAT1_-" type="passive"/>
+        <pin num="EXT1.1" name="ESP_3V3_OUT" type="passive"/>
+        <pin num="EXT1.2" name="ESP_EN" type="passive"/>
+        <pin num="EXT1.3" name="GPIO0" type="passive"/>
+        <pin num="EXT1.4" name="GPIO1_ADC" type="passive"/>
+        <pin num="EXT1.5" name="GPIO2_BAT_SENS" type="passive"/>
+        <pin num="EXT1.6" name="GPIO3" type="passive"/>
+        <pin num="EXT1.7" name="GPIO13" type="passive"/>
+        <pin num="EXT1.8" name="GPIO14" type="passive"/>
+        <pin num="EXT1.9" name="GPIO4" type="passive"/>
+        <pin num="EXT1.10" name="GPIO5" type="passive"/>
+        <pin num="EXT1.11" name="NC" type="passive"/>
+        <pin num="EXT1.12" name="ESP_VBAT_3V3" type="passive"/>
+        <pin num="EXT1.13" name="GND" type="passive"/>
+        <pin num="EXT1.14" name="5V" type="passive"/>
+        <pin num="EXT1.15" name="GND" type="passive"/>
+        <pin num="EXT2.1" name="GND" type="passive"/>
+        <pin num="EXT2.2" name="GPIO24_U0TXD" type="passive"/>
+        <pin num="EXT2.3" name="GPIO23_U0RXD" type="passive"/>
+        <pin num="EXT2.4" name="GPIO10" type="passive"/>
+        <pin num="EXT2.5" name="GPIO11" type="passive"/>
+        <pin num="EXT2.6" name="GPIO25_strap" type="passive"/>
+        <pin num="EXT2.7" name="GPIO12_SCL" type="passive"/>
+        <pin num="EXT2.8" name="GPIO8_LED" type="passive"/>
+        <pin num="EXT2.9" name="GPIO22_SDA" type="passive"/>
+        <pin num="EXT2.10" name="GND" type="passive"/>
+        <pin num="EXT2.11" name="GPIO9_BUT1" type="passive"/>
+        <pin num="EXT2.12" name="GND" type="passive"/>
+        <pin num="EXT2.13" name="USB_D+" type="passive"/>
+        <pin num="EXT2.14" name="USB_D-" type="passive"/>
+        <pin num="EXT2.15" name="GND" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CoopCarrier" part="Batt_Terminal_2P">
+      <description>2-pin 5.08 mm screw terminal for 1S pouch LiPo: 1 = +, 2 = -. Pack must have its own protection PCB.</description>
+      <docs>https://www.farnell.com/datasheets/3764478.pdf</docs>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">1S LiPo pouch, screw terminal</field>
+        <field name="Footprint">TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal</field>
+        <field name="Datasheet">https://www.farnell.com/datasheets/3764478.pdf</field>
+        <field name="Description">2-pin 5.08 mm screw terminal for 1S pouch LiPo: 1 = +, 2 = -. Pack must have its own protection PCB.</field>
+      </fields>
+      <pins>
+        <pin num="1" name="+" type="power_out"/>
+        <pin num="2" name="-" type="power_out"/>
+      </pins>
+    </libpart>
+    <libpart lib="CoopCarrier" part="Buffer_U3">
+      <docs>https://www.ti.com/product/SN74LVC125A</docs>
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">Buffer_U3</field>
+        <field name="Footprint">Package_SO:SOIC-14_3.9x8.7mm_P1.27mm</field>
+        <field name="Datasheet">https://www.ti.com/product/SN74LVC125A</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1OE_N" type="passive"/>
+        <pin num="2" name="1A" type="passive"/>
+        <pin num="3" name="1Y" type="passive"/>
+        <pin num="4" name="2OE_N" type="passive"/>
+        <pin num="5" name="2A" type="passive"/>
+        <pin num="6" name="2Y" type="passive"/>
+        <pin num="7" name="GND" type="passive"/>
+        <pin num="8" name="3Y" type="passive"/>
+        <pin num="9" name="3A" type="passive"/>
+        <pin num="10" name="3OE_N" type="passive"/>
+        <pin num="11" name="4Y" type="passive"/>
+        <pin num="12" name="4A" type="passive"/>
+        <pin num="13" name="4OE_N" type="passive"/>
+        <pin num="14" name="VCC" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CoopCarrier" part="Buffer_U4">
+      <docs>https://www.ti.com/product/SN74LVC125A</docs>
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">Buffer_U4</field>
+        <field name="Footprint">Package_SO:SOIC-14_3.9x8.7mm_P1.27mm</field>
+        <field name="Datasheet">https://www.ti.com/product/SN74LVC125A</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1OE_N" type="passive"/>
+        <pin num="2" name="1A" type="passive"/>
+        <pin num="3" name="1Y" type="passive"/>
+        <pin num="4" name="2OE_N" type="passive"/>
+        <pin num="5" name="2A" type="passive"/>
+        <pin num="6" name="2Y" type="passive"/>
+        <pin num="7" name="GND" type="passive"/>
+        <pin num="8" name="3Y" type="passive"/>
+        <pin num="9" name="3A" type="passive"/>
+        <pin num="10" name="3OE_N" type="passive"/>
+        <pin num="11" name="4Y" type="passive"/>
+        <pin num="12" name="4A" type="passive"/>
+        <pin num="13" name="4OE_N" type="passive"/>
+        <pin num="14" name="VCC" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CoopCarrier" part="C">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CoopCarrier" part="Fuse">
+      <fields>
+        <field name="Reference">F</field>
+        <field name="Value">Fuse</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CoopCarrier" part="J2">
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">J2</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="IN" type="passive"/>
+        <pin num="2" name="OUT" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CoopCarrier" part="J3">
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">J3</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="A1" type="passive"/>
+        <pin num="2" name="A2" type="passive"/>
+        <pin num="3" name="B1" type="passive"/>
+        <pin num="4" name="B2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CoopCarrier" part="J4">
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">J4</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="A1" type="passive"/>
+        <pin num="2" name="A2" type="passive"/>
+        <pin num="3" name="B1" type="passive"/>
+        <pin num="4" name="B2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CoopCarrier" part="J5">
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">J5</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="VCC" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+        <pin num="3" name="OUT" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CoopCarrier" part="J6">
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">J6</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="VCC" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+        <pin num="3" name="OUT" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CoopCarrier" part="J7">
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">J7</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="COLLECTOR" type="passive"/>
+        <pin num="2" name="EMITTER" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CoopCarrier" part="J8">
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">J8</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="SW" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CoopCarrier" part="Q1">
+      <fields>
+        <field name="Reference">Q</field>
+        <field name="Value">Q1</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="SOURCE" type="passive"/>
+        <pin num="2" name="SOURCE" type="passive"/>
+        <pin num="3" name="SOURCE" type="passive"/>
+        <pin num="4" name="GATE" type="passive"/>
+        <pin num="5" name="DRAIN" type="passive"/>
+        <pin num="6" name="DRAIN" type="passive"/>
+        <pin num="7" name="DRAIN" type="passive"/>
+        <pin num="8" name="DRAIN" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CoopCarrier" part="Q2">
+      <fields>
+        <field name="Reference">Q</field>
+        <field name="Value">Q2</field>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-23</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="GATE" type="passive"/>
+        <pin num="2" name="SOURCE" type="passive"/>
+        <pin num="3" name="DRAIN" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CoopCarrier" part="R">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CoopCarrier" part="TMC_L">
+      <docs>https://global.bttwiki.com/TMC2209.html</docs>
+      <fields>
+        <field name="Reference">A</field>
+        <field name="Value">TMC_L</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">https://global.bttwiki.com/TMC2209.html</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="17" name="DIAG" type="passive"/>
+        <pin num="J1.1" name="EN_N" type="passive"/>
+        <pin num="J1.2" name="MS1" type="passive"/>
+        <pin num="J1.3" name="MS2" type="passive"/>
+        <pin num="J1.4" name="PDN_UART" type="passive"/>
+        <pin num="J1.5" name="UART_ALT" type="passive"/>
+        <pin num="J1.6" name="CLK" type="passive"/>
+        <pin num="J1.7" name="STEP" type="passive"/>
+        <pin num="J1.8" name="DIR" type="passive"/>
+        <pin num="J2.1" name="VM" type="passive"/>
+        <pin num="J2.2" name="GND" type="passive"/>
+        <pin num="J2.3" name="A2" type="passive"/>
+        <pin num="J2.4" name="A1" type="passive"/>
+        <pin num="J2.5" name="B1" type="passive"/>
+        <pin num="J2.6" name="B2" type="passive"/>
+        <pin num="J2.7" name="VIO" type="passive"/>
+        <pin num="J2.8" name="GND" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CoopCarrier" part="TMC_R">
+      <docs>https://global.bttwiki.com/TMC2209.html</docs>
+      <fields>
+        <field name="Reference">A</field>
+        <field name="Value">TMC_R</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">https://global.bttwiki.com/TMC2209.html</field>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="17" name="DIAG" type="passive"/>
+        <pin num="J1.1" name="EN_N" type="passive"/>
+        <pin num="J1.2" name="MS1" type="passive"/>
+        <pin num="J1.3" name="MS2" type="passive"/>
+        <pin num="J1.4" name="PDN_UART" type="passive"/>
+        <pin num="J1.5" name="UART_ALT" type="passive"/>
+        <pin num="J1.6" name="CLK" type="passive"/>
+        <pin num="J1.7" name="STEP" type="passive"/>
+        <pin num="J1.8" name="DIR" type="passive"/>
+        <pin num="J2.1" name="VM" type="passive"/>
+        <pin num="J2.2" name="GND" type="passive"/>
+        <pin num="J2.3" name="A2" type="passive"/>
+        <pin num="J2.4" name="A1" type="passive"/>
+        <pin num="J2.5" name="B1" type="passive"/>
+        <pin num="J2.6" name="B2" type="passive"/>
+        <pin num="J2.7" name="VIO" type="passive"/>
+        <pin num="J2.8" name="GND" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CoopCarrier" part="TVS">
+      <fields>
+        <field name="Reference">D</field>
+        <field name="Value">TVS</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="K" type="passive"/>
+        <pin num="2" name="A" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CoopCarrier" part="U2">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">U2</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="VOUT" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+        <pin num="3" name="VIN" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Mechanical" part="MountingHole">
+      <description>Mounting Hole without connection</description>
+      <footprints>
+        <fp>MountingHole*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">H</field>
+        <field name="Value">MountingHole</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">Mounting Hole without connection</field>
+      </fields>
+    </libpart>
+  </libparts>
+  <libraries>
+    <library logical="CoopCarrier">
+      <uri>${KIPRJMOD}/../CoopCarrier.kicad_sym</uri>
+    </library>
+    <library logical="Mechanical">
+      <uri>${KICAD10_SYMBOL_DIR}/Mechanical.kicad_sym</uri>
+    </library>
+  </libraries>
+  <nets>
+    <net code="1" name="/3V3" class="Default">
+      <node ref="A3" pin="EXT1.1" pinfunction="ESP_3V3_OUT_EXT1.1" pintype="passive"/>
+      <node ref="C2" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="J5" pin="1" pinfunction="VCC_1" pintype="passive"/>
+      <node ref="J6" pin="1" pinfunction="VCC_1" pintype="passive"/>
+      <node ref="J7" pin="1" pinfunction="COLLECTOR_1" pintype="passive"/>
+      <node ref="R12" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R4" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="R5" pin="1" pinfunction="1_1" pintype="passive"/>
+    </net>
+    <net code="2" name="/BAT_NTC" class="Default">
+      <node ref="A1" pin="1" pinfunction="THERM_1" pintype="passive"/>
+      <node ref="TH1" pin="2" pinfunction="2_2" pintype="passive"/>
+    </net>
+    <net code="3" name="/BOOST_IN" class="Default">
+      <node ref="A2" pin="1" pinfunction="VIN_1" pintype="passive"/>
+      <node ref="C13" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C3" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="Q1" pin="5" pinfunction="DRAIN_5" pintype="passive"/>
+      <node ref="Q1" pin="6" pinfunction="DRAIN_6" pintype="passive"/>
+      <node ref="Q1" pin="7" pinfunction="DRAIN_7" pintype="passive"/>
+      <node ref="Q1" pin="8" pinfunction="DRAIN_8" pintype="passive"/>
+    </net>
+    <net code="4" name="/DIAG_L" class="Default">
+      <node ref="A3" pin="EXT1.3" pinfunction="GPIO0_EXT1.3" pintype="passive"/>
+      <node ref="A4" pin="17" pinfunction="DIAG_17" pintype="passive"/>
+    </net>
+    <net code="5" name="/DIAG_R" class="Default">
+      <node ref="A3" pin="EXT1.6" pinfunction="GPIO3_EXT1.6" pintype="passive"/>
+      <node ref="A5" pin="17" pinfunction="DIAG_17" pintype="passive"/>
+    </net>
+    <net code="6" name="/DIR_SHARED" class="Default">
+      <node ref="A3" pin="EXT2.2" pinfunction="GPIO24_U0TXD_EXT2.2" pintype="passive"/>
+      <node ref="U3" pin="5" pinfunction="2A_5" pintype="passive"/>
+      <node ref="U4" pin="5" pinfunction="2A_5" pintype="passive"/>
+    </net>
+    <net code="7" name="/EN_L_N" class="Default">
+      <node ref="A3" pin="EXT1.8" pinfunction="GPIO14_EXT1.8" pintype="passive"/>
+      <node ref="R4" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="U3" pin="9" pinfunction="3A_9" pintype="passive"/>
+    </net>
+    <net code="8" name="/EN_R_N" class="Default">
+      <node ref="A3" pin="EXT1.10" pinfunction="GPIO5_EXT1.10" pintype="passive"/>
+      <node ref="R5" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="U4" pin="9" pinfunction="3A_9" pintype="passive"/>
+    </net>
+    <net code="9" name="/GND" class="Default">
+      <node ref="A1" pin="2" pinfunction="GND_2" pintype="passive"/>
+      <node ref="A2" pin="2" pinfunction="GND_2" pintype="passive"/>
+      <node ref="A3" pin="BAT1.2" pinfunction="BAT1_-_BAT1.2" pintype="passive"/>
+      <node ref="A3" pin="EXT1.13" pinfunction="GND_EXT1.13" pintype="passive"/>
+      <node ref="A3" pin="EXT1.15" pinfunction="GND_EXT1.15" pintype="passive"/>
+      <node ref="A3" pin="EXT2.1" pinfunction="GND_EXT2.1" pintype="passive"/>
+      <node ref="A3" pin="EXT2.10" pinfunction="GND_EXT2.10" pintype="passive"/>
+      <node ref="A3" pin="EXT2.12" pinfunction="GND_EXT2.12" pintype="passive"/>
+      <node ref="A3" pin="EXT2.15" pinfunction="GND_EXT2.15" pintype="passive"/>
+      <node ref="A4" pin="J1.2" pinfunction="MS1_J1.2" pintype="passive"/>
+      <node ref="A4" pin="J1.3" pinfunction="MS2_J1.3" pintype="passive"/>
+      <node ref="A4" pin="J1.6" pinfunction="CLK_J1.6" pintype="passive"/>
+      <node ref="A4" pin="J2.2" pinfunction="GND_J2.2" pintype="passive"/>
+      <node ref="A4" pin="J2.8" pinfunction="GND_J2.8" pintype="passive"/>
+      <node ref="A5" pin="J1.3" pinfunction="MS2_J1.3" pintype="passive"/>
+      <node ref="A5" pin="J1.6" pinfunction="CLK_J1.6" pintype="passive"/>
+      <node ref="A5" pin="J2.2" pinfunction="GND_J2.2" pintype="passive"/>
+      <node ref="A5" pin="J2.8" pinfunction="GND_J2.8" pintype="passive"/>
+      <node ref="C11" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C12" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C2" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C3" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C4" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C5" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C6" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C7" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C8" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C9" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="D1" pin="2" pinfunction="A_2" pintype="passive"/>
+      <node ref="J1" pin="2" pinfunction="-_2" pintype="power_out"/>
+      <node ref="J5" pin="2" pinfunction="GND_2" pintype="passive"/>
+      <node ref="J6" pin="2" pinfunction="GND_2" pintype="passive"/>
+      <node ref="J8" pin="2" pinfunction="GND_2" pintype="passive"/>
+      <node ref="Q2" pin="2" pinfunction="SOURCE_2" pintype="passive"/>
+      <node ref="R10" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R2" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="TH1" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U2" pin="2" pinfunction="GND_2" pintype="passive"/>
+      <node ref="U3" pin="1" pinfunction="1OE_N_1" pintype="passive"/>
+      <node ref="U3" pin="10" pinfunction="3OE_N_10" pintype="passive"/>
+      <node ref="U3" pin="13" pinfunction="4OE_N_13" pintype="passive"/>
+      <node ref="U3" pin="4" pinfunction="2OE_N_4" pintype="passive"/>
+      <node ref="U3" pin="7" pinfunction="GND_7" pintype="passive"/>
+      <node ref="U4" pin="1" pinfunction="1OE_N_1" pintype="passive"/>
+      <node ref="U4" pin="10" pinfunction="3OE_N_10" pintype="passive"/>
+      <node ref="U4" pin="12" pinfunction="4A_12" pintype="passive"/>
+      <node ref="U4" pin="13" pinfunction="4OE_N_13" pintype="passive"/>
+      <node ref="U4" pin="4" pinfunction="2OE_N_4" pintype="passive"/>
+      <node ref="U4" pin="7" pinfunction="GND_7" pintype="passive"/>
+    </net>
+    <net code="10" name="/HALL_L" class="Default">
+      <node ref="A3" pin="EXT2.4" pinfunction="GPIO10_EXT2.4" pintype="passive"/>
+      <node ref="J5" pin="3" pinfunction="OUT_3" pintype="passive"/>
+    </net>
+    <net code="11" name="/HALL_R" class="Default">
+      <node ref="A3" pin="EXT2.5" pinfunction="GPIO11_EXT2.5" pintype="passive"/>
+      <node ref="J6" pin="3" pinfunction="OUT_3" pintype="passive"/>
+    </net>
+    <net code="12" name="/LIGHT_ADC" class="Default">
+      <node ref="A3" pin="EXT1.4" pinfunction="GPIO1_ADC_EXT1.4" pintype="passive"/>
+      <node ref="J7" pin="2" pinfunction="EMITTER_2" pintype="passive"/>
+      <node ref="R10" pin="1" pinfunction="1_1" pintype="passive"/>
+    </net>
+    <net code="13" name="/L_A1" class="Default">
+      <node ref="A4" pin="J2.4" pinfunction="A1_J2.4" pintype="passive"/>
+      <node ref="J3" pin="1" pinfunction="A1_1" pintype="passive"/>
+    </net>
+    <net code="14" name="/L_A2" class="Default">
+      <node ref="A4" pin="J2.3" pinfunction="A2_J2.3" pintype="passive"/>
+      <node ref="J3" pin="2" pinfunction="A2_2" pintype="passive"/>
+    </net>
+    <net code="15" name="/L_B1" class="Default">
+      <node ref="A4" pin="J2.5" pinfunction="B1_J2.5" pintype="passive"/>
+      <node ref="J3" pin="3" pinfunction="B1_3" pintype="passive"/>
+    </net>
+    <net code="16" name="/L_B2" class="Default">
+      <node ref="A4" pin="J2.6" pinfunction="B2_J2.6" pintype="passive"/>
+      <node ref="J3" pin="4" pinfunction="B2_4" pintype="passive"/>
+    </net>
+    <net code="17" name="/MAN_SW" class="Default">
+      <node ref="A3" pin="EXT2.3" pinfunction="GPIO23_U0RXD_EXT2.3" pintype="passive"/>
+      <node ref="C12" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="R11" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R12" pin="1" pinfunction="1_1" pintype="passive"/>
+    </net>
+    <net code="18" name="/MAN_SW_EXT" class="Default">
+      <node ref="J8" pin="1" pinfunction="SW_1" pintype="passive"/>
+      <node ref="R11" pin="1" pinfunction="1_1" pintype="passive"/>
+    </net>
+    <net code="19" name="/MCU_BAT" class="Default">
+      <node ref="A3" pin="BAT1.1" pinfunction="BAT1_+_BAT1.1" pintype="passive"/>
+      <node ref="J2" pin="2" pinfunction="OUT_2" pintype="passive"/>
+    </net>
+    <net code="20" name="/MOTOR_PWR_EN" class="Default">
+      <node ref="A3" pin="EXT1.9" pinfunction="GPIO4_EXT1.9" pintype="passive"/>
+      <node ref="Q2" pin="1" pinfunction="GATE_1" pintype="passive"/>
+      <node ref="R2" pin="1" pinfunction="1_1" pintype="passive"/>
+    </net>
+    <net code="21" name="/PACK_PLUS" class="Default">
+      <node ref="F1" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="J1" pin="1" pinfunction="+_1" pintype="power_out"/>
+    </net>
+    <net code="22" name="/P_GATE" class="Default">
+      <node ref="C13" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="Q1" pin="4" pinfunction="GATE_4" pintype="passive"/>
+      <node ref="R1" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R13" pin="2" pinfunction="2_2" pintype="passive"/>
+    </net>
+    <net code="23" name="/P_GATE_DRV" class="Default">
+      <node ref="Q2" pin="3" pinfunction="DRAIN_3" pintype="passive"/>
+      <node ref="R13" pin="1" pinfunction="1_1" pintype="passive"/>
+    </net>
+    <net code="24" name="/R_A1" class="Default">
+      <node ref="A5" pin="J2.4" pinfunction="A1_J2.4" pintype="passive"/>
+      <node ref="J4" pin="1" pinfunction="A1_1" pintype="passive"/>
+    </net>
+    <net code="25" name="/R_A2" class="Default">
+      <node ref="A5" pin="J2.3" pinfunction="A2_J2.3" pintype="passive"/>
+      <node ref="J4" pin="2" pinfunction="A2_2" pintype="passive"/>
+    </net>
+    <net code="26" name="/R_B1" class="Default">
+      <node ref="A5" pin="J2.5" pinfunction="B1_J2.5" pintype="passive"/>
+      <node ref="J4" pin="3" pinfunction="B1_3" pintype="passive"/>
+    </net>
+    <net code="27" name="/R_B2" class="Default">
+      <node ref="A5" pin="J2.6" pinfunction="B2_J2.6" pintype="passive"/>
+      <node ref="J4" pin="4" pinfunction="B2_4" pintype="passive"/>
+    </net>
+    <net code="28" name="/STEP_L" class="Default">
+      <node ref="A3" pin="EXT2.7" pinfunction="GPIO12_SCL_EXT2.7" pintype="passive"/>
+      <node ref="U3" pin="2" pinfunction="1A_2" pintype="passive"/>
+    </net>
+    <net code="29" name="/STEP_R" class="Default">
+      <node ref="A3" pin="EXT2.9" pinfunction="GPIO22_SDA_EXT2.9" pintype="passive"/>
+      <node ref="U4" pin="2" pinfunction="1A_2" pintype="passive"/>
+    </net>
+    <net code="30" name="/S_DIR_L" class="Default">
+      <node ref="A4" pin="J1.8" pinfunction="DIR_J1.8" pintype="passive"/>
+      <node ref="U3" pin="6" pinfunction="2Y_6" pintype="passive"/>
+    </net>
+    <net code="31" name="/S_DIR_R" class="Default">
+      <node ref="A5" pin="J1.8" pinfunction="DIR_J1.8" pintype="passive"/>
+      <node ref="U4" pin="6" pinfunction="2Y_6" pintype="passive"/>
+    </net>
+    <net code="32" name="/S_EN_L_N" class="Default">
+      <node ref="A4" pin="J1.1" pinfunction="EN_N_J1.1" pintype="passive"/>
+      <node ref="U3" pin="8" pinfunction="3Y_8" pintype="passive"/>
+    </net>
+    <net code="33" name="/S_EN_R_N" class="Default">
+      <node ref="A5" pin="J1.1" pinfunction="EN_N_J1.1" pintype="passive"/>
+      <node ref="U4" pin="8" pinfunction="3Y_8" pintype="passive"/>
+    </net>
+    <net code="34" name="/S_STEP_L" class="Default">
+      <node ref="A4" pin="J1.7" pinfunction="STEP_J1.7" pintype="passive"/>
+      <node ref="U3" pin="3" pinfunction="1Y_3" pintype="passive"/>
+    </net>
+    <net code="35" name="/S_STEP_R" class="Default">
+      <node ref="A5" pin="J1.7" pinfunction="STEP_J1.7" pintype="passive"/>
+      <node ref="U4" pin="3" pinfunction="1Y_3" pintype="passive"/>
+    </net>
+    <net code="36" name="/S_UART_TX" class="Default">
+      <node ref="R6" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U3" pin="11" pinfunction="4Y_11" pintype="passive"/>
+    </net>
+    <net code="37" name="/TMC_UART" class="Default">
+      <node ref="A4" pin="J1.4" pinfunction="PDN_UART_J1.4" pintype="passive"/>
+      <node ref="A5" pin="J1.4" pinfunction="PDN_UART_J1.4" pintype="passive"/>
+      <node ref="R6" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R7" pin="1" pinfunction="1_1" pintype="passive"/>
+    </net>
+    <net code="38" name="/UART_RX" class="Default">
+      <node ref="A3" pin="EXT1.7" pinfunction="GPIO13_EXT1.7" pintype="passive"/>
+      <node ref="R7" pin="2" pinfunction="2_2" pintype="passive"/>
+    </net>
+    <net code="39" name="/UART_TX" class="Default">
+      <node ref="A3" pin="EXT2.6" pinfunction="GPIO25_strap_EXT2.6" pintype="passive"/>
+      <node ref="U3" pin="12" pinfunction="4A_12" pintype="passive"/>
+    </net>
+    <net code="40" name="/VBAT" class="Default">
+      <node ref="A1" pin="5" pinfunction="LIPO_5" pintype="passive"/>
+      <node ref="F1" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="J2" pin="1" pinfunction="IN_1" pintype="passive"/>
+      <node ref="Q1" pin="1" pinfunction="SOURCE_1" pintype="passive"/>
+      <node ref="Q1" pin="2" pinfunction="SOURCE_2" pintype="passive"/>
+      <node ref="Q1" pin="3" pinfunction="SOURCE_3" pintype="passive"/>
+      <node ref="R1" pin="1" pinfunction="1_1" pintype="passive"/>
+    </net>
+    <net code="41" name="/VIO_SW" class="Default">
+      <node ref="A4" pin="J2.7" pinfunction="VIO_J2.7" pintype="passive"/>
+      <node ref="A5" pin="J1.2" pinfunction="MS1_J1.2" pintype="passive"/>
+      <node ref="A5" pin="J2.7" pinfunction="VIO_J2.7" pintype="passive"/>
+      <node ref="C5" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C6" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C7" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U2" pin="1" pinfunction="VOUT_1" pintype="passive"/>
+      <node ref="U3" pin="14" pinfunction="VCC_14" pintype="passive"/>
+      <node ref="U4" pin="14" pinfunction="VCC_14" pintype="passive"/>
+    </net>
+    <net code="42" name="/VM12" class="Default">
+      <node ref="A4" pin="J2.1" pinfunction="VM_J2.1" pintype="passive"/>
+      <node ref="A5" pin="J2.1" pinfunction="VM_J2.1" pintype="passive"/>
+      <node ref="C11" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C4" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C8" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C9" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="D1" pin="1" pinfunction="K_1" pintype="passive"/>
+      <node ref="F2" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="U2" pin="3" pinfunction="VIN_3" pintype="passive"/>
+    </net>
+    <net code="43" name="/VM12_RAW" class="Default">
+      <node ref="A2" pin="4" pinfunction="VOUT_4" pintype="passive"/>
+      <node ref="F2" pin="1" pinfunction="1_1" pintype="passive"/>
+    </net>
+    <net code="44" name="unconnected-(A1-CE-Pad3)" class="Default">
+      <node ref="A1" pin="3" pinfunction="CE_3" pintype="passive+no_connect"/>
+    </net>
+    <net code="45" name="unconnected-(A1-CHG-Pad9)" class="Default">
+      <node ref="A1" pin="9" pinfunction="CHG_9" pintype="passive+no_connect"/>
+    </net>
+    <net code="46" name="unconnected-(A1-ISET-Pad4)" class="Default">
+      <node ref="A1" pin="4" pinfunction="ISET_4" pintype="passive+no_connect"/>
+    </net>
+    <net code="47" name="unconnected-(A1-OUT-Pad6)" class="Default">
+      <node ref="A1" pin="6" pinfunction="OUT_6" pintype="passive+no_connect"/>
+    </net>
+    <net code="48" name="unconnected-(A1-PGOOD-Pad8)" class="Default">
+      <node ref="A1" pin="8" pinfunction="PGOOD_8" pintype="passive+no_connect"/>
+    </net>
+    <net code="49" name="unconnected-(A1-VBUS-Pad7)" class="Default">
+      <node ref="A1" pin="7" pinfunction="VBUS_7" pintype="passive+no_connect"/>
+    </net>
+    <net code="50" name="unconnected-(A2-ENABLE-Pad3)" class="Default">
+      <node ref="A2" pin="3" pinfunction="ENABLE_3" pintype="passive+no_connect"/>
+    </net>
+    <net code="51" name="unconnected-(A3-5V-PadEXT1.14)" class="Default">
+      <node ref="A3" pin="EXT1.14" pinfunction="5V_EXT1.14" pintype="passive+no_connect"/>
+    </net>
+    <net code="52" name="unconnected-(A3-ESP_EN-PadEXT1.2)" class="Default">
+      <node ref="A3" pin="EXT1.2" pinfunction="ESP_EN_EXT1.2" pintype="passive+no_connect"/>
+    </net>
+    <net code="53" name="unconnected-(A3-ESP_VBAT_3V3-PadEXT1.12)" class="Default">
+      <node ref="A3" pin="EXT1.12" pinfunction="ESP_VBAT_3V3_EXT1.12" pintype="passive+no_connect"/>
+    </net>
+    <net code="54" name="unconnected-(A3-GPIO2_BAT_SENS-PadEXT1.5)" class="Default">
+      <node ref="A3" pin="EXT1.5" pinfunction="GPIO2_BAT_SENS_EXT1.5" pintype="passive+no_connect"/>
+    </net>
+    <net code="55" name="unconnected-(A3-GPIO8_LED-PadEXT2.8)" class="Default">
+      <node ref="A3" pin="EXT2.8" pinfunction="GPIO8_LED_EXT2.8" pintype="passive+no_connect"/>
+    </net>
+    <net code="56" name="unconnected-(A3-GPIO9_BUT1-PadEXT2.11)" class="Default">
+      <node ref="A3" pin="EXT2.11" pinfunction="GPIO9_BUT1_EXT2.11" pintype="passive+no_connect"/>
+    </net>
+    <net code="57" name="unconnected-(A3-NC-PadEXT1.11)" class="Default">
+      <node ref="A3" pin="EXT1.11" pinfunction="NC_EXT1.11" pintype="passive+no_connect"/>
+    </net>
+    <net code="58" name="unconnected-(A3-USB_D+-PadEXT2.13)" class="Default">
+      <node ref="A3" pin="EXT2.13" pinfunction="USB_D+_EXT2.13" pintype="passive+no_connect"/>
+    </net>
+    <net code="59" name="unconnected-(A3-USB_D--PadEXT2.14)" class="Default">
+      <node ref="A3" pin="EXT2.14" pinfunction="USB_D-_EXT2.14" pintype="passive+no_connect"/>
+    </net>
+    <net code="60" name="unconnected-(A4-UART_ALT-PadJ1.5)" class="Default">
+      <node ref="A4" pin="J1.5" pinfunction="UART_ALT_J1.5" pintype="passive+no_connect"/>
+    </net>
+    <net code="61" name="unconnected-(A5-UART_ALT-PadJ1.5)" class="Default">
+      <node ref="A5" pin="J1.5" pinfunction="UART_ALT_J1.5" pintype="passive+no_connect"/>
+    </net>
+    <net code="62" name="unconnected-(U4-4Y-Pad11)" class="Default">
+      <node ref="U4" pin="11" pinfunction="4Y_11" pintype="passive+no_connect"/>
+    </net>
+  </nets>
+</export>

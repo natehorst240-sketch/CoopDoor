@@ -1,0 +1,45 @@
+Battery corridor signal repairs: []
+/VBAT: 2.40 mm, 17.0 mm, 0 vias
+/BOOST_IN: 2.40 mm, 8.1 mm, 0 vias
+/VBAT: 2.40 mm, 17.0 mm, 0 vias
+/BOOST_IN: 2.40 mm, 8.1 mm, 0 vias
+/PACK_PLUS: 2.50 mm, 28.1 mm, 0 vias
+/PACK_PLUS: 2.50 mm, 26.3 mm, 0 vias
+/GND: 2.80 mm, 36.0 mm, 0 vias
+/VBAT: 1.00 mm, 36.1 mm, 0 vias
+/VBAT: 0.40 mm, 32.9 mm, 0 vias
+/VBAT: 0.30 mm, 5.3 mm, 0 vias
+/VM12: 1.00 mm, 8.2 mm, 0 vias
+/VM12: 1.00 mm, 25.6 mm, 0 vias
+/VM12: 1.00 mm, 36.9 mm, 0 vias
+/VM12: 1.00 mm, 11.7 mm, 0 vias
+/VM12: 1.00 mm, 3.9 mm, 0 vias
+/VM12: 1.00 mm, 3.9 mm, 0 vias
+/VM12: 0.30 mm, 33.5 mm, 0 vias
+/VM12: 0.30 mm, 7.3 mm, 0 vias
+L four motor phases routed at 1.00 mm
+R four motor phases routed at 1.00 mm
+/S_EN_R_N: 0.30 mm, 43.1 mm, 1 vias
+/S_STEP_R: 0.30 mm, 56.2 mm, 2 vias
+/S_DIR_R: 0.30 mm, 64.2 mm, 1 vias
+/DIAG_L: 0.20 mm, 87.5 mm, 0 vias
+/DIAG_R: 0.30 mm, 102.4 mm, 1 vias
+/VIO_SW: 0.30 mm, 6.8 mm, 0 vias
+/VIO_SW: 0.30 mm, 12.6 mm, 2 vias
+/VIO_SW: 0.30 mm, 3.7 mm, 0 vias
+/VIO_SW: 0.30 mm, 9.9 mm, 0 vias
+/VIO_SW: 0.30 mm, 4.0 mm, 0 vias
+/VIO_SW: 0.30 mm, 56.6 mm, 4 vias
+/VIO_SW: 0.30 mm, 18.0 mm, 0 vias
+/VIO_SW: 0.30 mm, 53.3 mm, 4 vias
+/TMC_UART: 0.30 mm, 3.4 mm, 0 vias
+/TMC_UART: 0.30 mm, 32.8 mm, 1 vias
+/TMC_UART: 0.30 mm, 88.4 mm, 10 vias
+/3V3: 0.30 mm, 6.3 mm, 0 vias
+/3V3: 0.30 mm, 15.5 mm, 1 vias
+/3V3: 0.30 mm, 36.4 mm, 0 vias
+/3V3: 0.30 mm, 7.5 mm, 0 vias
+/3V3: 0.30 mm, 10.6 mm, 0 vias
+/3V3: 0.30 mm, 29.0 mm, 2 vias
+/3V3: 0.30 mm, 2.6 mm, 0 vias
+Plan saved 316 tracks/vias

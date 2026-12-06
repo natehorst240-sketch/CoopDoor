@@ -1,0 +1,30 @@
+Power-path ngspice run - 2026-12-05 - board saved 11:01, KiCad 10.0.8 DRC: 0 errors, 0 unconnected, 0 parity
+
+MODEL
+Battery -> J1/PACK_PLUS -> F1 -> VBAT -> Q1 (R1 100k, R13 4.7k, C13 22nF, Q2) -> BOOST_IN (C3)
+-> U3V70F12 averaged model -> VM12_RAW -> F2 -> VM12 (C4, C8, C9, C11, D1) -> left driver (longest trace).
+From layout: trace R J1-F1 2.0m, F1-Q1 5.3m, Q1-A2 2.9m, A2-F2 5.0m, F2-A4 26.8m, F2-A5 15.9m (20 C, 35 um).
+From Pololu 2895 page: UVLO 2.8 V rising / 2.4 V falling, 2.9 V min input, 10 A cycle-by-cycle input limit, true shutdown.
+From DMP2008USS datasheet: VDMOS fit (Vth -0.4..-1.0 V, Rds 8.4 mOhm @ -2.5 V, Ciss 6.8 nF, Crss 0.59 nF, Qgd 15.6 nC).
+ASSUMED (not measured): battery+BMS R 50 mOhm, lead L 0.5 uH, F1 cold R 12 mOhm, F2 cold R 40 mOhm,
+C3 ESR 0.3, module caps 10 uF in/out, boost efficiency 85 %, no internal boost soft-start, 2N7002 generic.
+12 V load currents 0.5/1.0/1.5 A are scenarios, not the measured motor draw.
+
+RESULTS (as designed)
+Battery connect with MOTOR_PWR_EN LOW: 7.5-10.6 A spike; BOOST_IN reaches 2.5-2.8 V;
+  at 3.7-4.2 V packs the boost enables and VM12 rises to 0.4-3.8 V without any MCU command.
+  Cause: C13 (gate-drain) holds Q1's gate near 0 V while the source jumps to battery voltage.
+Enable: battery current sits at the boost's 10 A limit for 1.6-2.5 ms while 690 uF on VM12 charges;
+  VM12 reaches 11.5 V 1.5-3.3 ms after enable. C13 shapes BOOST_IN, but the boost limit sets the peak.
+  Q1 energy at enable 1.8-2.6 mJ (peak 1.5-8.6 W, sub-ms to 2.5 ms).
+Steady load, battery current / BOOST_IN:
+  pack 4.2 V: 0.5A->1.7A/4.06V  1.0A->3.6A/3.92V  1.5A->5.6A/3.76V
+  pack 3.7 V: 0.5A->2.0A/3.54V  1.0A->4.2A/3.37V  1.5A->6.7A/3.16V
+  pack 3.3 V: 0.5A->2.3A/3.12V  1.0A->4.8A/2.91V  1.5A->8.0A/2.65V (below 2.9 V min, above 7 A / F1 5 A)
+VM12 at left driver: 11.82-11.94 V. D1 never conducts (VM12 max 12.0 V).
+
+WITH 220 nF GATE-SOURCE CAP ACROSS R1
+Battery connect: spike 0.65-0.83 A, BOOST_IN stays <0.03 V, boost stays off.
+Enable: same 10 A boost-limited charge, ~0.35 ms later; Q1 energy 3.2-4.4 mJ (peak 2.5-10 W).
+
+This is a simplified averaged model. Bench-check the battery-connect transient and startup current.

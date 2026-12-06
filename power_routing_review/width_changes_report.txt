@@ -1,0 +1,45 @@
+Power and motor routing changes - 2026-12-05
+
+Saved board: coop_carrierrevD.kicad_pcb
+Original board backup: power_routing_review/before.kicad_pcb
+Rules: coop_carrierrevD.kicad_dru
+Final check: power_routing_review/final_drc.json
+
+Design basis
+User battery: nominal 3.7 V, 10,000 mAh. Solar USB source: 5 V, 6 W
+(1.2 A at rated output). Capacity alone does not establish the battery's
+maximum discharge current. Width screening assumes nominal 35 um outer
+copper, provisional 5 A total battery current and 2 A motor phase/feed
+currents. These are conductor sizing targets, not confirmed load ratings.
+Actual TMC2209 current settings, simultaneous motor load, low-battery
+boost input current, battery/BMS discharge rating and temperature rise
+must be checked before treating the design as fully power validated.
+
+Routing changes
+- All eight motor winding nets: 1.0 mm.
+- Main 12 V driver feeds and boost output: 1.0 mm.
+- Battery terminal to fuse: 2.5 mm on BOTH copper layers, joined by PTH pads.
+- Fused battery and main boost input trunks: 2.4 mm on BOTH layers.
+- Q1 uses parallel 1.0 mm pin escapes and three 0.5 mm drill vias per bank.
+- Charger battery branch: 1.0 mm. MCU branch: 0.4 mm.
+- Dedicated battery-to-boost GND return: 2.8 mm B.Cu, supplemented by pours.
+- B.Cu GND plane replaces the old broad 3V3 pour; 3V3 explicitly routed.
+- Ground pad connections and stitches improved; related control nets rerouted.
+- C8/C9 moved 4.8 mm upward; J3/J4 moved 5.0 mm upward for wider routing.
+  Orientations unchanged. All 47 footprints and 222 pad UUID/net mappings
+  preserved. D1 unchanged; removed BT1 remains absent from the user's base.
+- Width rules added for motor phases, battery terminal feed and boost output.
+
+Checks
+KiCad 10 CLI DRC with zone refill, save-board, all-track-errors and
+schematic-parity: 0 errors, 0 unconnected items, 0 schematic parity issues.
+Remaining 33 warnings are silkscreen only: 18 overlap, 12 over copper,
+3 edge clearance. All motor phase track widths verified as 1.0 mm.
+The original board was hash-checked against the backup before replacement.
+
+Resistance screening
+Single-path main 12 V feed resistance estimates improved from about
+151 to 33 milliohms (left) and 85 to 20 milliohms (right), excluding module
+internals and pours. At 2 A, corresponding trace drops are approximately
+67 mV and 41 mV. Actual parallel copper lowers resistance further.
+This software check does not substitute for a powered thermal test.

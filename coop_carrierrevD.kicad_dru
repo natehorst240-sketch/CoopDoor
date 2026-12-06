@@ -1,0 +1,13 @@
+(version 1)
+
+(rule "Motor phase copper width"
+  (condition "A.NetName == '/L_A1' || A.NetName == '/L_A2' || A.NetName == '/L_B1' || A.NetName == '/L_B2' || A.NetName == '/R_A1' || A.NetName == '/R_A2' || A.NetName == '/R_B1' || A.NetName == '/R_B2'")
+  (constraint track_width (min 1.0mm)))
+
+(rule "Battery terminal feed width on each layer"
+  (condition "A.NetName == '/PACK_PLUS'")
+  (constraint track_width (min 2.5mm)))
+
+(rule "Boost output feed width"
+  (condition "A.NetName == '/VM12_RAW'")
+  (constraint track_width (min 1.0mm)))
