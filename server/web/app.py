@@ -1,10 +1,8 @@
-"""Coop door dashboard: camera iframe (go2rtc), door commands and live status.
+"""Coop door dashboard: password login, door commands, live status, and a
+time-limited camera view (go2rtc, proxied). Installable as a PWA.
 
-Commands are published to zigbee2mqtt/<device>/set; status comes from the
-retained/live zigbee2mqtt/<device> topic and is pushed to browsers over a
-WebSocket (GET /api/status is a polling fallback).
-
-No authentication: LAN use only. Do not port-forward this.
+Status comes from zigbee2mqtt/<device>; commands go to zigbee2mqtt/<device>/set.
+Status is pushed to the browser over /ws, with GET /api/status as a polling fallback.
 """
 from __future__ import annotations
 
@@ -12,27 +10,68 @@ import asyncio
 import json
 import logging
 import os
+import sys
 import threading
 import time
+from contextlib import asynccontextmanager
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Optional
+from urllib.parse import parse_qs
 
-from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
+
+import auth
+import camera
 
 log = logging.getLogger("coopweb")
-
-MQTT_HOST = os.environ.get("MQTT_HOST", "localhost")
-MQTT_PORT = int(os.environ.get("MQTT_PORT", "1883"))
-MQTT_USER = os.environ.get("MQTT_USER") or None
-MQTT_PASSWORD = os.environ.get("MQTT_PASSWORD") or None
-Z2M_BASE = os.environ.get("Z2M_BASE_TOPIC", "zigbee2mqtt")
-DEVICE = os.environ.get("DEVICE_NAME", "coop_door")
-# Empty = the page builds http://<page host>:1984/stream.html?src=coop_cam&mode=webrtc,mse
-STREAM_URL = os.environ.get("STREAM_URL", "")
-STREAM_SRC = os.environ.get("STREAM_SRC", "coop_cam")
-
 STATIC_DIR = Path(__file__).parent / "static"
+
+
+@dataclass
+class Settings:
+    mqtt_host: str = "localhost"
+    mqtt_port: int = 1883
+    mqtt_user: Optional[str] = None
+    mqtt_password: Optional[str] = None
+    z2m_base: str = "zigbee2mqtt"
+    device: str = "coop_door"
+    go2rtc_url: str = "http://go2rtc:1984"
+    stream_src: str = "coop_cam"
+    camera_seconds: int = 60
+    password_hash: str = ""
+    session_secret: str = ""
+    session_days: int = 30
+    cookie_secure: str = "auto"  # auto | true | false
+
+    @classmethod
+    def from_env(cls) -> "Settings":
+        e = os.environ.get
+        return cls(
+            mqtt_host=e("MQTT_HOST", "localhost"),
+            mqtt_port=int(e("MQTT_PORT", "1883")),
+            mqtt_user=e("MQTT_USER") or None,
+            mqtt_password=e("MQTT_PASSWORD") or None,
+            z2m_base=e("Z2M_BASE_TOPIC", "zigbee2mqtt"),
+            device=e("DEVICE_NAME", "coop_door"),
+            go2rtc_url=e("GO2RTC_URL", "http://go2rtc:1984").rstrip("/"),
+            stream_src=e("STREAM_SRC", "coop_cam"),
+            camera_seconds=int(e("CAMERA_SECONDS", "60")),
+            password_hash=e("APP_PASSWORD_HASH", ""),
+            session_secret=e("SESSION_SECRET", ""),
+            session_days=int(e("SESSION_DAYS", "30")),
+            cookie_secure=e("COOKIE_SECURE", "auto").lower(),
+        )
+
+    def check(self) -> None:
+        if not auth.is_valid_hash(self.password_hash):
+            raise SystemExit("APP_PASSWORD_HASH missing or invalid: run `python app.py hash-password`")
+        if len(self.session_secret) < 32:
+            raise SystemExit("SESSION_SECRET must be at least 32 characters (e.g. `openssl rand -hex 32`)")
+        if not 5 <= self.camera_seconds <= 600:
+            raise SystemExit("CAMERA_SECONDS must be 5..600")
+
 
 # action -> payload for zigbee2mqtt/<device>/set (see zigbee2mqtt/external_converters/coop_door.mjs)
 COMMANDS: dict[str, dict[str, str]] = {
@@ -43,15 +82,21 @@ COMMANDS: dict[str, dict[str, str]] = {
     "ref_closed": {"service": "reference_closed"},
     "ref_open": {"service": "reference_open"},
 }
-# Setting a position reference tells the controller where the door is without
-# any sensor confirming it; require an explicit confirmation flag.
+# A position reference tells the controller where the door is with no sensor
+# to confirm it, so it needs an explicit confirmation flag.
 NEEDS_CONFIRM = {"ref_closed", "ref_open"}
+
+# Reachable without logging in: the login page and what a browser needs to
+# install the PWA (manifests are fetched without cookies).
+PUBLIC_PATHS = {"/login", "/manifest.webmanifest", "/sw.js", "/icons/icon-192.png",
+                "/icons/icon-512.png", "/icons/apple-touch-icon.png"}
 
 
 class StatusHub:
     """Latest device state plus WebSocket fan-out. All methods run on the event loop."""
 
-    def __init__(self) -> None:
+    def __init__(self, device: str) -> None:
+        self.device = device
         self.state: dict[str, Any] = {}
         self.availability: Optional[str] = None
         self.updated: Optional[float] = None
@@ -59,24 +104,16 @@ class StatusHub:
         self._clients: set[WebSocket] = set()
 
     def snapshot(self) -> dict[str, Any]:
-        return {
-            "device": DEVICE,
-            "state": self.state,
-            "availability": self.availability,
-            "updated": self.updated,
-            "mqtt_connected": self.mqtt_connected,
-        }
+        return {"device": self.device, "state": self.state, "availability": self.availability,
+                "updated": self.updated, "mqtt_connected": self.mqtt_connected}
 
     async def broadcast(self) -> None:
         msg = json.dumps(self.snapshot())
-        dead = []
-        for ws in self._clients:
+        for ws in list(self._clients):
             try:
                 await ws.send_text(msg)
             except Exception:
-                dead.append(ws)
-        for ws in dead:
-            self._clients.discard(ws)
+                self._clients.discard(ws)
 
     async def on_state(self, payload: dict[str, Any]) -> None:
         self.state.update(payload)
@@ -115,15 +152,16 @@ def parse_availability(raw: bytes) -> str:
 class MqttBridge:
     """paho-mqtt client on its own thread, forwarding into the asyncio loop."""
 
-    def __init__(self, hub: StatusHub) -> None:
+    def __init__(self, hub: StatusHub, settings: Settings) -> None:
         self.hub = hub
+        self.s = settings
         self.loop: Optional[asyncio.AbstractEventLoop] = None
         self.client = None
         self._connected = threading.Event()
 
     @property
     def state_topic(self) -> str:
-        return f"{Z2M_BASE}/{DEVICE}"
+        return f"{self.s.z2m_base}/{self.s.device}"
 
     def _post(self, coro_fn: Callable, *args) -> None:
         if self.loop:
@@ -134,13 +172,13 @@ class MqttBridge:
 
         self.loop = loop
         c = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=f"coopweb-{os.getpid()}")
-        if MQTT_USER:
-            c.username_pw_set(MQTT_USER, MQTT_PASSWORD)
+        if self.s.mqtt_user:
+            c.username_pw_set(self.s.mqtt_user, self.s.mqtt_password)
         c.on_connect = self._on_connect
         c.on_disconnect = self._on_disconnect
         c.on_message = self._on_message
         c.reconnect_delay_set(1, 30)
-        c.connect_async(MQTT_HOST, MQTT_PORT, keepalive=30)
+        c.connect_async(self.s.mqtt_host, self.s.mqtt_port, keepalive=30)
         c.loop_start()
         self.client = c
 
@@ -176,35 +214,123 @@ class MqttBridge:
     def publish(self, topic: str, payload: dict[str, Any]) -> bool:
         if not self.client or not self._connected.is_set():
             return False
-        info = self.client.publish(topic, json.dumps(payload), qos=1)
-        return info.rc == 0
+        return self.client.publish(topic, json.dumps(payload), qos=1).rc == 0
 
 
-def create_app(bridge_factory: Optional[Callable[[StatusHub], Any]] = None) -> FastAPI:
-    hub = StatusHub()
-    bridge = (bridge_factory or MqttBridge)(hub)
+def client_key(request_or_ws) -> str:
+    # Behind Cloudflare Tunnel every request arrives from cloudflared; Cloudflare
+    # supplies the real client address in CF-Connecting-IP.
+    h = request_or_ws.headers
+    return h.get("cf-connecting-ip") or (request_or_ws.client.host if request_or_ws.client else "?")
 
-    from contextlib import asynccontextmanager
+
+def create_app(settings: Optional[Settings] = None,
+               bridge_factory: Optional[Callable[[StatusHub, Settings], Any]] = None) -> FastAPI:
+    if not logging.getLogger().handlers:
+        logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+    s = settings or Settings.from_env()
+    s.check()
+    hub = StatusHub(s.device)
+    bridge = (bridge_factory or MqttBridge)(hub, s)
+    sessions = auth.Sessions(s.session_secret, s.password_hash, s.session_days * 86400)
+    throttle = auth.LoginThrottle()
+    tickets = camera.Tickets(s.camera_seconds)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        import httpx
+
+        app.state.http = httpx.AsyncClient(base_url=s.go2rtc_url, timeout=10)
         bridge.start(asyncio.get_running_loop())
         try:
             yield
         finally:
             bridge.stop()
+            await app.state.http.aclose()
 
-    app = FastAPI(title="Coop door", lifespan=lifespan)
-    app.state.hub = hub
-    app.state.bridge = bridge
+    app = FastAPI(title="Coop door", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+    app.state.hub, app.state.bridge, app.state.tickets = hub, bridge, tickets
 
+    def authed(conn) -> bool:
+        return sessions.valid(conn.cookies.get(auth.COOKIE_NAME))
+
+    @app.middleware("http")
+    async def guard(request: Request, call_next):
+        path = request.url.path
+        if request.method not in ("GET", "HEAD") and not auth.same_origin(
+                request.headers.get("origin"), request.headers.get("host")):
+            return JSONResponse({"detail": "cross-origin request refused"}, status_code=403)
+        if path not in PUBLIC_PATHS and not authed(request):
+            if path.startswith("/api/") or path.startswith("/cam/"):
+                return JSONResponse({"detail": "login required"}, status_code=401)
+            return RedirectResponse("/login", status_code=303)
+        resp = await call_next(request)
+        resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+        resp.headers.setdefault("Referrer-Policy", "same-origin")
+        resp.headers.setdefault("X-Frame-Options", "DENY")
+        return resp
+
+    # ---------------------------------------------------------------- login
+    def secure_cookie(request: Request) -> bool:
+        if s.cookie_secure in ("true", "false"):
+            return s.cookie_secure == "true"
+        return request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
+
+    @app.get("/login")
+    async def login_page(request: Request):
+        if authed(request):
+            return RedirectResponse("/", status_code=303)
+        return FileResponse(STATIC_DIR / "login.html", headers={"Cache-Control": "no-store"})
+
+    @app.post("/login")
+    async def login(request: Request):
+        key = client_key(request)
+        wait = throttle.locked_for(key)
+        if wait:
+            return RedirectResponse(f"/login?locked={int(wait) + 1}", status_code=303)
+        form = parse_qs((await request.body()).decode("utf-8", "replace"))
+        password = (form.get("password") or [""])[0]
+        if not auth.verify_password(password, s.password_hash):
+            throttle.failure(key)
+            await asyncio.sleep(0.5)
+            log.warning("failed login from %s", key)
+            return RedirectResponse("/login?failed=1", status_code=303)
+        throttle.success(key)
+        resp = RedirectResponse("/", status_code=303)
+        resp.set_cookie(auth.COOKIE_NAME, sessions.issue(), max_age=sessions.max_age_s, httponly=True,
+                        secure=secure_cookie(request), samesite="lax", path="/")
+        return resp
+
+    @app.post("/logout")
+    async def logout():
+        resp = RedirectResponse("/login", status_code=303)
+        resp.delete_cookie(auth.COOKIE_NAME, path="/")
+        return resp
+
+    # ------------------------------------------------------------------ PWA
+    @app.get("/manifest.webmanifest")
+    async def manifest():
+        return FileResponse(STATIC_DIR / "manifest.webmanifest", media_type="application/manifest+json")
+
+    @app.get("/sw.js")
+    async def service_worker():
+        return FileResponse(STATIC_DIR / "sw.js", media_type="text/javascript",
+                            headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"})
+
+    @app.get("/icons/{name}")
+    async def icon(name: str):
+        if f"/icons/{name}" not in PUBLIC_PATHS:
+            raise HTTPException(404)
+        return FileResponse(STATIC_DIR / "icons" / name, headers={"Cache-Control": "max-age=86400"})
+
+    # ------------------------------------------------------------ dashboard
     @app.get("/")
-    async def index() -> FileResponse:
-        return FileResponse(STATIC_DIR / "index.html")
+    async def index():
+        return FileResponse(STATIC_DIR / "index.html", headers={"Cache-Control": "no-store"})
 
     @app.get("/api/config")
-    async def config() -> dict[str, str]:
-        return {"stream_url": STREAM_URL, "stream_src": STREAM_SRC, "device": DEVICE}
+    async def config() -> dict[str, Any]:
+        return {"stream_src": s.stream_src, "device": s.device, "camera_seconds": s.camera_seconds}
 
     @app.get("/api/status")
     async def status() -> dict[str, Any]:
@@ -217,13 +343,22 @@ def create_app(bridge_factory: Optional[Callable[[StatusHub], Any]] = None) -> F
             raise HTTPException(404, f"unknown action {action!r}")
         if action in NEEDS_CONFIRM and not confirm:
             raise HTTPException(400, "position reference requires confirm=true after checking the door visually")
-        topic = f"{Z2M_BASE}/{DEVICE}/set"
+        topic = f"{s.z2m_base}/{s.device}/set"
         if not bridge.publish(topic, payload):
             raise HTTPException(503, "MQTT broker not connected")
         return {"published": payload, "topic": topic}
 
+    async def ws_allowed(websocket: WebSocket) -> bool:
+        if not authed(websocket) or not auth.same_origin(websocket.headers.get("origin"),
+                                                          websocket.headers.get("host")):
+            await websocket.close(code=4401)
+            return False
+        return True
+
     @app.websocket("/ws")
     async def ws(websocket: WebSocket) -> None:
+        if not await ws_allowed(websocket):
+            return
         await websocket.accept()
         hub.add(websocket)
         try:
@@ -235,7 +370,62 @@ def create_app(bridge_factory: Optional[Callable[[StatusHub], Any]] = None) -> F
         finally:
             hub.remove(websocket)
 
+    # --------------------------------------------------------------- camera
+    @app.post("/api/camera/start")
+    async def camera_start() -> dict[str, Any]:
+        tid, expires = tickets.issue()
+        return {"ticket": tid, "seconds": s.camera_seconds, "expires": expires}
+
+    @app.post("/api/camera/stop")
+    async def camera_stop(ticket: str = "") -> dict[str, bool]:
+        tickets.revoke(ticket)
+        return {"stopped": True}
+
+    @app.get("/cam/{name}")
+    async def camera_player(name: str, request: Request):
+        if name not in camera.PLAYER_FILES:
+            raise HTTPException(404)
+        r = await request.app.state.http.get(f"/{name}")
+        if r.status_code != 200:
+            raise HTTPException(502, "camera service unavailable")
+        return Response(r.content, media_type="text/javascript", headers={"Cache-Control": "no-cache"})
+
+    @app.websocket("/cam/api/ws")
+    async def camera_ws(websocket: WebSocket) -> None:
+        if not await ws_allowed(websocket):
+            return
+        q = websocket.query_params
+        left = tickets.remaining(q.get("ticket"))
+        if q.get("src") != s.stream_src or left <= 0:
+            await websocket.close(code=4403)  # unknown stream or viewing time used up
+            return
+        await websocket.accept()
+        ws_base = "ws" + s.go2rtc_url[4:] if s.go2rtc_url.startswith("http") else s.go2rtc_url
+        try:
+            reason = await camera.pipe_websocket(websocket, f"{ws_base}/api/ws?src={s.stream_src}", left)
+        except Exception as e:  # camera service down or connection lost
+            log.warning("camera relay failed: %r", e)
+            reason = "camera unavailable"
+        log.info("camera stream ended: %s", reason)
+        if reason != "client closed":
+            try:
+                await websocket.close(code=1000, reason=reason)
+            except (RuntimeError, WebSocketDisconnect):
+                pass  # the browser went away at the same moment
+
     return app
 
 
-app = create_app()  # MQTT connects only when the server starts (lifespan)
+def _hash_password_cli() -> None:
+    import getpass
+
+    pw = getpass.getpass("New dashboard password: ")
+    if len(pw) < 12:
+        raise SystemExit("Use at least 12 characters: this page opens a door from the internet.")
+    if pw != getpass.getpass("Repeat: "):
+        raise SystemExit("Passwords differ.")
+    print(auth.hash_password(pw))
+
+
+if __name__ == "__main__" and sys.argv[1:] == ["hash-password"]:
+    _hash_password_cli()

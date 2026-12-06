@@ -29,17 +29,33 @@ services:
   go2rtc:
     image: alexxit/go2rtc:1.10.0
     restart: unless-stopped
-    network_mode: host  # WebRTC (8555) and API/UI (1984) on the host
+    # No published ports: only the dashboard reaches go2rtc, through its
+    # password check and time-limited camera proxy.
     volumes:
       - ./go2rtc:/config
 
   web:
     build: ./web
     restart: unless-stopped
-    depends_on: [mosquitto]
+    depends_on: [mosquitto, go2rtc]
     ports:
-      - "8000:8000"
+      - "8000:8000"  # LAN access: http://<server-ip>:8000
     environment:
       - MQTT_HOST=mosquitto
       - DEVICE_NAME=coop_door
-      # - STREAM_URL=http://192.168.1.YYY:1984/stream.html?src=coop_cam&mode=webrtc,mse
+      - GO2RTC_URL=http://go2rtc:1984
+      - STREAM_SRC=coop_cam
+      - CAMERA_SECONDS=${CAMERA_SECONDS:-60}
+      - APP_PASSWORD_HASH=${APP_PASSWORD_HASH:-}
+      - SESSION_SECRET=${SESSION_SECRET:-}
+
+  # Remote access over HTTPS (needed to install the PWA on a phone).
+  # Start with: docker compose --profile remote up -d
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.0
+    profiles: ["remote"]
+    restart: unless-stopped
+    depends_on: [web]
+    command: tunnel --no-autoupdate run
+    environment:
+      - TUNNEL_TOKEN=${CF_TUNNEL_TOKEN:-}

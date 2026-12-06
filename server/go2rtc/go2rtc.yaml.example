@@ -1,6 +1,6 @@
 # Copy to go2rtc.yaml (git-ignored: it contains the camera password).
-# go2rtc only connects to a source while a viewer is watching, so the camera
-# can idle when the page is closed.
+# go2rtc only pulls from the camera while someone is watching, and the
+# dashboard limits each viewing to CAMERA_SECONDS (default 60).
 streams:
   # Form given in the original setup notes. Which password the tapo:// source
   # expects (camera account vs. Tapo cloud account) and whether the C403
@@ -9,10 +9,7 @@ streams:
   coop_cam: tapo://YOUR_PASSWORD@192.168.1.XXX
 
 api:
-  listen: ":1984"
+  listen: ":1984"   # reachable only inside the compose network
 
-webrtc:
-  listen: ":8555"
-  # If WebRTC fails to connect, uncomment and set the server's LAN IP:
-  # candidates:
-  #   - 192.168.1.YYY:8555
+# The dashboard streams over WebSocket (MSE). go2rtc's other servers stay at
+# their defaults but are not published outside the compose network.

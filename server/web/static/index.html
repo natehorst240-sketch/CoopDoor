@@ -2,18 +2,28 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2d6a4f">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <title>Coop door</title>
 <style>
   body { font-family: system-ui, sans-serif; margin: 0; padding: 12px; background: #f4f4f2; color: #222; }
   main { max-width: 900px; margin: 0 auto; }
-  .cam { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 6px; overflow: hidden; }
-  .cam iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  header h1 { font-size: 1.2rem; margin: 0; }
+  .cam { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 6px;
+         overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .cam video-stream, .cam video { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cam video { object-fit: contain; }
+  .cam .off { color: #ddd; text-align: center; padding: 12px; }
+  .cam .timer { position: absolute; right: 8px; top: 8px; background: rgba(0,0,0,.6); color: #fff;
+                padding: 2px 8px; border-radius: 4px; font-variant-numeric: tabular-nums; z-index: 2; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
   button { font-size: 1.1rem; padding: 12px 20px; border-radius: 6px; border: 1px solid #888; background: #fff; cursor: pointer; }
   button.primary { background: #2d6a4f; color: #fff; border-color: #2d6a4f; }
   button.warn { background: #9d0208; color: #fff; border-color: #9d0208; }
-  button:disabled { opacity: .5; cursor: default; }
+  button.small { font-size: .9rem; padding: 6px 12px; }
   table { border-collapse: collapse; width: 100%; background: #fff; border-radius: 6px; }
   td { padding: 6px 10px; border-bottom: 1px solid #eee; }
   td:first-child { color: #666; width: 40%; }
@@ -25,7 +35,17 @@
 </head>
 <body>
 <main>
-  <div class="cam"><iframe id="cam" allow="autoplay; fullscreen" title="Coop camera"></iframe></div>
+  <header>
+    <h1>Coop door</h1>
+    <form method="post" action="/logout"><button class="small" type="submit">Sign out</button></form>
+  </header>
+
+  <div class="cam" id="cam">
+    <div class="off" id="camOff">
+      <p id="camNote">Camera off</p>
+      <button class="primary" id="camBtn">Watch camera</button>
+    </div>
+  </div>
 
   <div class="row">
     <button class="primary" data-action="open">Open</button>
@@ -60,10 +80,17 @@
     </div>
   </details>
 </main>
-<script>
+<script type="module">
 const $ = (id) => document.getElementById(id);
-const fmtAge = (t) => t ? new Date(t * 1000).toLocaleString() : "–";
+const toLogin = () => { location.href = "/login"; };
 
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  if (r.status === 401) { toLogin(); throw new Error("login required"); }
+  return r;
+}
+
+/* ---------------- status ---------------- */
 function render(s) {
   const st = s.state || {};
   $("door_state").textContent = st.door_state ?? "–";
@@ -76,21 +103,20 @@ function render(s) {
     ? `${st.battery}%` + (st.voltage !== undefined ? ` (${(st.voltage / 1000).toFixed(1)} V)` : "") : "–";
   $("light").textContent = st.light_mv !== undefined ? `${st.light_mv} mV (relative)` : "–";
   $("link").textContent = (s.availability ?? "–") + (st.linkquality !== undefined ? `, LQI ${st.linkquality}` : "");
-  $("updated").textContent = fmtAge(s.updated);
+  $("updated").textContent = s.updated ? new Date(s.updated * 1000).toLocaleString() : "–";
   $("mqtt").textContent = s.mqtt_connected ? "connected" : "DISCONNECTED";
   $("mqtt").className = s.mqtt_connected ? "" : "alert";
 }
 
 async function send(action, confirmText) {
   if (confirmText && !window.confirm(confirmText)) return;
-  const url = `/api/door/${action}` + (confirmText ? "?confirm=true" : "");
   $("msg").textContent = "sending…";
   try {
-    const r = await fetch(url, { method: "POST" });
+    const r = await api(`/api/door/${action}` + (confirmText ? "?confirm=true" : ""), { method: "POST" });
     const body = await r.json();
-    $("msg").textContent = r.ok ? `sent ${action} (the device applies it on its next poll)` : `error: ${body.detail}`;
+    $("msg").textContent = r.ok ? `sent ${action} (the door applies it on its next check-in)` : `error: ${body.detail}`;
   } catch (e) {
-    $("msg").textContent = `error: ${e}`;
+    if (e.message !== "login required") $("msg").textContent = `error: ${e}`;
   }
 }
 document.querySelectorAll("button[data-action]").forEach((b) =>
@@ -98,24 +124,80 @@ document.querySelectorAll("button[data-action]").forEach((b) =>
 
 let pollTimer = null;
 async function poll() {
-  try { render(await (await fetch("/api/status")).json()); } catch (e) { /* server down */ }
+  try { render(await (await api("/api/status")).json()); } catch (e) { /* offline */ }
 }
 function connectWs() {
   const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
   ws.onopen = () => { clearInterval(pollTimer); pollTimer = null; };
   ws.onmessage = (ev) => render(JSON.parse(ev.data));
   ws.onclose = () => {
-    if (!pollTimer) pollTimer = setInterval(poll, 5000); // fallback while reconnecting
+    if (!pollTimer) pollTimer = setInterval(poll, 5000);
     setTimeout(connectWs, 3000);
   };
 }
 
+/* ---------------- camera: one time-limited window per tap ---------------- */
+// The server also closes the stream when the window ends and refuses
+// reconnects with an expired ticket, so the camera sleeps even if this page misbehaves.
+let cfg = { stream_src: "coop_cam", camera_seconds: 60 };
+let cam = null;  // { el, ticket, timer, tick }
+
+async function startCamera() {
+  if (cam) return;
+  $("camNote").textContent = "Connecting…";
+  $("camBtn").hidden = true;
+  try {
+    await import("/cam/video-stream.js");          // registers <video-stream>
+    const t = await (await api("/api/camera/start", { method: "POST" })).json();
+    const el = document.createElement("video-stream");
+    el.background = false;                           // disconnect when the app is hidden
+    el.mode = "mse";                                  // stream over the WebSocket (works remotely)
+    el.src = `/cam/api/ws?src=${encodeURIComponent(cfg.stream_src)}&ticket=${encodeURIComponent(t.ticket)}`;
+    const end = Date.now() + t.seconds * 1000;
+    const timerEl = document.createElement("div");
+    timerEl.className = "timer";
+    const tick = setInterval(() => {
+      const s = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      timerEl.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    }, 250);
+    $("camOff").hidden = true;
+    $("cam").append(timerEl, el);
+    cam = { el, timerEl, ticket: t.ticket, tick, timer: setTimeout(() => stopCamera(`Camera stopped after ${t.seconds} s to save the camera battery.`), t.seconds * 1000) };
+  } catch (e) {
+    $("camNote").textContent = `Camera unavailable: ${e.message}`;
+    $("camBtn").hidden = false;
+  }
+}
+
+function stopCamera(note) {
+  if (!cam) return;
+  const c = cam;
+  cam = null;
+  clearTimeout(c.timer);
+  clearInterval(c.tick);
+  try { c.el.ondisconnect(); } catch (e) { /* player not initialised */ }
+  c.el.remove();
+  c.timerEl.remove();
+  fetch(`/api/camera/stop?ticket=${encodeURIComponent(c.ticket)}`, { method: "POST" }).catch(() => {});
+  $("camNote").textContent = note || "Camera off";
+  $("camBtn").hidden = false;
+  $("camOff").hidden = false;
+}
+
+$("camBtn").addEventListener("click", startCamera);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stopCamera("Camera stopped while the app was in the background.");
+});
+window.addEventListener("pagehide", () => stopCamera());
+
+/* ---------------- boot ---------------- */
 (async () => {
-  const cfg = await (await fetch("/api/config")).json();
-  $("cam").src = cfg.stream_url ||
-    `http://${location.hostname}:1984/stream.html?src=${encodeURIComponent(cfg.stream_src)}&mode=webrtc,mse`;
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+  try { cfg = await (await api("/api/config")).json(); } catch (e) { return; }
+  $("camBtn").textContent = `Watch camera (${cfg.camera_seconds} s)`;
   poll();
   connectWs();
+  startCamera();  // opens with the app; stops itself after the time limit
 })();
 </script>
 </body>

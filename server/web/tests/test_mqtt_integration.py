@@ -10,6 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import app as coopweb
+from conftest import login, make_settings
 
 pytestmark = pytest.mark.skipif(shutil.which("mosquitto") is None, reason="mosquitto not installed")
 
@@ -23,7 +24,7 @@ def free_port():
 
 
 @pytest.fixture
-def broker(tmp_path, monkeypatch):
+def broker(tmp_path):
     port = free_port()
     conf = tmp_path / "m.conf"
     conf.write_text(f"listener {port} 127.0.0.1\nallow_anonymous true\n")
@@ -34,8 +35,6 @@ def broker(tmp_path, monkeypatch):
             break
         except OSError:
             time.sleep(0.1)
-    monkeypatch.setattr(coopweb, "MQTT_HOST", "127.0.0.1")
-    monkeypatch.setattr(coopweb, "MQTT_PORT", port)
     yield port
     proc.terminate()
     proc.wait(timeout=5)
@@ -61,7 +60,8 @@ def test_end_to_end(broker):
     peer.publish("zigbee2mqtt/coop_door", json.dumps({"door_state": "closed", "position": 0}), retain=True).wait_for_publish()
 
     try:
-        with TestClient(coopweb.create_app()) as c:
+        with TestClient(coopweb.create_app(make_settings(mqtt_host="127.0.0.1", mqtt_port=broker))) as c:
+            assert login(c).status_code == 303
             assert wait_for(lambda: c.get("/api/status").json()["state"].get("door_state") == "closed")
             assert c.get("/api/status").json()["mqtt_connected"] is True
 
