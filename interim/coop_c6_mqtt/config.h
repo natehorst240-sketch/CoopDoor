@@ -33,8 +33,10 @@ static const QuietWindow QUIET_WINDOWS[] = {
 #define MQTT_LISTEN_MS  2500               // how long to wait for queued commands after connecting
 
 // ---- battery (optional) ----
-// Battery on the BAT+/BAT- pads: BAT+ -> 1 MOhm -> pin -> 1 MOhm -> GND, plus
-// 100 nF from the pin to GND. Then set the pin (D1 or D2).
+// The XIAO ESP32-C6 has no built-in battery sense. Battery on the BAT+/BAT- pads:
+// BAT+ -> R -> pin -> R -> GND (Seeed's guide: R = 200 kOhm, ~10 uA always drawn;
+// 1 MOhm + 100 nF pin-to-GND draws ~2 uA). Seeed uses A0 (= D0); use A1/A2 if
+// D0 drives the OK button.
 // -1 = not wired: no battery reading is published.
 #define BATT_PIN        -1
 #define BATT_DIV_RATIO  2.0f    // (R_top + R_bottom) / R_bottom, e.g. 2.0 for two equal resistors
@@ -42,7 +44,8 @@ static const QuietWindow QUIET_WINDOWS[] = {
 #define BATT_FULL_MV    4150    // 100 %
 
 // ---- USB / solar input (optional) ----
-// 5V pin -> 1 MOhm -> pin -> 1 MOhm -> GND (+100 nF). Shows whether the solar
-// charger is delivering power. -1 = not wired.
+// 5V pin -> R -> pin -> R -> GND (same divider). The 5V pin only has voltage when
+// USB (the solar charger) is supplying power, so this shows "power in" / "NO POWER".
+// -1 = not wired.
 #define USB_PIN         -1
 #define USB_DIV_RATIO   2.0f
