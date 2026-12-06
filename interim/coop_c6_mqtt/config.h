@@ -18,6 +18,13 @@
 #define CONNECT_TIMEOUT_MS  15000
 #define NTP_TIMEOUT_MS      5000
 #define TZ_INFO "MST7MDT,M3.2.0,M11.1.0"   // America/Denver
+// Inside a quiet window, still wake every QUIET_CHECK_S for a quick check
+// (connect, pick up a waiting command and run it, report battery; no clock
+// sync, short listen). So an unplanned Open/Close runs within ~10 min instead
+// of waiting for the window to end. 0 = sleep straight through the window.
+#define QUIET_CHECK_S   600
+#define QUICK_LISTEN_MS 1000    // a waiting command arrives right after connecting
+// Only used when QUIET_CHECK_S is 0: drop a command that waited out a whole window.
 #define DROP_PRESS_AFTER_QUIET 1
 
 struct QuietWindow { uint8_t startHour, endHour; };   // local hours, start < end

@@ -6,7 +6,8 @@
   broker on the home server instead of from Arduino Cloud.
 
   Each wake cycle:
-    1. Inside a quiet window (config.h)? Sleep until it ends. No Wi-Fi.
+    1. Inside a quiet window (config.h)? Either sleep until it ends, or
+       (QUIET_CHECK_S > 0) do a quick check-only wake every QUIET_CHECK_S.
     2. Read the battery (before Wi-Fi, so radio current doesn't sag it).
     3. Connect to Wi-Fi and the broker with a fixed client id and a
        persistent session: the broker has kept any dashboard commands sent
@@ -113,7 +114,10 @@ void sleepFor(uint32_t seconds, bool quiet) {
 void goToSleep() {
   if (!clockValid()) sleepFor(WAKE_INTERVAL_S, false);
   uint32_t left = quietSecondsLeft();
-  if (left) sleepFor(left + 30, true);
+  if (left) {
+    if (QUIET_CHECK_S > 0 && QUIET_CHECK_S < left + 30) sleepFor(QUIET_CHECK_S, true);
+    sleepFor(left + 30, true);
+  }
   uint32_t next = secondsToNextQuiet();
   if (next < WAKE_INTERVAL_S) sleepFor(next + 5, false);
   sleepFor(WAKE_INTERVAL_S, false);
@@ -253,9 +257,11 @@ void setup() {
   setenv("TZ", TZ_INFO, 1);
   tzset();
 
-  if (clockValid()) {
-    uint32_t left = quietSecondsLeft();
-    if (left) sleepFor(left + 30, true);
+  // Inside a quiet window: sleep through it, or do a quick check-only wake.
+  bool quick = false;
+  if (clockValid() && quietSecondsLeft()) {
+    if (QUIET_CHECK_S == 0) sleepFor(quietSecondsLeft() + 30, true);
+    quick = true;
   }
   bool cameFromQuiet = sleptThroughQuiet;
   sleptThroughQuiet = false;
@@ -265,10 +271,12 @@ void setup() {
   updateTrend(mv);
 
   if (!connectAll()) goToSleep();
-  listen(MQTT_LISTEN_MS);                      // queued commands arrive now
+  listen(quick ? QUICK_LISTEN_MS : MQTT_LISTEN_MS);  // queued commands arrive now
 
   Cmd cmd = newestCmd;
-  if ((cmd == CMD_OPEN || cmd == CMD_CLOSE) && cameFromQuiet && DROP_PRESS_AFTER_QUIET) {
+  // With quiet-window checks a command never waits out a whole window, so
+  // nothing is stale; without them, a command that did may be dropped.
+  if ((cmd == CMD_OPEN || cmd == CMD_CLOSE) && cameFromQuiet && DROP_PRESS_AFTER_QUIET && QUIET_CHECK_S == 0) {
     stampAction("dropped stale command");
   } else if (cmd == CMD_OPEN || cmd == CMD_CLOSE) {
     pressOk();
@@ -278,7 +286,7 @@ void setup() {
   }
 
   publishStatus(mv, usbMv);
-  syncClock();
+  if (!quick) syncClock();                     // check-only wakes skip the clock sync
   goToSleep();
 }
 
