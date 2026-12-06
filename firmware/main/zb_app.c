@@ -150,7 +150,7 @@ static void zcl_action_handler(ezb_zcl_core_action_callback_id_t id, void *messa
             case ZB_SERVICE_ACK: post_cmd(DEV_CMD_ACK, 0, &m->out.result); break;
             case ZB_SERVICE_REF_CLOSED: post_cmd(DEV_CMD_REF_CLOSED, 0, &m->out.result); break;
             case ZB_SERVICE_REF_OPEN: post_cmd(DEV_CMD_REF_OPEN, 0, &m->out.result); break;
-            case 0: m->out.result = EZB_ZCL_STATUS_SUCCESS; break;
+            case ZB_SERVICE_IDLE: m->out.result = EZB_ZCL_STATUS_SUCCESS; break;
             default: m->out.result = EZB_ZCL_STATUS_INVALID_VALUE; break;
             }
             ESP_LOGI(TAG, "service command %u -> 0x%02x", v, m->out.result);
@@ -247,7 +247,7 @@ static void apply_snapshot(const door_snapshot_t *s, bool full)
 {
     const door_snapshot_t *p = &s_last;
     if (full || p->state != s->state) {
-        uint16_t v = (uint16_t)s->state;
+        uint16_t v = (uint16_t)s->state + 1;
         set_and_report(EZB_ZCL_CLUSTER_ID_MULTISTATE_INPUT, EZB_ZCL_ATTR_MULTISTATE_INPUT_PRESENT_VALUE_ID, &v);
     }
     if ((full || p->lift_pct != s->lift_pct) && s->lift_pct <= 100) {
@@ -261,7 +261,7 @@ static void apply_snapshot(const door_snapshot_t *s, bool full)
         set_and_report(EZB_ZCL_CLUSTER_ID_BINARY_INPUT, EZB_ZCL_ATTR_BINARY_INPUT_PRESENT_VALUE_ID, &v);
     }
     if (full || p->fault != s->fault) {
-        uint16_t v = s->fault;
+        uint16_t v = (uint16_t)s->fault + 1;
         set_and_report(EZB_ZCL_CLUSTER_ID_MULTISTATE_OUTPUT, EZB_ZCL_ATTR_MULTISTATE_OUTPUT_PRESENT_VALUE_ID, &v);
     }
     if ((full || s->telemetry_due) && s->batt_valid) {

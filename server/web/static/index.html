@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coop door</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 12px; background: #f4f4f2; color: #222; }
+  main { max-width: 900px; margin: 0 auto; }
+  .cam { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 6px; overflow: hidden; }
+  .cam iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  button { font-size: 1.1rem; padding: 12px 20px; border-radius: 6px; border: 1px solid #888; background: #fff; cursor: pointer; }
+  button.primary { background: #2d6a4f; color: #fff; border-color: #2d6a4f; }
+  button.warn { background: #9d0208; color: #fff; border-color: #9d0208; }
+  button:disabled { opacity: .5; cursor: default; }
+  table { border-collapse: collapse; width: 100%; background: #fff; border-radius: 6px; }
+  td { padding: 6px 10px; border-bottom: 1px solid #eee; }
+  td:first-child { color: #666; width: 40%; }
+  .alert { color: #9d0208; font-weight: 600; }
+  #msg { min-height: 1.4em; }
+  details { margin-top: 12px; }
+  small { color: #666; }
+</style>
+</head>
+<body>
+<main>
+  <div class="cam"><iframe id="cam" allow="autoplay; fullscreen" title="Coop camera"></iframe></div>
+
+  <div class="row">
+    <button class="primary" data-action="open">Open</button>
+    <button class="primary" data-action="close">Close</button>
+    <button class="warn" data-action="stop">Stop</button>
+  </div>
+  <div id="msg"></div>
+
+  <table>
+    <tbody>
+      <tr><td>Door</td><td id="door_state">–</td></tr>
+      <tr><td>Position (100 = open)</td><td id="position">–</td></tr>
+      <tr><td>Obstruction</td><td id="obstruction">–</td></tr>
+      <tr><td>Fault</td><td id="fault">–</td></tr>
+      <tr><td>Battery</td><td id="battery">–</td></tr>
+      <tr><td>Light sensor</td><td id="light">–</td></tr>
+      <tr><td>Zigbee link</td><td id="link">–</td></tr>
+      <tr><td>Last update</td><td id="updated">–</td></tr>
+      <tr><td>Server ↔ MQTT</td><td id="mqtt">–</td></tr>
+    </tbody>
+  </table>
+
+  <details>
+    <summary>Service</summary>
+    <p><small>Acknowledge clears a latched obstruction or fault. Set the position reference
+      only after you have checked on the camera or in person that the door really is fully
+      closed or fully open: the controller has no position sensor and trusts this.</small></p>
+    <div class="row">
+      <button data-action="ack">Acknowledge</button>
+      <button data-action="ref_closed" data-confirm="Door is FULLY CLOSED (checked visually)?">Door is closed</button>
+      <button data-action="ref_open" data-confirm="Door is FULLY OPEN (checked visually)?">Door is open</button>
+    </div>
+  </details>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const fmtAge = (t) => t ? new Date(t * 1000).toLocaleString() : "–";
+
+function render(s) {
+  const st = s.state || {};
+  $("door_state").textContent = st.door_state ?? "–";
+  $("position").textContent = st.position ?? "unknown";
+  $("obstruction").textContent = st.obstruction === undefined ? "–" : (st.obstruction ? "LATCHED" : "clear");
+  $("obstruction").className = st.obstruction ? "alert" : "";
+  $("fault").textContent = st.fault ?? "–";
+  $("fault").className = st.fault && st.fault !== "none" ? "alert" : "";
+  $("battery").textContent = st.battery !== undefined
+    ? `${st.battery}%` + (st.voltage !== undefined ? ` (${(st.voltage / 1000).toFixed(1)} V)` : "") : "–";
+  $("light").textContent = st.light_mv !== undefined ? `${st.light_mv} mV (relative)` : "–";
+  $("link").textContent = (s.availability ?? "–") + (st.linkquality !== undefined ? `, LQI ${st.linkquality}` : "");
+  $("updated").textContent = fmtAge(s.updated);
+  $("mqtt").textContent = s.mqtt_connected ? "connected" : "DISCONNECTED";
+  $("mqtt").className = s.mqtt_connected ? "" : "alert";
+}
+
+async function send(action, confirmText) {
+  if (confirmText && !window.confirm(confirmText)) return;
+  const url = `/api/door/${action}` + (confirmText ? "?confirm=true" : "");
+  $("msg").textContent = "sending…";
+  try {
+    const r = await fetch(url, { method: "POST" });
+    const body = await r.json();
+    $("msg").textContent = r.ok ? `sent ${action} (the device applies it on its next poll)` : `error: ${body.detail}`;
+  } catch (e) {
+    $("msg").textContent = `error: ${e}`;
+  }
+}
+document.querySelectorAll("button[data-action]").forEach((b) =>
+  b.addEventListener("click", () => send(b.dataset.action, b.dataset.confirm)));
+
+let pollTimer = null;
+async function poll() {
+  try { render(await (await fetch("/api/status")).json()); } catch (e) { /* server down */ }
+}
+function connectWs() {
+  const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
+  ws.onopen = () => { clearInterval(pollTimer); pollTimer = null; };
+  ws.onmessage = (ev) => render(JSON.parse(ev.data));
+  ws.onclose = () => {
+    if (!pollTimer) pollTimer = setInterval(poll, 5000); // fallback while reconnecting
+    setTimeout(connectWs, 3000);
+  };
+}
+
+(async () => {
+  const cfg = await (await fetch("/api/config")).json();
+  $("cam").src = cfg.stream_url ||
+    `http://${location.hostname}:1984/stream.html?src=${encodeURIComponent(cfg.stream_src)}&mode=webrtc,mse`;
+  poll();
+  connectWs();
+})();
+</script>
+</body>
+</html>

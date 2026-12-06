@@ -1,0 +1,18 @@
+# Copy to go2rtc.yaml (git-ignored: it contains the camera password).
+# go2rtc only connects to a source while a viewer is watching, so the camera
+# can idle when the page is closed.
+streams:
+  # Form given in the original setup notes. Which password the tapo:// source
+  # expects (camera account vs. Tapo cloud account) and whether the C403
+  # battery camera works with it at all are NOT verified: check the go2rtc
+  # README for the version pinned in docker-compose.yml.
+  coop_cam: tapo://YOUR_PASSWORD@192.168.1.XXX
+
+api:
+  listen: ":1984"
+
+webrtc:
+  listen: ":8555"
+  # If WebRTC fails to connect, uncomment and set the server's LAN IP:
+  # candidates:
+  #   - 192.168.1.YYY:8555

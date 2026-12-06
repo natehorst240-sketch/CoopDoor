@@ -18,9 +18,15 @@
 
 #define COOP_ZB_ENDPOINT 1
 
-#define ZB_SERVICE_ACK        1
-#define ZB_SERVICE_REF_CLOSED 2
-#define ZB_SERVICE_REF_OPEN   3
+/* ZCL Multistate PresentValue is 1..NumberOfStates, so every multistate
+ * attribute carries (enum value + 1):
+ *   Multistate Input  (door state)  = door_state_t + 1   (1..8)
+ *   Multistate Output (fault code)  = door_fault_t + 1   (1..7)
+ *   Multistate Value  (service cmd, written by the coordinator): */
+#define ZB_SERVICE_IDLE       1
+#define ZB_SERVICE_ACK        2
+#define ZB_SERVICE_REF_CLOSED 3
+#define ZB_SERVICE_REF_OPEN   4
 
 void zb_app_start(uint32_t poll_ms);
 void zb_app_publish(const door_snapshot_t *snap);

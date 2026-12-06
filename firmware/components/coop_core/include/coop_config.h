@@ -24,8 +24,12 @@ typedef enum {
 } hall_pull_t;
 
 /* How the opposing rotation of the two leaves is achieved (reference section 6).
- * Exactly one inversion must exist: either GCONF.shaft on ONE driver, or
- * a swapped winding on one motor (SHAFT_WIRING_SWAP: no firmware inversion). */
+ * Commission with raw single-motor jogs (no firmware inversion):
+ *   the raw DIR level that opens the right leaf == dir_open_level
+ *       -> SHAFT_WIRING_SWAP (wiring already provides it; no GCONF.shaft)
+ *   it is the opposite level
+ *       -> SHAFT_INVERT_RIGHT (GCONF.shaft on the right driver), or
+ *          SHAFT_INVERT_LEFT (on the left driver; firmware flips DIR to match). */
 typedef enum {
     SHAFT_UNSET        = 0,
     SHAFT_WIRING_SWAP  = 1,
@@ -45,7 +49,7 @@ typedef struct {
                                          normal closure compresses the tab). */
 
     /* --- Motors / drivers --- */
-    uint8_t  dir_open_level;        /* DIR_SHARED level that opens the LEFT leaf; CFG_UNSET_U8 until verified */
+    uint8_t  dir_open_level;        /* raw DIR_SHARED level (no shaft inversion) that opens the LEFT leaf; CFG_UNSET_U8 until verified */
     uint8_t  shaft_mode;            /* shaft_mode_t */
     uint16_t microsteps;            /* external microsteps per full step */
     uint16_t run_current_ma_rms;    /* per driver, RMS */

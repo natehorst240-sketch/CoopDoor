@@ -1,0 +1,44 @@
+# Image tags checked on Docker Hub 2026-12-06.
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0.23
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto/config:/mosquitto/config:ro
+      - ./mosquitto/data:/mosquitto/data
+
+  zigbee2mqtt:
+    image: koenkk/zigbee2mqtt:2.14.4
+    restart: unless-stopped
+    depends_on: [mosquitto]
+    ports:
+      - "8080:8080"
+    environment:
+      - TZ=${TZ:-UTC}
+    volumes:
+      - ./zigbee2mqtt/data:/app/data
+      - ./zigbee2mqtt/external_converters:/app/data/external_converters:ro
+      - /run/udev:/run/udev:ro
+    devices:
+      # Coordinator path on the host; change to match yours (prefer /dev/serial/by-id/...).
+      - /dev/ttyUSB0:/dev/ttyUSB0
+
+  go2rtc:
+    image: alexxit/go2rtc:1.10.0
+    restart: unless-stopped
+    network_mode: host  # WebRTC (8555) and API/UI (1984) on the host
+    volumes:
+      - ./go2rtc:/config
+
+  web:
+    build: ./web
+    restart: unless-stopped
+    depends_on: [mosquitto]
+    ports:
+      - "8000:8000"
+    environment:
+      - MQTT_HOST=mosquitto
+      - DEVICE_NAME=coop_door
+      # - STREAM_URL=http://192.168.1.YYY:1984/stream.html?src=coop_cam&mode=webrtc,mse

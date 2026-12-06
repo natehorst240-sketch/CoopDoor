@@ -1,0 +1,21 @@
+# Copy to zigbee2mqtt/data/configuration.yaml before first start.
+# Zigbee2MQTT rewrites this file (device list, generated keys).
+homeassistant:
+  enabled: false
+mqtt:
+  base_topic: zigbee2mqtt
+  server: mqtt://mosquitto:1883
+serial:
+  # Set for your coordinator: port, and adapter (e.g. zstack, ember, deconz).
+  port: /dev/ttyUSB0
+  # adapter: ember
+frontend:
+  enabled: true
+  port: 8080
+availability:
+  enabled: true
+advanced:
+  network_key: GENERATE
+  pan_id: GENERATE
+  ext_pan_id: GENERATE
+  log_level: info

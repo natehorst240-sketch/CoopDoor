@@ -236,9 +236,14 @@ static esp_err_t start_motion(motion_kind_t kind, int dir, uint32_t master_steps
     return err;
 }
 
+/* dir_open_level is commissioned with raw single-motor jogs (no GCONF.shaft).
+ * When the LEFT driver is configured inverted, the level that opens the left
+ * leaf flips; the right leaf then follows through its own (non-)inversion. */
 static uint8_t open_level(void)
 {
-    return s_cfg.dir_open_level & 1;
+    uint8_t lvl = s_cfg.dir_open_level & 1;
+    if (s_cfg.shaft_mode == SHAFT_INVERT_LEFT) lvl ^= 1;
+    return lvl;
 }
 
 static esp_err_t start_door_move(int32_t target)
@@ -400,8 +405,9 @@ static void handle_jog(uint8_t which, uint8_t dir, uint32_t steps)
         }
         level = dir == JOG_DIR_OPEN ? open_level() : !open_level();
     }
-    if (which == JOG_BOTH && (missing & CFG_MISSING_SHAFT)) {
-        ESP_LOGW(TAG, "jog both refused: set shaft_mode first");
+    bool semantic = dir > 1; /* open/close rather than a raw DIR level */
+    if ((which == JOG_BOTH || (which == JOG_RIGHT && semantic)) && (missing & CFG_MISSING_SHAFT)) {
+        ESP_LOGW(TAG, "jog refused: set shaft_mode first (the right leaf's open direction is not known yet)");
         return;
     }
     uint32_t limit = coop_config_master_travel(&s_cfg);
@@ -416,7 +422,8 @@ static void handle_jog(uint8_t which, uint8_t dir, uint32_t steps)
         ESP_LOGW(TAG, "jog refused: battery %s (%lu mV)", s_pwr.valid ? "low" : "unknown", (unsigned long)s_pwr.mv);
         return;
     }
-    if (power_up_and_configure(which == JOG_BOTH) != ESP_OK) return;
+    /* Raw-level jogs run without GCONF.shaft so DIR levels can be measured. */
+    if (power_up_and_configure(semantic) != ESP_OK) return;
     bool left  = which != JOG_RIGHT;
     bool right = which != JOG_LEFT;
     uint32_t speed = s_cfg.max_speed_sps / 2;

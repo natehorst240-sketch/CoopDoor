@@ -10,6 +10,8 @@ Coop Carrier Rev D hardware for a solar-charged, battery-powered chicken-coop do
 - `coop_carrierrevDfinal.step`: final exported board assembly.
 - `production/`: saved fabrication Gerbers, BOM, positions, and netlist.
 - `Coop_Carrier_RevD_Firmware_Reference.txt`: component functions, verified pin map, power sequencing, firmware requirements, unresolved commissioning details, and an AI firmware-development prompt.
+- `firmware/`: ESP-IDF application for the ESP32-H2 (see `firmware/COMMISSIONING.md`).
+- `server/`: home-server stack (Mosquitto, Zigbee2MQTT + converter, go2rtc, web dashboard) via `server/docker-compose.yml`.
 - `CoopUartSniffer/` and `CoopCmdTest/`: reverse-engineering sketches for the original door electronics; these are not the new stepper/Zigbee application firmware.
 - `tools/`, `routing_review/`, `power_routing_review/`, and `sim_review/`: layout utilities and saved engineering analysis. Review directories include intermediate board versions; use the root project for the current design.
 
