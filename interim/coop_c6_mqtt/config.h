@@ -8,9 +8,10 @@
 
 // ---- door button (PC817 optocoupler across the panel's OK button) ----
 #define PIN_OK_BUTTON   D0      // placeholder: use your current pin
-#define WAKE_TAP_MS     200     // placeholder: 0 = no wake tap
-#define WAKE_GAP_MS     800     // placeholder
-#define OK_HOLD_MS      1500    // placeholder
+// The panel needs a tap to wake, then OK held 4 s to run the door.
+#define WAKE_TAP_MS     200     // wake tap (placeholder length: copy yours; must stay > 0)
+#define WAKE_GAP_MS     800     // pause between tap and hold (placeholder: copy yours)
+#define OK_HOLD_MS      4000    // hold that commands open/close
 
 // ---- sleep / clock ----
 #define WAKE_INTERVAL_S     120     // placeholder: how often it checks for a command
