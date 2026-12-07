@@ -269,15 +269,42 @@ let pollTimer = null;
 async function poll() {
   try { render(await (await api("/api/status")).json()); } catch (e) { /* offline */ }
 }
+
+// Live updates over a WebSocket, falling back to polling while it is down.
+// iOS freezes a home-screen app in the background and drops its socket without
+// firing onclose, so on every return to the foreground we fetch fresh status and
+// open a new socket instead of trusting the old one.
+let ws = null, wsGen = 0, reconnectTimer = null;
 function connectWs() {
-  const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
+  clearTimeout(reconnectTimer);
+  const gen = ++wsGen;
+  if (ws) { ws.onclose = null; try { ws.close(); } catch (e) { /* already gone */ } }
+  ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
   ws.onopen = () => { clearInterval(pollTimer); pollTimer = null; };
   ws.onmessage = (ev) => render(JSON.parse(ev.data));
   ws.onclose = () => {
+    if (gen !== wsGen) return;                 // replaced by a newer socket
     if (!pollTimer) pollTimer = setInterval(poll, 5000);
-    setTimeout(connectWs, 3000);
+    if (!document.hidden) reconnectTimer = setTimeout(connectWs, 3000);
   };
 }
+
+function resume() {
+  if (document.hidden) return;
+  poll();
+  loadBattery();
+  connectWs();
+}
+let lastResume = 0;
+function onForeground() {
+  if (document.hidden || Date.now() - lastResume < 1000) return;  // several events fire together
+  lastResume = Date.now();
+  resume();
+}
+document.addEventListener("visibilitychange", onForeground);
+window.addEventListener("pageshow", (e) => { if (e.persisted) onForeground(); });
+window.addEventListener("focus", onForeground);
+window.addEventListener("online", onForeground);
 
 /* ---------------- battery chart ---------------- */
 // One series (voltage), so no legend; hover/touch shows the reading under the finger.
@@ -457,6 +484,7 @@ window.addEventListener("pagehide", () => stopCamera());
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
   try { cfg = await (await api("/api/config")).json(); } catch (e) { return; }
   $("camBtn").textContent = `Watch camera (${cfg.camera_seconds} s)`;
+  lastResume = Date.now();
   poll();
   loadBattery();
   connectWs();
