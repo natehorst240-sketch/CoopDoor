@@ -15,6 +15,7 @@ import threading
 import time
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Optional
 from urllib.parse import parse_qs
@@ -24,6 +25,7 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Resp
 
 import auth
 import history
+import schedule
 import camera
 import icons
 
@@ -167,12 +169,12 @@ class StatusHub:
                 c.update(status=outcome[0], detail=outcome[1], done_at=self.updated)
         await self.broadcast()
 
-    async def command_sent(self, action: str, timeout_s: float) -> None:
+    async def command_sent(self, action: str, timeout_s: float, source: str = "page") -> None:
         """Track a command until the door confirms it, refuses it, or stays silent."""
         if action not in TRACKED:
             return
         c = {"action": action, "sent_at": time.time(), "status": "pending", "detail": "", "done_at": None,
-             "timeout_s": timeout_s}
+             "timeout_s": timeout_s, "source": source}
         self.command = c
         await self.broadcast()
 
@@ -303,6 +305,7 @@ def create_app(settings: Optional[Settings] = None,
     if hist_path is None:
         log.warning("%s missing: battery history is kept in memory only", data_dir)
     hub = StatusHub(s.device, history.BatteryHistory(hist_path))
+    sched = schedule.Schedule(data_dir / "schedule.json" if hist_path else None)
     bridge = (bridge_factory or MqttBridge)(hub, s)
     sessions = auth.Sessions(s.session_secret, s.password_hash, s.session_days * 86400)
     throttle = auth.LoginThrottle()
@@ -315,14 +318,49 @@ def create_app(settings: Optional[Settings] = None,
 
         app.state.http = httpx.AsyncClient(base_url=s.go2rtc_url, timeout=10)
         bridge.start(asyncio.get_running_loop())
+        runner = asyncio.create_task(run_schedule())
         try:
             yield
         finally:
+            runner.cancel()
             bridge.stop()
             await app.state.http.aclose()
 
     app = FastAPI(title="Coop door", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
-    app.state.hub, app.state.bridge, app.state.tickets = hub, bridge, tickets
+    app.state.hub, app.state.bridge, app.state.tickets, app.state.schedule = hub, bridge, tickets, sched
+
+    async def send_command(action: str, source: str = "page") -> Optional[dict[str, Any]]:
+        payload = COMMANDS[action]
+        topic = f"{s.z2m_base}/{s.device}/set"
+        if not bridge.publish(topic, payload):
+            return None
+        await hub.command_sent(action, s.command_timeout_s, source)
+        return {"published": payload, "topic": topic}
+
+    async def schedule_tick(now: Optional[datetime] = None) -> None:
+        now = now or datetime.now(timezone.utc)
+        for action in sched.due(now):
+            c = hub.command
+            if c and c["status"] == "pending" and c["action"] == action:
+                sched.mark(action, f"skipped: {action} already waiting for the door", now)
+            elif schedule.door_position(hub.state) == action:
+                # OK toggles the door: pressing it again would undo the last command.
+                sched.mark(action, f"skipped: the last confirmed command already did {action}", now)
+            elif await send_command(action, "schedule"):
+                sched.mark(action, "sent", now)
+            else:
+                log.warning("scheduled %s not sent: MQTT broker not connected; will retry", action)
+                continue
+            log.info("schedule %s: %s", action, sched.data["last"][action]["result"])
+
+    async def run_schedule() -> None:
+        while True:
+            try:
+                await schedule_tick()
+            except Exception:  # keep the scheduler alive whatever happens
+                log.exception("schedule check failed")
+            await asyncio.sleep(15)
+    app.state.schedule_tick = schedule_tick
 
     def authed(conn) -> bool:
         return sessions.valid(conn.cookies.get(auth.COOKIE_NAME))
@@ -437,11 +475,25 @@ def create_app(settings: Optional[Settings] = None,
             raise HTTPException(404, f"unknown action {action!r}")
         if action in NEEDS_CONFIRM and not confirm:
             raise HTTPException(400, "position reference requires confirm=true after checking the door visually")
-        topic = f"{s.z2m_base}/{s.device}/set"
-        if not bridge.publish(topic, payload):
+        sent = await send_command(action)
+        if sent is None:
             raise HTTPException(503, "MQTT broker not connected")
-        await hub.command_sent(action, s.command_timeout_s)
-        return {"published": payload, "topic": topic}
+        return sent
+
+    @app.get("/api/schedule")
+    async def get_schedule() -> dict[str, Any]:
+        return sched.view(datetime.now(timezone.utc))
+
+    @app.put("/api/schedule")
+    async def put_schedule(request: Request) -> dict[str, Any]:
+        try:
+            body = await request.json()
+            if not isinstance(body, dict):
+                raise ValueError("expected a JSON object")
+            sched.update(body, datetime.now(timezone.utc))
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+        return sched.view(datetime.now(timezone.utc))
 
     async def ws_allowed(websocket: WebSocket) -> bool:
         if not authed(websocket) or not auth.same_origin(websocket.headers.get("origin"),
