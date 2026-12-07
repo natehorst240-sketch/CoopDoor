@@ -1,0 +1,7 @@
+go2rtc/go2rtc.yaml
+mosquitto/data/
+zigbee2mqtt/data/
+__pycache__/
+.pytest_cache/
+.env
+custom-icon/

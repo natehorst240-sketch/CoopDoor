@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0118">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<title>Coop door</title>
+<link rel="stylesheet" href="/assets/synthwave.css">
+<style>
+  main { max-width: 900px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  header h1 { font-size: 1.25rem; margin: 0; }
+  .cam { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 4px;
+         overflow: hidden; display: flex; align-items: center; justify-content: center;
+         border: 1px solid var(--pink);
+         box-shadow: 0 0 0 1px rgba(0,240,255,.3), 0 0 26px rgba(255,43,214,.45);
+         z-index: 10000; /* above the scanline overlay: keep the camera picture clean */ }
+  .cam video-stream, .cam video { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cam video { object-fit: contain; }
+  .cam .off { color: var(--text); text-align: center; padding: 12px; }
+  .cam .timer { position: absolute; right: 8px; top: 8px; background: rgba(11,1,24,.75); color: var(--cyan);
+                padding: 2px 8px; border-radius: 4px; font-family: var(--display); font-weight: 700;
+                font-variant-numeric: tabular-nums; border: 1px solid var(--cyan);
+                text-shadow: 0 0 6px var(--cyan); z-index: 2; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+  .row.main button { flex: 1 1 0; }
+  table { border-collapse: collapse; width: 100%; }
+  td { padding: 8px 12px; border-bottom: 1px solid var(--divider); }
+  tr:last-child td { border-bottom: 0; }
+  td:first-child { width: 42%; }
+  td:last-child { color: var(--heading); }
+  .cmd { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin: 0 0 10px; }
+  .cmd[hidden] { display: none; }
+  .cmd .icon { flex: none; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center;
+               font-weight: 900; font-size: 1.2rem; }
+  .cmd.pending .icon { border-radius: 50%; border: 3px solid rgba(0,240,255,.2); border-top-color: var(--cyan);
+                       box-shadow: 0 0 10px rgba(0,240,255,.5); animation: spin .9s linear infinite; }
+  .cmd.ok { border-color: var(--green); box-shadow: 0 0 12px rgba(57,255,20,.45); }
+  .cmd.ok .icon { color: var(--green); text-shadow: 0 0 8px var(--green); }
+  .cmd.failed { border-color: var(--red); box-shadow: 0 0 12px rgba(255,41,117,.55); }
+  .cmd.failed .icon { color: var(--red); text-shadow: 0 0 8px var(--red); }
+  .cmd .title { font-family: var(--display); font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+                font-size: .85rem; color: var(--heading); }
+  .cmd .sub { font-size: .85rem; color: var(--text); margin-top: 2px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .cmd.pending .icon { animation-duration: 3s; } }
+  /* the pressed command button: a light runs around its border until the door picks the command up */
+  button.busy { position: relative; overflow: hidden; isolation: isolate; border-color: transparent; }
+  button.busy::before { content: ""; position: absolute; z-index: -2; left: 50%; top: 50%; width: 250%;
+    aspect-ratio: 1; transform: translate(-50%, -50%);
+    background: conic-gradient(rgba(255,43,214,.35) 0 55%, var(--cyan) 80%, #fff 88%, rgba(255,43,214,.35) 97%);
+    animation: border-run 1.6s linear infinite; }
+  button.busy::after { content: ""; position: absolute; z-index: -1; inset: 2px; border-radius: 2px;
+    background: inherit; }
+  @keyframes border-run { to { transform: translate(-50%, -50%) rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { button.busy::before { animation-duration: 5s; } }
+
+  /* battery chart */
+  .chart { padding: 12px 12px 12px; border-top: 1px solid var(--divider); }
+  .chart-title { font-family: var(--display); font-weight: 700; font-size: .72rem; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--pink); text-shadow: 0 0 6px rgba(255,43,214,.75); }
+  .chart-head { display: flex; justify-content: space-between; margin-top: 0; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .chart-head h2 { font-size: .9rem; margin: 0; }
+  .ranges { display: flex; gap: 6px; }
+  .ranges button[aria-pressed="true"] { background: linear-gradient(rgba(0,240,255,.3), rgba(0,240,255,.3)), #14042e;
+    color: #fff; }
+  .plot { position: relative; margin-top: 8px; touch-action: pan-y; }
+  .plot svg { display: block; width: 100%; height: 200px; overflow: visible; }
+  .plot .grid line { stroke: rgba(233,213,255,.10); stroke-width: 1; shape-rendering: crispEdges; }
+  .plot .axis text { fill: var(--text); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .plot .line { fill: none; stroke: var(--cyan); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round;
+    filter: drop-shadow(0 0 3px rgba(0,240,255,.6)); }
+  .plot .last { fill: var(--cyan); stroke: #120529; stroke-width: 2; }
+  .plot .last-label { fill: var(--heading); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .plot .cross line { stroke: rgba(233,213,255,.45); stroke-width: 1; }
+  .plot .cross circle { fill: var(--cyan); stroke: #120529; stroke-width: 2; }
+  .plot .empty { fill: var(--text); font-size: 13px; }
+  .tip { position: absolute; top: 0; pointer-events: none; padding: 6px 9px; white-space: nowrap; font-size: .8rem;
+    transform: translateX(-50%); }
+  .tip b { color: var(--heading); font-variant-numeric: tabular-nums; }
+  .tip span { color: var(--text); display: block; }
+  .chart .readings-fold { margin-top: 6px; padding: 0; border: 0; box-shadow: none; background: none; }
+  .chart .readings { max-height: 220px; overflow-y: auto; margin-top: 6px; }
+  .chart .readings td { padding: 4px 8px; font-variant-numeric: tabular-nums; }
+  /* schedule */
+  .sched { margin-top: 14px; padding: 12px 14px; }
+  .sched h2 { font-size: .9rem; margin: 0 0 8px; }
+  .sched .line { display: grid; grid-template-columns: 4.5em 1fr auto; align-items: center; gap: 10px;
+    padding: 8px 0; border-bottom: 1px solid var(--divider); }
+  .sched input[type=time] { font: inherit; font-size: 1rem; color: var(--heading); background: #14042e;
+    border: 1px solid var(--cyan); border-radius: 4px; padding: 6px 8px; color-scheme: dark; min-width: 0; }
+  .sched label.on { display: flex; align-items: center; gap: 6px; color: var(--text); }
+  .sched input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--pink); }
+  .sched .last { grid-column: 1 / -1; font-size: .8rem; color: var(--text); margin-top: -4px; }
+  .sched .foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px;
+    flex-wrap: wrap; }
+  .sched #schedNext { color: var(--heading); font-size: .9rem; }
+  .sched small { color: var(--text); display: block; margin-top: 8px; }
+  /* kill chicken (a joke: it sends nothing) */
+  .kill { display: flex; justify-content: center; margin: 18px 0 8px; }
+  dialog.glass { color: var(--text); max-width: 340px; padding: 18px; background: #120529; }
+  dialog::backdrop { background: rgba(11,1,24,.75); }
+  dialog p { margin: 0 0 16px; color: var(--heading); font-size: 1.05rem; text-align: center; }
+  dialog .row { margin: 0; justify-content: center; }
+  /* collapsible cards: title left, the key numbers right, chevron at the end */
+  details.fold { margin-top: 14px; padding: 0; }
+  details.fold > summary { display: flex; align-items: center; gap: 10px; padding: 12px 14px; list-style: none; }
+  details.fold > summary::-webkit-details-marker { display: none; }
+  details.fold > summary::before { content: "›"; flex: none; width: .8em; font-size: 1.4rem; line-height: 1;
+    font-family: system-ui, sans-serif; transition: transform .2s; color: var(--cyan);
+    text-shadow: 0 0 6px var(--cyan); }
+  details.fold[open] > summary::before { transform: rotate(90deg); }
+  details.fold > summary .ft { flex: none; }
+  details.fold > summary .fv { flex: 1; display: flex; justify-content: flex-end; gap: 14px; flex-wrap: wrap;
+    font-family: system-ui, sans-serif; text-transform: none; letter-spacing: 0; font-size: .9rem;
+    text-shadow: none; text-align: right; }
+  .fv i { font-style: normal; color: var(--text); }
+  .fv b { color: var(--heading); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .fv b.alert { color: var(--red); }
+  /* door status: battery on the left, online/offline on the right */
+  details.fold.two > summary { justify-content: space-between; font-family: system-ui, sans-serif;
+    text-transform: none; letter-spacing: 0; font-size: .95rem; text-shadow: none; }
+  details.fold.two > summary b { color: var(--heading); font-weight: 600; font-variant-numeric: tabular-nums; }
+  details.fold.two > summary .sv { white-space: nowrap; }
+  @media (max-width: 380px) {
+    details.fold.two > summary { gap: 6px; padding-left: 10px; padding-right: 10px; font-size: .85rem; }
+    details.fold.two > summary i { letter-spacing: 1px; margin-right: 2px; }
+  }
+  details.fold.two > summary .sv:first-of-type { flex: 1; }
+  details.fold.two > summary i { font-style: normal; font-family: var(--display); font-weight: 700;
+    font-size: .72rem; letter-spacing: 2px; text-transform: uppercase; color: var(--pink);
+    text-shadow: 0 0 6px rgba(255,43,214,.75); margin-right: 4px; }
+  details.fold[open] > summary { border-bottom: 1px solid var(--divider); }
+  details.fold.chart > :not(summary), details.fold.sched > :not(summary), details.fold.svc > :not(summary) {
+    margin-left: 12px; margin-right: 12px; }
+  details.fold.sched > :last-child, details.fold.chart > :last-child, details.fold.svc > :last-child { margin-bottom: 12px; }
+  #msg { min-height: 1.4em; color: var(--cyan); text-shadow: 0 0 6px rgba(0,240,255,.6); }
+  details { margin-top: 14px; padding: 10px 12px; }
+  summary { cursor: pointer; }
+  details small { color: var(--text); }
+</style>
+</head>
+<body>
+<div class="sun"></div><div class="crt"></div>
+<main>
+  <header>
+    <h1>Coop door</h1>
+    <form method="post" action="/logout"><button class="small" type="submit">Sign out</button></form>
+  </header>
+
+  <div class="cam" id="cam">
+    <div class="off" id="camOff">
+      <p id="camNote">Camera off</p>
+      <button class="primary" id="camBtn">Watch camera</button>
+    </div>
+  </div>
+
+  <div class="row main">
+    <button class="primary" data-action="open">Release my bitches</button>
+    <button class="primary" data-action="close">Cage my bitches</button>
+    <button class="warn" data-action="stop">Stop</button>
+  </div>
+  <div id="cmd" class="cmd glass" hidden>
+    <div class="icon" id="cmdIcon"></div>
+    <div><div class="title" id="cmdTitle"></div><div class="sub" id="cmdSub"></div></div>
+  </div>
+  <div id="msg"></div>
+
+  <details class="fold two glass" id="foldStatus">
+    <summary><span class="sv"><i>Bat</i> <b id="sumBatt">–</b></span><span class="sv"><i>Status</i> <b id="sumLink">–</b></span></summary>
+  <table>
+    <tbody>
+      <tr><td>Door</td><td id="door_state">–</td></tr>
+      <tr><td>Position (100 = open)</td><td id="position">–</td></tr>
+      <tr><td>Obstruction</td><td id="obstruction">–</td></tr>
+      <tr><td>Fault</td><td id="fault">–</td></tr>
+      <tr><td>Battery</td><td id="battery">–</td></tr>
+      <tr id="usbRow" hidden><td>Solar / USB in</td><td id="usb">–</td></tr>
+      <tr><td>Light sensor</td><td id="light">–</td></tr>
+      <tr><td>Zigbee link</td><td id="link">–</td></tr>
+      <tr><td>Last update</td><td id="updated">–</td></tr>
+      <tr><td>Server ↔ MQTT</td><td id="mqtt">–</td></tr>
+    </tbody>
+  </table>
+  <section class="chart" aria-labelledby="battTitle">
+    <div class="chart-head"><div class="chart-title" id="battTitle">Battery voltage</div>
+      <div class="ranges" role="group" aria-label="Time range">
+        <button class="small" data-hours="24" aria-pressed="true">24 h</button>
+        <button class="small" data-hours="72" aria-pressed="false">3 d</button>
+        <button class="small" data-hours="168" aria-pressed="false">7 d</button>
+      </div>
+    </div>
+    <div class="plot" id="plot"><svg id="battSvg" role="img" aria-label="Battery voltage over time"></svg>
+      <div class="tip glass" id="tip" hidden></div></div>
+    <details class="readings-fold">
+      <summary><small>Readings as a table</small></summary>
+      <div class="readings"><table><tbody id="battRows"></tbody></table></div>
+    </details>
+  </section>
+  </details>
+
+  <details class="fold sched glass" id="foldSched">
+    <summary><span class="ft">Daily schedule</span><span class="fv"><b id="sumSched">–</b></span></summary>
+    <div class="line">
+      <span>Open</span><input type="time" id="openAt" aria-label="Open time">
+      <label class="on"><input type="checkbox" id="openOn"> On</label>
+      <div class="last" id="openLast"></div>
+    </div>
+    <div class="line">
+      <span>Close</span><input type="time" id="closeAt" aria-label="Close time">
+      <label class="on"><input type="checkbox" id="closeOn"> On</label>
+      <div class="last" id="closeLast"></div>
+    </div>
+    <div class="foot"><span id="schedNext">–</span><button class="small" id="schedSave">Save</button></div>
+    <small>The server sends the command at the set time and the door runs it at its next wake cycle.
+      The interim button can only toggle the door, so a scheduled command is skipped when the last confirmed
+      command already left the door that way. Presses made on the panel by hand are not seen.</small>
+  </details>
+
+  <details class="fold svc glass">
+    <summary><span class="ft">Service</span></summary>
+    <p><small>Acknowledge clears a latched obstruction or fault. Set the position reference
+      only after you have checked on the camera or in person that the door really is fully
+      closed or fully open: the controller has no position sensor and trusts this.</small></p>
+    <div class="row">
+      <button data-action="ack">Acknowledge</button>
+      <button data-action="ref_closed" data-confirm="Door is FULLY CLOSED (checked visually)?">Door is closed</button>
+      <button data-action="ref_open" data-confirm="Door is FULLY OPEN (checked visually)?">Door is open</button>
+    </div>
+    <p><small>Update mode (interim Wi-Fi button only): on its next check-in the button stays
+      awake for 10 minutes so new firmware can be uploaded from the Arduino IDE over Wi-Fi.</small></p>
+    <div class="row">
+      <button data-action="update_mode">Update mode</button>
+    </div>
+  </details>
+  <div class="kill"><button class="warn" id="killBtn">Kill chicken</button></div>
+</main>
+<dialog id="killDlg" class="glass">
+  <p id="killText"></p>
+  <div class="row"><button id="killNo">Cancel</button><button class="warn" id="killYes">Kill chicken</button></div>
+</dialog>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const toLogin = () => { location.href = "/login"; };
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  if (r.status === 401) { toLogin(); throw new Error("login required"); }
+  return r;
+}
+
+/* ---------------- status ---------------- */
+// Battery voltage change over the last hour, from the interim C6 button.
+function trend(mvPerH) {
+  const v = `${mvPerH > 0 ? "+" : ""}${mvPerH} mV/h`;
+  return mvPerH >= 10 ? `charging ${v}` : mvPerH <= -10 ? `draining ${v}` : `steady ${v}`;
+}
+
+function render(s) {
+  const st = s.state || {};
+  $("door_state").textContent = st.door_state ?? "–";
+  $("position").textContent = st.position ?? "unknown";
+  $("obstruction").textContent = st.obstruction === undefined ? "–" : (st.obstruction ? "LATCHED" : "clear");
+  $("obstruction").className = st.obstruction ? "alert" : "";
+  $("fault").textContent = st.fault ?? "–";
+  $("fault").className = st.fault && st.fault !== "none" ? "alert" : "";
+  $("battery").textContent = st.battery !== undefined
+    ? `${st.battery}%` + (st.voltage !== undefined ? ` (${(st.voltage / 1000).toFixed(2)} V)` : "")
+      + (st.battery_trend_mv_h !== undefined ? ` · ${trend(st.battery_trend_mv_h)}` : "") : "–";
+  if (st.usb_in_mv !== undefined) {          // interim C6 button with the USB-input divider
+    $("usbRow").hidden = false;
+    const on = st.usb_in_mv >= 4000;
+    $("usb").textContent = `${on ? "power in" : "NO POWER"} (${(st.usb_in_mv / 1000).toFixed(1)} V)`;
+    $("usb").className = on ? "" : "alert";
+  }
+  $("light").textContent = st.light_mv !== undefined ? `${st.light_mv} mV (relative)` : "–";
+  $("link").textContent = (s.availability ?? "–") + (st.linkquality !== undefined ? `, LQI ${st.linkquality}` : "");
+  $("sumBatt").textContent = st.voltage !== undefined
+    ? (st.battery !== undefined ? `${st.battery}% ` : "") + `${(st.voltage / 1000).toFixed(2)} V` : "–";
+  $("sumLink").textContent = s.availability ? s.availability[0].toUpperCase() + s.availability.slice(1) : "–";
+  $("updated").textContent = s.updated ? new Date(s.updated * 1000).toLocaleString() : "–";
+  $("mqtt").textContent = s.mqtt_connected ? "connected" : "DISCONNECTED";
+  $("mqtt").className = s.mqtt_connected ? "" : "alert";
+  if (s.command && s.command.sent_at !== lastCmd?.sent_at && s.command.source === "schedule") loadSchedule();
+  lastCmd = s.command || null;
+  showCommand();
+  if (st.voltage !== undefined && s.updated !== battSeen) { battSeen = s.updated; loadBattery(); }
+}
+
+/* ---------------- command progress: waiting → done / failed ---------------- */
+// The door only checks in every few minutes, so the server keeps the last
+// command and its outcome; every open page shows the same thing.
+let lastCmd = null;
+const VERB = { open: "Open", close: "Close", stop: "Stop", update_mode: "Update mode" };
+const ago = (t) => {
+  const m = Math.floor((Date.now() / 1000 - t) / 60);
+  return m < 1 ? "just now" : `${m} min ago`;
+};
+// Spin the border of the button whose command is still waiting for the door.
+let clicked = null;  // set on tap so the border starts before the server answers
+function markBusy() {
+  const a = lastCmd && lastCmd.status === "pending" ? lastCmd.action : clicked;
+  document.querySelectorAll("button[data-action]").forEach((b) => b.classList.toggle("busy", b.dataset.action === a));
+}
+function showCommand() {
+  markBusy();
+  const c = lastCmd, box = $("cmd");
+  // Results stay up for 30 minutes, then the banner goes away.
+  if (!c || (c.done_at && Date.now() / 1000 - c.done_at > 1800)) { box.hidden = true; return; }
+  box.hidden = false;
+  const verb = (VERB[c.action] || c.action) + (c.source === "schedule" ? " (scheduled)" : "");
+  if (c.status === "pending") {
+    box.className = "cmd glass pending";
+    $("cmdIcon").textContent = "";
+    $("cmdTitle").textContent = `${verb}: queued`;
+    $("cmdSub").textContent = `Will activate at the door's next wake cycle · sent ${ago(c.sent_at)}`;
+  } else {
+    const ok = c.status === "ok";
+    box.className = `cmd glass ${ok ? "ok" : "failed"}`;
+    $("cmdIcon").textContent = ok ? "✓" : "✕";
+    $("cmdTitle").textContent = ok ? `${verb}: done` : `${verb}: ${c.status === "timeout" ? "no response" : "failed"}`;
+    $("cmdSub").textContent = `${c.detail} · ${new Date(c.done_at * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+  }
+}
+setInterval(showCommand, 15000);  // keep "N min ago" current
+
+async function send(action, confirmText) {
+  if (confirmText && !window.confirm(confirmText)) return;
+  $("msg").textContent = "sending…";
+  if (VERB[action]) { clicked = action; markBusy(); }
+  try {
+    const r = await api(`/api/door/${action}` + (confirmText ? "?confirm=true" : ""), { method: "POST" });
+    const body = await r.json();
+    clicked = null;
+    if (!r.ok) { $("msg").textContent = `error: ${body.detail}`; markBusy(); }
+    else if (body.published && VERB[action]) {
+      $("msg").textContent = "";
+      poll();  // show the waiting banner right away, even if the live connection is reconnecting
+    } else $("msg").textContent = `sent ${action}`;
+  } catch (e) {
+    clicked = null; markBusy();
+    if (e.message !== "login required") $("msg").textContent = `error: ${e}`;
+  }
+}
+document.querySelectorAll("button[data-action]").forEach((b) =>
+  b.addEventListener("click", () => send(b.dataset.action, b.dataset.confirm)));
+
+let pollTimer = null;
+async function poll() {
+  try { render(await (await api("/api/status")).json()); } catch (e) { /* offline */ }
+}
+
+// Live updates over a WebSocket, falling back to polling while it is down.
+// iOS freezes a home-screen app in the background and drops its socket without
+// firing onclose, so on every return to the foreground we fetch fresh status and
+// open a new socket instead of trusting the old one.
+let ws = null, wsGen = 0, reconnectTimer = null;
+function connectWs() {
+  clearTimeout(reconnectTimer);
+  const gen = ++wsGen;
+  if (ws) { ws.onclose = null; try { ws.close(); } catch (e) { /* already gone */ } }
+  ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
+  ws.onopen = () => { clearInterval(pollTimer); pollTimer = null; };
+  ws.onmessage = (ev) => render(JSON.parse(ev.data));
+  ws.onclose = () => {
+    if (gen !== wsGen) return;                 // replaced by a newer socket
+    if (!pollTimer) pollTimer = setInterval(poll, 5000);
+    if (!document.hidden) reconnectTimer = setTimeout(connectWs, 3000);
+  };
+}
+
+function resume() {
+  if (document.hidden) return;
+  poll();
+  loadBattery();
+  loadSchedule();
+  connectWs();
+}
+let lastResume = 0;
+function onForeground() {
+  if (document.hidden || Date.now() - lastResume < 1000) return;  // several events fire together
+  lastResume = Date.now();
+  resume();
+}
+document.addEventListener("visibilitychange", onForeground);
+window.addEventListener("pageshow", (e) => { if (e.persisted) onForeground(); });
+window.addEventListener("focus", onForeground);
+window.addEventListener("online", onForeground);
+
+/* ---------------- battery chart ---------------- */
+// One series (voltage), so no legend; hover/touch shows the reading under the finger.
+let battHours = 24, battPts = [], battSeen = null, battLoading = false;
+const NS = "http://www.w3.org/2000/svg";
+const GAP_S = 90 * 60;  // no line across gaps longer than this (no reports came in)
+const fmtTime = (t, withDay) => new Date(t * 1000).toLocaleString([], withDay
+  ? { weekday: "short", hour: "numeric", minute: "2-digit" } : { hour: "numeric", minute: "2-digit" });
+
+async function loadBattery() {
+  if (battLoading) return;
+  battLoading = true;
+  try {
+    const r = await (await api(`/api/battery?hours=${battHours}`)).json();
+    battPts = r.points || [];
+    drawBattery();
+    fillReadings();
+  } catch (e) { /* offline: keep the last chart */ }
+  battLoading = false;
+}
+
+function el(name, attrs, parent) {
+  const n = document.createElementNS(NS, name);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.append(n);
+  return n;
+}
+
+let geom = null;
+function drawBattery() {
+  const svg = $("battSvg");
+  const W = svg.clientWidth || 600, H = 200, L = 44, R = 50, T = 10, B = 24;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.replaceChildren();
+  $("tip").hidden = true;
+  if (!battPts.length) {
+    el("text", { x: W / 2, y: H / 2, "text-anchor": "middle", class: "empty" }, svg).textContent =
+      "No battery readings yet";
+    geom = null;
+    return;
+  }
+  const now = Date.now() / 1000, t0 = now - battHours * 3600;
+  let lo = Math.min(...battPts.map((p) => p.mv)), hi = Math.max(...battPts.map((p) => p.mv));
+  const pad = Math.max(50, (hi - lo) * 0.15);            // at least ±0.05 V so noise doesn't look like a cliff
+  lo = Math.floor((lo - pad) / 50) * 50; hi = Math.ceil((hi + pad) / 50) * 50;
+  const x = (t) => L + (t - t0) / (now - t0) * (W - L - R);
+  const y = (mv) => T + (hi - mv) / (hi - lo) * (H - T - B);
+
+  const grid = el("g", { class: "grid" }, svg), axis = el("g", { class: "axis" }, svg);
+  const stepMv = [50, 100, 200, 250, 500].find((s) => (hi - lo) / s <= 5) || 1000;
+  for (let v = Math.ceil(lo / stepMv) * stepMv; v <= hi; v += stepMv) {
+    el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v) }, grid);
+    el("text", { x: L - 6, y: y(v) + 4, "text-anchor": "end" }, axis).textContent = (v / 1000).toFixed(2);
+  }
+  const stepH = battHours <= 24 ? 6 : battHours <= 72 ? 12 : 24;
+  const first = new Date(t0 * 1000); first.setMinutes(0, 0, 0);
+  for (let d = first; d.getTime() / 1000 <= now; d = new Date(d.getTime() + 3600e3)) {
+    const t = d.getTime() / 1000;
+    if (t < t0 || d.getHours() % stepH) continue;
+    const label = d.getHours() === 0
+      ? d.toLocaleDateString([], { weekday: "short" }) : d.toLocaleTimeString([], { hour: "numeric" });
+    el("text", { x: x(t), y: H - 6, "text-anchor": "middle" }, axis).textContent = label;
+  }
+  el("text", { x: 4, y: T + 4, "text-anchor": "start" }, axis).textContent = "V";
+
+  let d = "";
+  battPts.forEach((p, i) => {
+    const move = i === 0 || p.t - battPts[i - 1].t > GAP_S;
+    d += `${move ? "M" : "L"}${x(p.t).toFixed(1)},${y(p.mv).toFixed(1)}`;
+  });
+  el("path", { d, class: "line" }, svg);
+  const last = battPts[battPts.length - 1];
+  el("circle", { cx: x(last.t), cy: y(last.mv), r: 4, class: "last" }, svg);
+  el("text", { x: x(last.t) + 8, y: y(last.mv) + 4, class: "last-label" }, svg).textContent =
+    `${(last.mv / 1000).toFixed(2)} V`;
+  geom = { x, y, L, R, W, H, T, B };
+}
+
+function fillReadings() {
+  const rows = battPts.slice().reverse().map((p) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${fmtTime(p.t, true)}</td><td>${(p.mv / 1000).toFixed(2)} V</td>` +
+      `<td>${p.pct !== undefined ? p.pct + "%" : ""}</td>`;
+    return tr;
+  });
+  $("battRows").replaceChildren(...rows);
+}
+
+function hover(ev) {
+  if (!geom || !battPts.length) return;
+  const svg = $("battSvg"), box = svg.getBoundingClientRect();
+  const px = (ev.clientX - box.left) * (geom.W / box.width);
+  let best = battPts[0], bd = Infinity;
+  for (const p of battPts) { const dd = Math.abs(geom.x(p.t) - px); if (dd < bd) { bd = dd; best = p; } }
+  svg.querySelector(".cross")?.remove();
+  const g = el("g", { class: "cross" }, svg);
+  const cx = geom.x(best.t), cy = geom.y(best.mv);
+  el("line", { x1: cx, x2: cx, y1: geom.T, y2: geom.H - geom.B }, g);
+  el("circle", { cx, cy, r: 4 }, g);
+  const tip = $("tip");
+  tip.innerHTML = `<b>${(best.mv / 1000).toFixed(2)} V${best.pct !== undefined ? ` · ${best.pct}%` : ""}</b>` +
+    `<span>${fmtTime(best.t, battHours > 24)}</span>`;
+  tip.hidden = false;
+  const left = cx / geom.W * box.width, half = tip.offsetWidth / 2;
+  tip.style.left = `${Math.min(Math.max(left, half), box.width - half)}px`;
+  tip.style.top = `${Math.max(0, cy / geom.H * box.height - tip.offsetHeight - 12)}px`;
+}
+function unhover() { $("battSvg").querySelector(".cross")?.remove(); $("tip").hidden = true; }
+$("plot").addEventListener("pointermove", hover);
+$("plot").addEventListener("pointerdown", hover);
+$("plot").addEventListener("pointerleave", unhover);
+document.querySelectorAll(".ranges button").forEach((b) => b.addEventListener("click", () => {
+  battHours = Number(b.dataset.hours);
+  document.querySelectorAll(".ranges button").forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+  loadBattery();
+}));
+let resizeT = null;
+window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(drawBattery, 150); });
+
+/* ---------------- daily schedule ---------------- */
+const dayTime = (t) => {
+  const d = new Date(t * 1000), today = new Date();
+  const tm = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  if (d.toDateString() === today.toDateString()) return `today ${tm}`;
+  today.setDate(today.getDate() + 1);
+  return d.toDateString() === today.toDateString() ? `tomorrow ${tm}` : d.toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
+};
+let schedDirty = false;
+function showSchedule(sc) {
+  for (const a of ["open", "close"]) {
+    if (!schedDirty) { $(a + "At").value = sc[a].time; $(a + "On").checked = sc[a].enabled; }
+    const l = sc.last?.[a];
+    $(a + "Last").textContent = l && l.at ? `Last: ${l.result} · ${dayTime(l.at)}` : "";
+  }
+  $("schedNext").textContent = sc.next ? `Next: ${VERB[sc.next.action]} ${dayTime(sc.next.at)}` : "Schedule off";
+  $("sumSched").textContent = sc.next ? `${VERB[sc.next.action]} ${dayTime(sc.next.at)}` : "off";
+}
+async function loadSchedule() {
+  try { showSchedule(await (await api("/api/schedule")).json()); } catch (e) { /* offline */ }
+}
+["openAt", "closeAt", "openOn", "closeOn"].forEach((id) => $(id).addEventListener("input", () => {
+  schedDirty = true; $("schedSave").classList.add("primary");
+}));
+$("schedSave").addEventListener("click", async () => {
+  const body = { tz: Intl.DateTimeFormat().resolvedOptions().timeZone };
+  for (const a of ["open", "close"]) body[a] = { time: $(a + "At").value, enabled: $(a + "On").checked };
+  try {
+    const r = await api("/api/schedule", { method: "PUT", headers: { "Content-Type": "application/json" },
+                                            body: JSON.stringify(body) });
+    const res = await r.json();
+    if (!r.ok) { $("schedNext").textContent = `Not saved: ${res.detail}`; return; }
+    schedDirty = false; $("schedSave").classList.remove("primary");
+    showSchedule(res);
+  } catch (e) {
+    if (e.message !== "login required") $("schedNext").textContent = `Not saved: ${e}`;
+  }
+});
+
+/* ---------------- kill chicken: two confirmations, then a scolding; nothing is sent ---------------- */
+const KILL_STEPS = ["Are you sure you want to kill a chicken?",
+                    "Really? This cannot be undone. Kill the chicken?",
+                    "This button doesn't do anything you psychopath"];
+let killStep = 0;
+function killShow() {
+  $("killText").textContent = KILL_STEPS[killStep];
+  const last = killStep === KILL_STEPS.length - 1;
+  $("killYes").hidden = last;
+  $("killNo").textContent = last ? "OK" : "Cancel";
+  if (!$("killDlg").open) $("killDlg").showModal();
+}
+$("killBtn").addEventListener("click", () => { killStep = 0; killShow(); });
+$("killYes").addEventListener("click", () => { killStep++; killShow(); });
+$("killNo").addEventListener("click", () => $("killDlg").close());
+
+/* ---------------- collapsible cards: remember open/closed on this device ---------------- */
+for (const id of ["foldStatus", "foldSched"]) {
+  const d = $(id), key = `fold:${id}`;
+  if (localStorage.getItem(key) === "open") d.open = true;
+  d.addEventListener("toggle", () => {
+    localStorage.setItem(key, d.open ? "open" : "closed");
+    if (id === "foldStatus" && d.open) drawBattery();   // the chart can't size itself while hidden
+  });
+}
+
+/* ---------------- camera: one time-limited window per tap ---------------- */
+// The server also closes the stream when the window ends and refuses
+// reconnects with an expired ticket, so the camera sleeps even if this page misbehaves.
+let cfg = { stream_src: "coop_cam", camera_seconds: 60 };
+let cam = null;  // { el, ticket, timer, tick }
+
+async function startCamera() {
+  if (cam) return;
+  $("camNote").textContent = "Connecting…";
+  $("camBtn").hidden = true;
+  try {
+    await import("/cam/video-stream.js");          // registers <video-stream>
+    const t = await (await api("/api/camera/start", { method: "POST" })).json();
+    const el = document.createElement("video-stream");
+    el.background = false;                           // disconnect when the app is hidden
+    el.mode = "mse";                                  // stream over the WebSocket (works remotely)
+    el.media = "video";                               // no audio: the camera's audio (PCMA→FLAC) broke playback on iPhone
+    el.src = `/cam/api/ws?src=${encodeURIComponent(cfg.stream_src)}&ticket=${encodeURIComponent(t.ticket)}`;
+    const end = Date.now() + t.seconds * 1000;
+    const timerEl = document.createElement("div");
+    timerEl.className = "timer";
+    const tick = setInterval(() => {
+      const s = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      timerEl.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    }, 250);
+    $("camOff").hidden = true;
+    $("cam").append(timerEl, el);
+    cam = { el, timerEl, ticket: t.ticket, tick, timer: setTimeout(() => stopCamera(`Camera stopped after ${t.seconds} s to save the camera battery.`), t.seconds * 1000) };
+  } catch (e) {
+    $("camNote").textContent = `Camera unavailable: ${e.message}`;
+    $("camBtn").hidden = false;
+  }
+}
+
+function stopCamera(note) {
+  if (!cam) return;
+  const c = cam;
+  cam = null;
+  clearTimeout(c.timer);
+  clearInterval(c.tick);
+  try { c.el.ondisconnect(); } catch (e) { /* player not initialised */ }
+  c.el.remove();
+  c.timerEl.remove();
+  fetch(`/api/camera/stop?ticket=${encodeURIComponent(c.ticket)}`, { method: "POST" }).catch(() => {});
+  $("camNote").textContent = note || "Camera off";
+  $("camBtn").hidden = false;
+  $("camOff").hidden = false;
+}
+
+$("camBtn").addEventListener("click", startCamera);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stopCamera("Camera stopped while the app was in the background.");
+});
+window.addEventListener("pagehide", () => stopCamera());
+
+/* ---------------- boot ---------------- */
+(async () => {
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+  try { cfg = await (await api("/api/config")).json(); } catch (e) { return; }
+  $("camBtn").textContent = `Watch camera (${cfg.camera_seconds} s)`;
+  lastResume = Date.now();
+  poll();
+  loadBattery();
+  loadSchedule();
+  connectWs();
+  startCamera();  // opens with the app; stops itself after the time limit
+})();
+</script>
+</body>
+</html>

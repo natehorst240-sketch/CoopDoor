@@ -1,0 +1,72 @@
+# Image tags checked on Docker Hub 2026-12-06.
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0.23
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto/config:/mosquitto/config:ro
+      - ./mosquitto/data:/mosquitto/data
+
+  zigbee2mqtt:
+    image: koenkk/zigbee2mqtt:2.14.4
+    restart: unless-stopped
+    depends_on: [mosquitto]
+    ports:
+      # Host port 8081: 8080 is taken on this server by another project.
+      - "${Z2M_WEB_PORT:-8081}:8080"
+    environment:
+      - TZ=${TZ:-UTC}
+    volumes:
+      - ./zigbee2mqtt/data:/app/data
+      - ./zigbee2mqtt/external_converters:/app/data/external_converters:ro
+      - /run/udev:/run/udev:ro
+    devices:
+      # Host side: set ZIGBEE_DEVICE in server/.env to the dongle's /dev/serial/by-id/... path.
+      # Container side stays /dev/ttyUSB0 (matches configuration.yaml).
+      - ${ZIGBEE_DEVICE:-/dev/ttyUSB0}:/dev/ttyUSB0
+
+  go2rtc:
+    image: alexxit/go2rtc:1.10.0
+    restart: unless-stopped
+    # No published ports: only the dashboard reaches go2rtc, through its
+    # password check and time-limited camera proxy.
+    volumes:
+      - ./go2rtc:/config
+
+  web:
+    build: ./web
+    restart: unless-stopped
+    depends_on: [mosquitto, go2rtc]
+    ports:
+      - "8000:8000"  # LAN access: http://<server-ip>:8000
+    environment:
+      - MQTT_HOST=mosquitto
+      - DEVICE_NAME=coop_door
+      - GO2RTC_URL=http://go2rtc:1984
+      - STREAM_SRC=coop_cam
+      - CAMERA_SECONDS=${CAMERA_SECONDS:-60}
+      - COMMAND_TIMEOUT_S=${COMMAND_TIMEOUT_S:-1500}
+      - APP_PASSWORD_HASH=${APP_PASSWORD_HASH:-}
+      - SESSION_SECRET=${SESSION_SECRET:-}
+      - DATA_DIR=/app/data
+    volumes:
+      # Battery history (survives rebuilds).
+      - web-data:/app/data
+      # Optional: put your own app icon at server/custom-icon/icon.png (git-ignored).
+      - ./custom-icon:/app/custom-icon:ro
+
+  # Remote access over HTTPS (needed to install the PWA on a phone).
+  # Start with: docker compose --profile remote up -d
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.0
+    profiles: ["remote"]
+    restart: unless-stopped
+    depends_on: [web]
+    command: tunnel --no-autoupdate run
+    environment:
+      - TUNNEL_TOKEN=${CF_TUNNEL_TOKEN:-}
+
+volumes:
+  web-data:

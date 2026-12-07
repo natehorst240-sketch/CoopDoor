@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0118">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<title>Coop door – sign in</title>
+<link rel="stylesheet" href="/assets/synthwave.css">
+<style>
+  body { display: flex; align-items: center; justify-content: center; }
+  form { padding: 24px; width: min(320px, 90vw); }
+  h1 { font-size: 1.3rem; margin: 0 0 16px; text-align: center; }
+  input, button { width: 100%; box-sizing: border-box; font-size: 1.05rem; padding: 12px; }
+  input { margin-bottom: 12px; }
+  #msg { color: var(--red); text-shadow: 0 0 6px var(--red); min-height: 1.3em; margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<div class="sun"></div><div class="crt"></div>
+<form class="glass" method="post" action="/login">
+  <h1>Coop door</h1>
+  <p id="msg"></p>
+  <input type="password" name="password" autocomplete="current-password" placeholder="Password" required autofocus>
+  <button class="primary" type="submit">Sign in</button>
+</form>
+<script>
+  const q = new URLSearchParams(location.search);
+  if (q.has("failed")) document.getElementById("msg").textContent = "Wrong password.";
+  if (q.has("locked")) document.getElementById("msg").textContent =
+    `Too many attempts. Try again in ${Math.ceil(q.get("locked") / 60)} min.`;
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");
+</script>
+</body>
+</html>

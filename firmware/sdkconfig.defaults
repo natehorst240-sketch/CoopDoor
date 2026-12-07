@@ -1,0 +1,38 @@
+CONFIG_IDF_TARGET="esp32h2"
+
+# Partition table
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+# Zigbee sleepy end device
+CONFIG_ZB_ENABLED=y
+CONFIG_ZB_ZED=y
+
+# Light sleep between Zigbee polls (from the SDK light_sleep_end_device example)
+CONFIG_PM_ENABLE=y
+CONFIG_FREERTOS_USE_TICKLESS_IDLE=y
+CONFIG_IEEE802154_SLEEP_ENABLE=y
+CONFIG_FREERTOS_HZ=1000
+# Left off until GPIO state retention during light sleep is verified on hardware;
+# enabling these lowers sleep current (measure before/after).
+# CONFIG_PM_POWER_DOWN_PERIPHERAL_IN_LIGHT_SLEEP=y
+# CONFIG_ESP_SLEEP_POWER_DOWN_FLASH=y
+
+# Logging + service console on native USB, never on UART0 (GPIO23/24 are
+# MAN_SW and DIR on this carrier).
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+CONFIG_USJ_NO_AUTO_LS_ON_CONNECTION=y
+
+# Step ISR and the GPIO calls it makes must keep running during flash writes.
+CONFIG_GPTIMER_ISR_CACHE_SAFE=y
+CONFIG_GPIO_CTRL_FUNC_IN_IRAM=y
+
+# Watchdogs
+CONFIG_ESP_TASK_WDT_EN=y
+CONFIG_ESP_TASK_WDT_INIT=y
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=5
+CONFIG_ESP_TASK_WDT_PANIC=y
+CONFIG_ESP_INT_WDT=y
+
+# Brownout: reset rather than run on a collapsing supply.
+CONFIG_ESP_BROWNOUT_DET=y

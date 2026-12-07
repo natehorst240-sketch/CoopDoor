@@ -1,0 +1,16 @@
+# Copy to go2rtc.yaml (git-ignored: it contains the camera password).
+# go2rtc only pulls from the camera while someone is watching, and the
+# dashboard limits each viewing to CAMERA_SECONDS (default 60).
+streams:
+  # C403 (battery, firmware 1.3.5): works with the Tapo app password, no username.
+  # '!' in the password can stay as is; encode other symbols (@ # : / ? %).
+  coop_raw: tapo://YOUR_PASSWORD@192.168.1.XXX
+  # The C403's own H.264 fails to decode in iPhone Safari (MEDIA_ERR_DECODE),
+  # so re-encode it (ffmpeg inside the go2rtc image; runs only while watched).
+  coop_cam: ffmpeg:coop_raw#video=h264#width=1280
+
+api:
+  listen: ":1984"   # reachable only inside the compose network
+
+# The dashboard streams over WebSocket (MSE). go2rtc's other servers stay at
+# their defaults but are not published outside the compose network.

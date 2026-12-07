@@ -1,0 +1,5 @@
+dependencies:
+  idf:
+    version: "==5.5.6"
+  # Pinned: SDK 2.x API (ezb_* / esp_zigbee_*). Do not mix with 1.x esp_zb_* code.
+  espressif/esp-zigbee-lib: "==2.1.0"
