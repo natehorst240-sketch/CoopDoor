@@ -96,6 +96,12 @@
     flex-wrap: wrap; }
   .sched #schedNext { color: var(--heading); font-size: .9rem; }
   .sched small { color: var(--text); display: block; margin-top: 8px; }
+  /* kill chicken (a joke: it sends nothing) */
+  .kill { display: flex; justify-content: center; margin: 18px 0 8px; }
+  dialog.glass { color: var(--text); max-width: 340px; padding: 18px; background: #120529; }
+  dialog::backdrop { background: rgba(11,1,24,.75); }
+  dialog p { margin: 0 0 16px; color: var(--heading); font-size: 1.05rem; text-align: center; }
+  dialog .row { margin: 0; justify-content: center; }
   #msg { min-height: 1.4em; color: var(--cyan); text-shadow: 0 0 6px rgba(0,240,255,.6); }
   details { margin-top: 14px; padding: 10px 12px; }
   summary { cursor: pointer; }
@@ -194,7 +200,12 @@
       <button data-action="update_mode">Update mode</button>
     </div>
   </details>
+  <div class="kill"><button class="warn" id="killBtn">Kill chicken</button></div>
 </main>
+<dialog id="killDlg" class="glass">
+  <p id="killText"></p>
+  <div class="row"><button id="killNo">Cancel</button><button class="warn" id="killYes">Kill chicken</button></div>
+</dialog>
 <script type="module">
 const $ = (id) => document.getElementById(id);
 const toLogin = () => { location.href = "/login"; };
@@ -495,6 +506,22 @@ $("schedSave").addEventListener("click", async () => {
     if (e.message !== "login required") $("schedNext").textContent = `Not saved: ${e}`;
   }
 });
+
+/* ---------------- kill chicken: two confirmations, then a scolding; nothing is sent ---------------- */
+const KILL_STEPS = ["Are you sure you want to kill a chicken?",
+                    "Really? This cannot be undone. Kill the chicken?",
+                    "This button doesn't do anything you psychopath"];
+let killStep = 0;
+function killShow() {
+  $("killText").textContent = KILL_STEPS[killStep];
+  const last = killStep === KILL_STEPS.length - 1;
+  $("killYes").hidden = last;
+  $("killNo").textContent = last ? "OK" : "Cancel";
+  if (!$("killDlg").open) $("killDlg").showModal();
+}
+$("killBtn").addEventListener("click", () => { killStep = 0; killShow(); });
+$("killYes").addEventListener("click", () => { killStep++; killShow(); });
+$("killNo").addEventListener("click", () => $("killDlg").close());
 
 /* ---------------- camera: one time-limited window per tap ---------------- */
 // The server also closes the stream when the window ends and refuses
