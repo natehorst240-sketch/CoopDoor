@@ -23,6 +23,7 @@ from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconn
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 
 import auth
+import history
 import camera
 import icons
 
@@ -42,6 +43,7 @@ class Settings:
     stream_src: str = "coop_cam"
     camera_seconds: int = 60
     command_timeout_s: int = 1500
+    data_dir: str = "/app/data"
     password_hash: str = ""
     session_secret: str = ""
     session_days: int = 30
@@ -62,6 +64,7 @@ class Settings:
             stream_src=e("STREAM_SRC", "coop_cam"),
             camera_seconds=int(e("CAMERA_SECONDS", "60")),
             command_timeout_s=int(e("COMMAND_TIMEOUT_S", "1500")),
+            data_dir=e("DATA_DIR", "/app/data"),
             password_hash=e("APP_PASSWORD_HASH", ""),
             session_secret=e("SESSION_SECRET", ""),
             session_days=int(e("SESSION_DAYS", "30")),
@@ -131,8 +134,9 @@ def command_result(action: str, sent_at: float, msg: dict[str, Any]) -> Optional
 class StatusHub:
     """Latest device state plus WebSocket fan-out. All methods run on the event loop."""
 
-    def __init__(self, device: str) -> None:
+    def __init__(self, device: str, battery: Optional["history.BatteryHistory"] = None) -> None:
         self.device = device
+        self.battery = battery or history.BatteryHistory(None)
         self.state: dict[str, Any] = {}
         self.availability: Optional[str] = None
         self.updated: Optional[float] = None
@@ -155,6 +159,7 @@ class StatusHub:
     async def on_state(self, payload: dict[str, Any]) -> None:
         self.state.update(payload)
         self.updated = time.time()
+        self.battery.add(payload, self.updated)
         c = self.command
         if c and c["status"] == "pending":
             outcome = command_result(c["action"], c["sent_at"], payload)
@@ -293,7 +298,11 @@ def create_app(settings: Optional[Settings] = None,
         logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     s = settings or Settings.from_env()
     s.check()
-    hub = StatusHub(s.device)
+    data_dir = Path(s.data_dir)
+    hist_path = data_dir / "battery.jsonl" if data_dir.is_dir() else None
+    if hist_path is None:
+        log.warning("%s missing: battery history is kept in memory only", data_dir)
+    hub = StatusHub(s.device, history.BatteryHistory(hist_path))
     bridge = (bridge_factory or MqttBridge)(hub, s)
     sessions = auth.Sessions(s.session_secret, s.password_hash, s.session_days * 86400)
     throttle = auth.LoginThrottle()
@@ -415,6 +424,11 @@ def create_app(settings: Optional[Settings] = None,
     @app.get("/api/status")
     async def status() -> dict[str, Any]:
         return hub.snapshot()
+
+    @app.get("/api/battery")
+    async def battery_history(hours: float = 24) -> dict[str, Any]:
+        hours = min(max(hours, 1), history.KEEP_S / 3600)
+        return {"hours": hours, "points": hub.battery.query(hours)}
 
     @app.post("/api/door/{action}")
     async def door(action: str, confirm: bool = False) -> dict[str, Any]:

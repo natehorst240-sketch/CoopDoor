@@ -50,7 +50,10 @@ services:
       - COMMAND_TIMEOUT_S=${COMMAND_TIMEOUT_S:-1500}
       - APP_PASSWORD_HASH=${APP_PASSWORD_HASH:-}
       - SESSION_SECRET=${SESSION_SECRET:-}
+      - DATA_DIR=/app/data
     volumes:
+      # Battery history (survives rebuilds).
+      - web-data:/app/data
       # Optional: put your own app icon at server/custom-icon/icon.png (git-ignored).
       - ./custom-icon:/app/custom-icon:ro
 
@@ -64,3 +67,6 @@ services:
     command: tunnel --no-autoupdate run
     environment:
       - TUNNEL_TOKEN=${CF_TUNNEL_TOKEN:-}
+
+volumes:
+  web-data:

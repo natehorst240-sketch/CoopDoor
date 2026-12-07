@@ -46,6 +46,42 @@
   .cmd .sub { font-size: .85rem; color: var(--text); margin-top: 2px; }
   @keyframes spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .cmd.pending .icon { animation-duration: 3s; } }
+  /* the pressed command button: a light runs around its border until the door picks the command up */
+  button.busy { position: relative; overflow: hidden; isolation: isolate; border-color: transparent; }
+  button.busy::before { content: ""; position: absolute; z-index: -2; left: 50%; top: 50%; width: 250%;
+    aspect-ratio: 1; transform: translate(-50%, -50%);
+    background: conic-gradient(rgba(255,43,214,.35) 0 55%, var(--cyan) 80%, #fff 88%, rgba(255,43,214,.35) 97%);
+    animation: border-run 1.6s linear infinite; }
+  button.busy::after { content: ""; position: absolute; z-index: -1; inset: 2px; border-radius: 2px;
+    background: inherit; }
+  @keyframes border-run { to { transform: translate(-50%, -50%) rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { button.busy::before { animation-duration: 5s; } }
+
+  /* battery chart */
+  .chart { margin-top: 14px; padding: 12px 12px 8px; }
+  .chart-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .chart-head h2 { font-size: .9rem; margin: 0; }
+  .ranges { display: flex; gap: 6px; }
+  .ranges button[aria-pressed="true"] { background: linear-gradient(rgba(0,240,255,.3), rgba(0,240,255,.3)), #14042e;
+    color: #fff; }
+  .plot { position: relative; margin-top: 8px; touch-action: pan-y; }
+  .plot svg { display: block; width: 100%; height: 200px; overflow: visible; }
+  .plot .grid line { stroke: rgba(233,213,255,.10); stroke-width: 1; shape-rendering: crispEdges; }
+  .plot .axis text { fill: var(--text); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .plot .line { fill: none; stroke: var(--cyan); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round;
+    filter: drop-shadow(0 0 3px rgba(0,240,255,.6)); }
+  .plot .last { fill: var(--cyan); stroke: #120529; stroke-width: 2; }
+  .plot .last-label { fill: var(--heading); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .plot .cross line { stroke: rgba(233,213,255,.45); stroke-width: 1; }
+  .plot .cross circle { fill: var(--cyan); stroke: #120529; stroke-width: 2; }
+  .plot .empty { fill: var(--text); font-size: 13px; }
+  .tip { position: absolute; top: 0; pointer-events: none; padding: 6px 9px; white-space: nowrap; font-size: .8rem;
+    transform: translateX(-50%); }
+  .tip b { color: var(--heading); font-variant-numeric: tabular-nums; }
+  .tip span { color: var(--text); display: block; }
+  .chart details { margin-top: 6px; padding: 0; border: 0; box-shadow: none; background: none; }
+  .chart .readings { max-height: 220px; overflow-y: auto; margin-top: 6px; }
+  .chart .readings td { padding: 4px 8px; font-variant-numeric: tabular-nums; }
   #msg { min-height: 1.4em; color: var(--cyan); text-shadow: 0 0 6px rgba(0,240,255,.6); }
   details { margin-top: 14px; padding: 10px 12px; }
   summary { cursor: pointer; }
@@ -92,6 +128,23 @@
       <tr><td>Server ↔ MQTT</td><td id="mqtt">–</td></tr>
     </tbody>
   </table>
+
+  <section class="chart glass" aria-labelledby="battTitle">
+    <div class="chart-head">
+      <h2 id="battTitle">Battery voltage</h2>
+      <div class="ranges" role="group" aria-label="Time range">
+        <button class="small" data-hours="24" aria-pressed="true">24 h</button>
+        <button class="small" data-hours="72" aria-pressed="false">3 d</button>
+        <button class="small" data-hours="168" aria-pressed="false">7 d</button>
+      </div>
+    </div>
+    <div class="plot" id="plot"><svg id="battSvg" role="img" aria-label="Battery voltage over time"></svg>
+      <div class="tip glass" id="tip" hidden></div></div>
+    <details>
+      <summary><small>Readings as a table</small></summary>
+      <div class="readings"><table><tbody id="battRows"></tbody></table></div>
+    </details>
+  </section>
 
   <details class="glass">
     <summary>Service</summary>
@@ -151,6 +204,7 @@ function render(s) {
   $("mqtt").className = s.mqtt_connected ? "" : "alert";
   lastCmd = s.command || null;
   showCommand();
+  if (st.voltage !== undefined && s.updated !== battSeen) { battSeen = s.updated; loadBattery(); }
 }
 
 /* ---------------- command progress: waiting → done / failed ---------------- */
@@ -162,7 +216,14 @@ const ago = (t) => {
   const m = Math.floor((Date.now() / 1000 - t) / 60);
   return m < 1 ? "just now" : `${m} min ago`;
 };
+// Spin the border of the button whose command is still waiting for the door.
+let clicked = null;  // set on tap so the border starts before the server answers
+function markBusy() {
+  const a = lastCmd && lastCmd.status === "pending" ? lastCmd.action : clicked;
+  document.querySelectorAll("button[data-action]").forEach((b) => b.classList.toggle("busy", b.dataset.action === a));
+}
 function showCommand() {
+  markBusy();
   const c = lastCmd, box = $("cmd");
   // Results stay up for 30 minutes, then the banner goes away.
   if (!c || (c.done_at && Date.now() / 1000 - c.done_at > 1800)) { box.hidden = true; return; }
@@ -171,8 +232,8 @@ function showCommand() {
   if (c.status === "pending") {
     box.className = "cmd glass pending";
     $("cmdIcon").textContent = "";
-    $("cmdTitle").textContent = `${verb}: waiting for the door`;
-    $("cmdSub").textContent = `Sent ${ago(c.sent_at)} · runs at the door's next check-in`;
+    $("cmdTitle").textContent = `${verb}: queued`;
+    $("cmdSub").textContent = `Will activate at the door's next wake cycle · sent ${ago(c.sent_at)}`;
   } else {
     const ok = c.status === "ok";
     box.className = `cmd glass ${ok ? "ok" : "failed"}`;
@@ -186,15 +247,18 @@ setInterval(showCommand, 15000);  // keep "N min ago" current
 async function send(action, confirmText) {
   if (confirmText && !window.confirm(confirmText)) return;
   $("msg").textContent = "sending…";
+  if (VERB[action]) { clicked = action; markBusy(); }
   try {
     const r = await api(`/api/door/${action}` + (confirmText ? "?confirm=true" : ""), { method: "POST" });
     const body = await r.json();
-    if (!r.ok) $("msg").textContent = `error: ${body.detail}`;
+    clicked = null;
+    if (!r.ok) { $("msg").textContent = `error: ${body.detail}`; markBusy(); }
     else if (body.published && VERB[action]) {
       $("msg").textContent = "";
       poll();  // show the waiting banner right away, even if the live connection is reconnecting
     } else $("msg").textContent = `sent ${action}`;
   } catch (e) {
+    clicked = null; markBusy();
     if (e.message !== "login required") $("msg").textContent = `error: ${e}`;
   }
 }
@@ -214,6 +278,124 @@ function connectWs() {
     setTimeout(connectWs, 3000);
   };
 }
+
+/* ---------------- battery chart ---------------- */
+// One series (voltage), so no legend; hover/touch shows the reading under the finger.
+let battHours = 24, battPts = [], battSeen = null, battLoading = false;
+const NS = "http://www.w3.org/2000/svg";
+const GAP_S = 90 * 60;  // no line across gaps longer than this (no reports came in)
+const fmtTime = (t, withDay) => new Date(t * 1000).toLocaleString([], withDay
+  ? { weekday: "short", hour: "numeric", minute: "2-digit" } : { hour: "numeric", minute: "2-digit" });
+
+async function loadBattery() {
+  if (battLoading) return;
+  battLoading = true;
+  try {
+    const r = await (await api(`/api/battery?hours=${battHours}`)).json();
+    battPts = r.points || [];
+    drawBattery();
+    fillReadings();
+  } catch (e) { /* offline: keep the last chart */ }
+  battLoading = false;
+}
+
+function el(name, attrs, parent) {
+  const n = document.createElementNS(NS, name);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.append(n);
+  return n;
+}
+
+let geom = null;
+function drawBattery() {
+  const svg = $("battSvg");
+  const W = svg.clientWidth || 600, H = 200, L = 44, R = 50, T = 10, B = 24;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.replaceChildren();
+  $("tip").hidden = true;
+  if (!battPts.length) {
+    el("text", { x: W / 2, y: H / 2, "text-anchor": "middle", class: "empty" }, svg).textContent =
+      "No battery readings yet";
+    geom = null;
+    return;
+  }
+  const now = Date.now() / 1000, t0 = now - battHours * 3600;
+  let lo = Math.min(...battPts.map((p) => p.mv)), hi = Math.max(...battPts.map((p) => p.mv));
+  const pad = Math.max(50, (hi - lo) * 0.15);            // at least ±0.05 V so noise doesn't look like a cliff
+  lo = Math.floor((lo - pad) / 50) * 50; hi = Math.ceil((hi + pad) / 50) * 50;
+  const x = (t) => L + (t - t0) / (now - t0) * (W - L - R);
+  const y = (mv) => T + (hi - mv) / (hi - lo) * (H - T - B);
+
+  const grid = el("g", { class: "grid" }, svg), axis = el("g", { class: "axis" }, svg);
+  const stepMv = [50, 100, 200, 250, 500].find((s) => (hi - lo) / s <= 5) || 1000;
+  for (let v = Math.ceil(lo / stepMv) * stepMv; v <= hi; v += stepMv) {
+    el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v) }, grid);
+    el("text", { x: L - 6, y: y(v) + 4, "text-anchor": "end" }, axis).textContent = (v / 1000).toFixed(2);
+  }
+  const stepH = battHours <= 24 ? 6 : battHours <= 72 ? 12 : 24;
+  const first = new Date(t0 * 1000); first.setMinutes(0, 0, 0);
+  for (let d = first; d.getTime() / 1000 <= now; d = new Date(d.getTime() + 3600e3)) {
+    const t = d.getTime() / 1000;
+    if (t < t0 || d.getHours() % stepH) continue;
+    const label = d.getHours() === 0
+      ? d.toLocaleDateString([], { weekday: "short" }) : d.toLocaleTimeString([], { hour: "numeric" });
+    el("text", { x: x(t), y: H - 6, "text-anchor": "middle" }, axis).textContent = label;
+  }
+  el("text", { x: 4, y: T + 4, "text-anchor": "start" }, axis).textContent = "V";
+
+  let d = "";
+  battPts.forEach((p, i) => {
+    const move = i === 0 || p.t - battPts[i - 1].t > GAP_S;
+    d += `${move ? "M" : "L"}${x(p.t).toFixed(1)},${y(p.mv).toFixed(1)}`;
+  });
+  el("path", { d, class: "line" }, svg);
+  const last = battPts[battPts.length - 1];
+  el("circle", { cx: x(last.t), cy: y(last.mv), r: 4, class: "last" }, svg);
+  el("text", { x: x(last.t) + 8, y: y(last.mv) + 4, class: "last-label" }, svg).textContent =
+    `${(last.mv / 1000).toFixed(2)} V`;
+  geom = { x, y, L, R, W, H, T, B };
+}
+
+function fillReadings() {
+  const rows = battPts.slice().reverse().map((p) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${fmtTime(p.t, true)}</td><td>${(p.mv / 1000).toFixed(2)} V</td>` +
+      `<td>${p.pct !== undefined ? p.pct + "%" : ""}</td>`;
+    return tr;
+  });
+  $("battRows").replaceChildren(...rows);
+}
+
+function hover(ev) {
+  if (!geom || !battPts.length) return;
+  const svg = $("battSvg"), box = svg.getBoundingClientRect();
+  const px = (ev.clientX - box.left) * (geom.W / box.width);
+  let best = battPts[0], bd = Infinity;
+  for (const p of battPts) { const dd = Math.abs(geom.x(p.t) - px); if (dd < bd) { bd = dd; best = p; } }
+  svg.querySelector(".cross")?.remove();
+  const g = el("g", { class: "cross" }, svg);
+  const cx = geom.x(best.t), cy = geom.y(best.mv);
+  el("line", { x1: cx, x2: cx, y1: geom.T, y2: geom.H - geom.B }, g);
+  el("circle", { cx, cy, r: 4 }, g);
+  const tip = $("tip");
+  tip.innerHTML = `<b>${(best.mv / 1000).toFixed(2)} V${best.pct !== undefined ? ` · ${best.pct}%` : ""}</b>` +
+    `<span>${fmtTime(best.t, battHours > 24)}</span>`;
+  tip.hidden = false;
+  const left = cx / geom.W * box.width, half = tip.offsetWidth / 2;
+  tip.style.left = `${Math.min(Math.max(left, half), box.width - half)}px`;
+  tip.style.top = `${Math.max(0, cy / geom.H * box.height - tip.offsetHeight - 12)}px`;
+}
+function unhover() { $("battSvg").querySelector(".cross")?.remove(); $("tip").hidden = true; }
+$("plot").addEventListener("pointermove", hover);
+$("plot").addEventListener("pointerdown", hover);
+$("plot").addEventListener("pointerleave", unhover);
+document.querySelectorAll(".ranges button").forEach((b) => b.addEventListener("click", () => {
+  battHours = Number(b.dataset.hours);
+  document.querySelectorAll(".ranges button").forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+  loadBattery();
+}));
+let resizeT = null;
+window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(drawBattery, 150); });
 
 /* ---------------- camera: one time-limited window per tap ---------------- */
 // The server also closes the stream when the window ends and refuses
@@ -276,6 +458,7 @@ window.addEventListener("pagehide", () => stopCamera());
   try { cfg = await (await api("/api/config")).json(); } catch (e) { return; }
   $("camBtn").textContent = `Watch camera (${cfg.camera_seconds} s)`;
   poll();
+  loadBattery();
   connectWs();
   startCamera();  // opens with the app; stops itself after the time limit
 })();
