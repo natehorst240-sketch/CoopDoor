@@ -106,9 +106,10 @@
   details.fold { margin-top: 14px; padding: 0; }
   details.fold > summary { display: flex; align-items: center; gap: 10px; padding: 12px 14px; list-style: none; }
   details.fold > summary::-webkit-details-marker { display: none; }
-  details.fold > summary::after { content: "›"; font-size: 1.3rem; line-height: 1; transition: transform .2s;
-    color: var(--cyan); text-shadow: 0 0 6px var(--cyan); }
-  details.fold[open] > summary::after { transform: rotate(90deg); }
+  details.fold > summary::before { content: "›"; flex: none; width: .8em; font-size: 1.4rem; line-height: 1;
+    font-family: system-ui, sans-serif; transition: transform .2s; color: var(--cyan);
+    text-shadow: 0 0 6px var(--cyan); }
+  details.fold[open] > summary::before { transform: rotate(90deg); }
   details.fold > summary .ft { flex: none; }
   details.fold > summary .fv { flex: 1; display: flex; justify-content: flex-end; gap: 14px; flex-wrap: wrap;
     font-family: system-ui, sans-serif; text-transform: none; letter-spacing: 0; font-size: .9rem;
@@ -116,16 +117,23 @@
   .fv i { font-style: normal; color: var(--text); }
   .fv b { color: var(--heading); font-weight: 600; font-variant-numeric: tabular-nums; }
   .fv b.alert { color: var(--red); }
-  /* door status: title + chevron on top, battery and link side by side below */
-  details.fold.two > summary { display: grid; grid-template-columns: 1fr auto; row-gap: 6px; }
-  details.fold.two > summary::after { grid-column: 2; grid-row: 1; }
-  details.fold.two > summary .fv { grid-column: 1 / -1; grid-row: 2; justify-content: space-between;
-    flex-wrap: nowrap; gap: 12px; }
-  details.fold.two > summary .fv > span { white-space: nowrap; }
+  /* door status: battery on the left, online/offline on the right */
+  details.fold.two > summary { justify-content: space-between; font-family: system-ui, sans-serif;
+    text-transform: none; letter-spacing: 0; font-size: .95rem; text-shadow: none; }
+  details.fold.two > summary b { color: var(--heading); font-weight: 600; font-variant-numeric: tabular-nums; }
+  details.fold.two > summary .sv { white-space: nowrap; }
+  @media (max-width: 380px) {
+    details.fold.two > summary { gap: 6px; padding-left: 10px; padding-right: 10px; font-size: .85rem; }
+    details.fold.two > summary i { letter-spacing: 1px; margin-right: 2px; }
+  }
+  details.fold.two > summary .sv:first-of-type { flex: 1; }
+  details.fold.two > summary i { font-style: normal; font-family: var(--display); font-weight: 700;
+    font-size: .72rem; letter-spacing: 2px; text-transform: uppercase; color: var(--pink);
+    text-shadow: 0 0 6px rgba(255,43,214,.75); margin-right: 4px; }
   details.fold[open] > summary { border-bottom: 1px solid var(--divider); }
-  details.fold.chart, details.fold.sched { padding: 0; }
-  details.fold.chart > :not(summary), details.fold.sched > :not(summary) { margin-left: 12px; margin-right: 12px; }
-  details.fold.sched > :last-child, details.fold.chart > :last-child { margin-bottom: 12px; }
+  details.fold.chart > :not(summary), details.fold.sched > :not(summary), details.fold.svc > :not(summary) {
+    margin-left: 12px; margin-right: 12px; }
+  details.fold.sched > :last-child, details.fold.chart > :last-child, details.fold.svc > :last-child { margin-bottom: 12px; }
   #msg { min-height: 1.4em; color: var(--cyan); text-shadow: 0 0 6px rgba(0,240,255,.6); }
   details { margin-top: 14px; padding: 10px 12px; }
   summary { cursor: pointer; }
@@ -159,9 +167,7 @@
   <div id="msg"></div>
 
   <details class="fold two glass" id="foldStatus">
-    <summary><span class="ft">Door status</span>
-      <span class="fv"><span><i>Battery</i> <b id="sumBatt">–</b></span><span><i>Link</i> <b id="sumLink">–</b></span></span>
-    </summary>
+    <summary><span class="sv"><i>Bat</i> <b id="sumBatt">–</b></span><span class="sv"><i>Status</i> <b id="sumLink">–</b></span></summary>
   <table>
     <tbody>
       <tr><td>Door</td><td id="door_state">–</td></tr>
@@ -213,8 +219,8 @@
       command already left the door that way. Presses made on the panel by hand are not seen.</small>
   </details>
 
-  <details class="glass">
-    <summary>Service</summary>
+  <details class="fold svc glass">
+    <summary><span class="ft">Service</span></summary>
     <p><small>Acknowledge clears a latched obstruction or fault. Set the position reference
       only after you have checked on the camera or in person that the door really is fully
       closed or fully open: the controller has no position sensor and trusts this.</small></p>
@@ -272,8 +278,8 @@ function render(s) {
   $("light").textContent = st.light_mv !== undefined ? `${st.light_mv} mV (relative)` : "–";
   $("link").textContent = (s.availability ?? "–") + (st.linkquality !== undefined ? `, LQI ${st.linkquality}` : "");
   $("sumBatt").textContent = st.voltage !== undefined
-    ? (st.battery !== undefined ? `${st.battery}% · ` : "") + `${(st.voltage / 1000).toFixed(2)} V` : "–";
-  $("sumLink").textContent = s.availability ?? "–";
+    ? (st.battery !== undefined ? `${st.battery}% ` : "") + `${(st.voltage / 1000).toFixed(2)} V` : "–";
+  $("sumLink").textContent = s.availability ? s.availability[0].toUpperCase() + s.availability.slice(1) : "–";
   $("sumVolt").textContent = st.voltage !== undefined ? `${(st.voltage / 1000).toFixed(2)} V` : "–";
   $("updated").textContent = s.updated ? new Date(s.updated * 1000).toLocaleString() : "–";
   $("mqtt").textContent = s.mqtt_connected ? "connected" : "DISCONNECTED";
