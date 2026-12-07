@@ -58,8 +58,10 @@
   @media (prefers-reduced-motion: reduce) { button.busy::before { animation-duration: 5s; } }
 
   /* battery chart */
-  .chart { margin-top: 14px; padding: 12px 12px 8px; }
-  .chart-head { display: flex; justify-content: flex-end; margin-top: 8px; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .chart { padding: 12px 12px 12px; border-top: 1px solid var(--divider); }
+  .chart-title { font-family: var(--display); font-weight: 700; font-size: .72rem; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--pink); text-shadow: 0 0 6px rgba(255,43,214,.75); }
+  .chart-head { display: flex; justify-content: space-between; margin-top: 0; align-items: center; gap: 8px; flex-wrap: wrap; }
   .chart-head h2 { font-size: .9rem; margin: 0; }
   .ranges { display: flex; gap: 6px; }
   .ranges button[aria-pressed="true"] { background: linear-gradient(rgba(0,240,255,.3), rgba(0,240,255,.3)), #14042e;
@@ -182,11 +184,8 @@
       <tr><td>Server ↔ MQTT</td><td id="mqtt">–</td></tr>
     </tbody>
   </table>
-  </details>
-
-  <details class="fold chart glass" id="foldBatt">
-    <summary><span class="ft">Battery voltage</span></summary>
-    <div class="chart-head">
+  <section class="chart" aria-labelledby="battTitle">
+    <div class="chart-head"><div class="chart-title" id="battTitle">Battery voltage</div>
       <div class="ranges" role="group" aria-label="Time range">
         <button class="small" data-hours="24" aria-pressed="true">24 h</button>
         <button class="small" data-hours="72" aria-pressed="false">3 d</button>
@@ -199,6 +198,7 @@
       <summary><small>Readings as a table</small></summary>
       <div class="readings"><table><tbody id="battRows"></tbody></table></div>
     </details>
+  </section>
   </details>
 
   <details class="fold sched glass" id="foldSched">
@@ -563,12 +563,12 @@ $("killYes").addEventListener("click", () => { killStep++; killShow(); });
 $("killNo").addEventListener("click", () => $("killDlg").close());
 
 /* ---------------- collapsible cards: remember open/closed on this device ---------------- */
-for (const id of ["foldStatus", "foldBatt", "foldSched"]) {
+for (const id of ["foldStatus", "foldSched"]) {
   const d = $(id), key = `fold:${id}`;
   if (localStorage.getItem(key) === "open") d.open = true;
   d.addEventListener("toggle", () => {
     localStorage.setItem(key, d.open ? "open" : "closed");
-    if (id === "foldBatt" && d.open) drawBattery();   // the chart can't size itself while hidden
+    if (id === "foldStatus" && d.open) drawBattery();   // the chart can't size itself while hidden
   });
 }
 
