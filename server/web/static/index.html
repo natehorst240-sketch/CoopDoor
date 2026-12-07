@@ -185,7 +185,7 @@
   </details>
 
   <details class="fold chart glass" id="foldBatt">
-    <summary><span class="ft">Battery voltage</span><span class="fv"><b id="sumVolt">–</b></span></summary>
+    <summary><span class="ft">Battery voltage</span></summary>
     <div class="chart-head">
       <div class="ranges" role="group" aria-label="Time range">
         <button class="small" data-hours="24" aria-pressed="true">24 h</button>
@@ -280,7 +280,6 @@ function render(s) {
   $("sumBatt").textContent = st.voltage !== undefined
     ? (st.battery !== undefined ? `${st.battery}% ` : "") + `${(st.voltage / 1000).toFixed(2)} V` : "–";
   $("sumLink").textContent = s.availability ? s.availability[0].toUpperCase() + s.availability.slice(1) : "–";
-  $("sumVolt").textContent = st.voltage !== undefined ? `${(st.voltage / 1000).toFixed(2)} V` : "–";
   $("updated").textContent = s.updated ? new Date(s.updated * 1000).toLocaleString() : "–";
   $("mqtt").textContent = s.mqtt_connected ? "connected" : "DISCONNECTED";
   $("mqtt").className = s.mqtt_connected ? "" : "alert";
