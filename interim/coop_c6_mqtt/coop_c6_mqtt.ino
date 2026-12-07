@@ -19,6 +19,12 @@
     5. Publish status (retained) to the topic the dashboard reads.
     6. Re-sync the clock over NTP, then deep-sleep.
 
+  STAY_CONNECTED (config.h): instead of deep-sleeping between wakes, stay on
+  Wi-Fi with the radio in power-save mode, so commands run within seconds
+  and Wi-Fi uploads work any time. If the battery drops below STAY_LOW_MV the
+  board falls back to the wake cycle above until solar brings it back to
+  STAY_RESUME_MV. The status message says which mode it is in ("power_mode").
+
   The dashboard reads zigbee2mqtt/coop_door and publishes commands to
   zigbee2mqtt/coop_door/set. Zigbee2MQTT is not running yet, so nothing else
   uses these topics. When the real board arrives, retire this one.
@@ -30,10 +36,28 @@
 #include <PubSubClient.h>
 #include <ArduinoOTA.h>
 #include <esp_sleep.h>
+#include <esp_pm.h>
 #include <esp_sntp.h>
 #include <time.h>
 #include "config.h"
 #include "arduino_secrets.h"
+
+// Defaults, so a config.h from before these settings existed still builds.
+#ifndef STAY_CONNECTED
+  #define STAY_CONNECTED 1
+#endif
+#ifndef STAY_LOW_MV
+  #define STAY_LOW_MV 3650
+#endif
+#ifndef STAY_RESUME_MV
+  #define STAY_RESUME_MV 3900
+#endif
+#ifndef STATUS_EVERY_S
+  #define STATUS_EVERY_S 300
+#endif
+#ifndef MQTT_LOST_S
+  #define MQTT_LOST_S 300
+#endif
 
 #if DEBUG_SERIAL
   #define LOG_BEGIN() Serial.begin(115200)
@@ -56,6 +80,9 @@ RTC_DATA_ATTR uint32_t refMv             = 0;   // battery reading at the start 
 RTC_DATA_ATTR time_t   refTime           = 0;
 RTC_DATA_ATTR int32_t  trendMvPerH       = 0;
 RTC_DATA_ATTR bool     trendValid        = false;
+RTC_DATA_ATTR bool     batteryLow        = false;  // stay-connected mode paused until solar recharges
+const char *powerMode = "sleep cycle";              // reported as power_mode
+esp_pm_lock_handle_t noLightSleep = nullptr;        // held while pressing OK (only with auto light sleep)
 
 WiFiClient   net;
 PubSubClient mqtt(net);
@@ -195,6 +222,8 @@ void onMessage(char *topic, byte *payload, unsigned int len) {
   if (strstr(buf, "\"ota\"")) otaRequested = true;
 }
 
+bool connectMqtt();
+
 bool connectAll() {
   WiFi.mode(WIFI_STA);
   WiFi.begin(SECRET_SSID, SECRET_OPTIONAL_PASS);
@@ -203,6 +232,10 @@ bool connectAll() {
     if (millis() - t0 > CONNECT_TIMEOUT_MS) return false;
     delay(50);
   }
+  return connectMqtt();
+}
+
+bool connectMqtt() {
   mqtt.setServer(MQTT_HOST, MQTT_PORT);
   mqtt.setCallback(onMessage);
   mqtt.setBufferSize(512);                     // default 256 B is too small for the status message
@@ -227,7 +260,7 @@ void listen(unsigned long ms) {
 }
 
 void publishStatus(uint32_t mv, uint32_t usbMv) {
-  char msg[320];
+  char msg[400];
   int n = snprintf(msg, sizeof(msg), "{\"door_state\":\"%s\"", lastAction);
   if (ackCmd[0]) {
     n += snprintf(msg + n, sizeof(msg) - n, ",\"ack\":\"%s\",\"ack_result\":\"%s\",\"ack_at\":%lld",
@@ -241,6 +274,7 @@ void publishStatus(uint32_t mv, uint32_t usbMv) {
 #if USB_PIN >= 0
   n += snprintf(msg + n, sizeof(msg) - n, ",\"usb_in_mv\":%lu", (unsigned long)usbMv);
 #endif
+  n += snprintf(msg + n, sizeof(msg) - n, ",\"power_mode\":\"%s\"", powerMode);
   snprintf(msg + n, sizeof(msg) - n, "}");
   mqtt.publish(DEVICE_TOPIC, msg, true);       // retained: the dashboard sees it after a restart too
   listen(200);
@@ -249,6 +283,7 @@ void publishStatus(uint32_t mv, uint32_t usbMv) {
 // ---------- button ----------
 
 void pressOk() {
+  if (noLightSleep) esp_pm_lock_acquire(noLightSleep);   // keep the output steady for the whole press
   if (WAKE_TAP_MS > 0) {
     digitalWrite(PIN_OK_BUTTON, HIGH);         // short tap wakes the panel
     listen(WAKE_TAP_MS);
@@ -258,6 +293,7 @@ void pressOk() {
   digitalWrite(PIN_OK_BUTTON, HIGH);           // optocoupler LED on = button held
   listen(OK_HOLD_MS);
   digitalWrite(PIN_OK_BUTTON, LOW);
+  if (noLightSleep) esp_pm_lock_release(noLightSleep);
 }
 
 void setAck(const char *cmd, const char *result) {
@@ -339,6 +375,112 @@ void otaWindow(uint32_t mv, uint32_t usbMv) {
   stampAction("update mode ended");
 }
 
+// ---------- stay connected ----------
+
+// Automatic light sleep keeps Wi-Fi connected at well under 1 mA (ESP-IDF's
+// figures), but only if the Arduino core was built with power management;
+// otherwise this falls back to modem sleep (radio power-save, CPU idling at
+// 80 MHz), which draws much more. Which one we got is reported as power_mode.
+void setupPowerSave() {
+  esp_pm_config_t pm = {};
+  pm.max_freq_mhz = 80;
+  pm.min_freq_mhz = 40;
+  pm.light_sleep_enable = true;
+  if (esp_pm_configure(&pm) == ESP_OK) {
+    esp_pm_lock_create(ESP_PM_NO_LIGHT_SLEEP, 0, "press", &noLightSleep);
+    powerMode = "connected, light sleep";
+    return;
+  }
+  pm.light_sleep_enable = false;
+  if (esp_pm_configure(&pm) == ESP_OK) {
+    powerMode = "connected, modem sleep";
+    return;
+  }
+  setCpuFrequencyMhz(80);
+  powerMode = "connected, modem sleep";
+}
+
+// Runs until the battery gets low (then returns, and setup() carries on into the
+// normal wake cycle) or the broker stays unreachable (then sleeps a cycle).
+void stayConnected(uint32_t mv, uint32_t usbMv) {
+  setupPowerSave();
+  if (!connectAll()) goToSleep();             // try again after one wake interval
+  WiFi.setSleep(true);                        // radio power-save between router beacons
+  WiFi.setAutoReconnect(true);
+
+  ArduinoOTA.setHostname(OTA_HOSTNAME);       // uploads work any time, no Update mode needed
+  ArduinoOTA.setPassword(SECRET_OTA_PASS);
+  ArduinoOTA.onStart([]() {
+    if (noLightSleep) esp_pm_lock_acquire(noLightSleep);
+    stampAction("updating firmware");
+    publishStatus(0, 0);
+  });
+  ArduinoOTA.begin();
+
+  listen(MQTT_LISTEN_MS);                     // commands queued while we were off
+  syncClock();
+  stampAction(clockValid() ? "connected" : "connected (clock not set)");
+  publishStatus(mv, usbMv);
+
+  unsigned long lastStatus = millis(), lastClock = millis(), lostSince = 0, lastTry = 0;
+  unsigned long awakeUntil = 0;               // Update mode: no light sleep until then
+  while (true) {
+    ArduinoOTA.handle();
+    if (mqtt.connected()) {
+      lostSince = 0;
+      mqtt.loop();
+    } else {
+      if (!lostSince) lostSince = millis();
+      if (WiFi.status() == WL_CONNECTED && millis() - lastTry > 5000) {   // Wi-Fi reconnects by itself
+        lastTry = millis();
+        if (connectMqtt()) publishStatus(mv, usbMv);
+      }
+      if (millis() - lostSince > MQTT_LOST_S * 1000UL) goToSleep();
+    }
+
+    if (newestCmd != CMD_NONE) {
+      Cmd c = newestCmd;
+      newestCmd = CMD_NONE;
+      runCommand(c, false);
+      publishStatus(mv, usbMv);
+    }
+    if (otaRequested) {
+      // Uploads work any time, but in light sleep the Arduino IDE can be slow to
+      // find the board; Update mode keeps it fully awake for OTA_WINDOW_S.
+      otaRequested = false;
+      if (noLightSleep && !awakeUntil) esp_pm_lock_acquire(noLightSleep);
+      awakeUntil = millis() + OTA_WINDOW_S * 1000UL;
+      if (!awakeUntil) awakeUntil = 1;
+      setAck("update_mode", "ready");
+      publishStatus(mv, usbMv);
+    }
+    if (awakeUntil && (long)(millis() - awakeUntil) > 0) {
+      awakeUntil = 0;
+      if (noLightSleep) esp_pm_lock_release(noLightSleep);
+    }
+
+    if (millis() - lastStatus > STATUS_EVERY_S * 1000UL) {
+      lastStatus = millis();
+      mv = readBatteryMv();                   // reads a little low with the radio on
+      usbMv = readUsbMv();
+      updateTrend(mv);
+      if (mv && mv < STAY_LOW_MV) {
+        batteryLow = true;
+        powerMode = "sleep cycle (battery low)";
+        stampAction("battery low: back to sleep cycle");
+        publishStatus(mv, usbMv);
+        return;
+      }
+      publishStatus(mv, usbMv);
+    }
+    if (millis() - lastClock > 6UL * 3600UL * 1000UL) {
+      lastClock = millis();
+      syncClock();
+    }
+    delay(100);                               // idle time: the radio and CPU can doze
+  }
+}
+
 void setup() {
   pinMode(PIN_OK_BUTTON, OUTPUT);              // LOW before anything else: no press at boot
   digitalWrite(PIN_OK_BUTTON, LOW);
@@ -349,6 +491,22 @@ void setup() {
   carriedCmd = CMD_NONE;
   otaRequested = carriedOta;
   carriedOta = false;
+
+#if STAY_CONNECTED
+  {
+    // Battery guard with hysteresis: pause below STAY_LOW_MV, resume at STAY_RESUME_MV.
+    uint32_t mv = readBatteryMv(), usbMv = readUsbMv();
+    if (mv) batteryLow = batteryLow ? (mv < STAY_RESUME_MV) : (mv < STAY_LOW_MV);
+    else batteryLow = false;                  // no battery pin: no guard
+    if (!batteryLow) {
+      updateTrend(mv);
+      sleptThroughQuiet = false;
+      stayConnected(mv, usbMv);               // returns only when the battery got low
+      goToSleep();
+    }
+    powerMode = "sleep cycle (battery low)";
+  }
+#endif
 
   // Inside a quiet window: sleep through it, or do a quick check-only wake.
   bool quick = false;

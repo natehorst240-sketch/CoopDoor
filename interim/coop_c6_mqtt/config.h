@@ -57,6 +57,19 @@ static const QuietWindow QUIET_WINDOWS[] = {
 #define USB_PIN         -1
 #define USB_DIV_RATIO   2.0f
 
+// ---- stay connected (experimental) ----
+// 1 = stay on Wi-Fi all the time: commands run within seconds, the dashboard's
+// STATUS really means online, and Wi-Fi uploads work without Update mode.
+// Costs more power than the deep-sleep cycle; the battery guard below drops back
+// to the deep-sleep cycle (quiet windows and all) when the battery runs low and
+// returns once solar has charged it. Needs BATT_PIN wired for the guard to work.
+// 0 = the deep-sleep wake cycle only.
+#define STAY_CONNECTED   1
+#define STAY_LOW_MV      3650    // below this: back to the deep-sleep cycle
+#define STAY_RESUME_MV   3900    // stay connected again once charged to this
+#define STATUS_EVERY_S   300     // battery report interval while connected
+#define MQTT_LOST_S      300     // broker/Wi-Fi unreachable this long: sleep a cycle and retry
+
 // ---- Wi-Fi firmware update ("Update mode" button on the dashboard) ----
 // The board stays awake this long, listening for an upload from the Arduino IDE
 // (network port OTA_HOSTNAME; password SECRET_OTA_PASS in arduino_secrets.h).
