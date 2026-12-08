@@ -37,6 +37,7 @@
 #include <ArduinoOTA.h>
 #include <esp_sleep.h>
 #include <esp_pm.h>
+#include <esp_wifi.h>
 #include <esp_sntp.h>
 #include <time.h>
 #include "config.h"
@@ -44,7 +45,7 @@
 
 // Defaults, so a config.h from before these settings existed still builds.
 #ifndef STAY_CONNECTED
-  #define STAY_CONNECTED 1
+  #define STAY_CONNECTED 0   // off unless config.h turns it on
 #endif
 #ifndef STAY_LOW_MV
   #define STAY_LOW_MV 3650
@@ -82,6 +83,7 @@ RTC_DATA_ATTR int32_t  trendMvPerH       = 0;
 RTC_DATA_ATTR bool     trendValid        = false;
 RTC_DATA_ATTR bool     batteryLow        = false;  // stay-connected mode paused until solar recharges
 const char *powerMode = "sleep cycle";              // reported as power_mode
+const char *wifiPhy = nullptr;                      // Wi-Fi mode the router accepted, reported as wifi_phy
 esp_pm_lock_handle_t noLightSleep = nullptr;        // held while pressing OK (only with auto light sleep)
 
 WiFiClient   net;
@@ -232,6 +234,17 @@ bool connectAll() {
     if (millis() - t0 > CONNECT_TIMEOUT_MS) return false;
     delay(50);
   }
+  wifi_phy_mode_t phy;                         // which Wi-Fi generation we got (11ax = Wi-Fi 6, needed for TWT)
+  if (esp_wifi_sta_get_negotiated_phymode(&phy) == ESP_OK) {
+    switch (phy) {
+      case WIFI_PHY_MODE_HE20: wifiPhy = "Wi-Fi 6 (802.11ax)"; break;
+      case WIFI_PHY_MODE_HT20:
+      case WIFI_PHY_MODE_HT40: wifiPhy = "Wi-Fi 4 (802.11n)"; break;
+      case WIFI_PHY_MODE_11G:  wifiPhy = "802.11g"; break;
+      case WIFI_PHY_MODE_11B:  wifiPhy = "802.11b"; break;
+      default:                 wifiPhy = "other"; break;
+    }
+  }
   return connectMqtt();
 }
 
@@ -275,6 +288,7 @@ void publishStatus(uint32_t mv, uint32_t usbMv) {
   n += snprintf(msg + n, sizeof(msg) - n, ",\"usb_in_mv\":%lu", (unsigned long)usbMv);
 #endif
   n += snprintf(msg + n, sizeof(msg) - n, ",\"power_mode\":\"%s\"", powerMode);
+  if (wifiPhy) n += snprintf(msg + n, sizeof(msg) - n, ",\"wifi_phy\":\"%s\"", wifiPhy);
   snprintf(msg + n, sizeof(msg) - n, "}");
   mqtt.publish(DEVICE_TOPIC, msg, true);       // retained: the dashboard sees it after a restart too
   listen(200);

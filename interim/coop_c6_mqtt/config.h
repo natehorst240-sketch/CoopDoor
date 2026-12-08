@@ -64,7 +64,7 @@ static const QuietWindow QUIET_WINDOWS[] = {
 // to the deep-sleep cycle (quiet windows and all) when the battery runs low and
 // returns once solar has charged it. Needs BATT_PIN wired for the guard to work.
 // 0 = the deep-sleep wake cycle only.
-#define STAY_CONNECTED   1
+#define STAY_CONNECTED   0       // turn on only once the battery reading matches a multimeter
 #define STAY_LOW_MV      3650    // below this: back to the deep-sleep cycle
 #define STAY_RESUME_MV   3900    // stay connected again once charged to this
 #define STATUS_EVERY_S   300     // battery report interval while connected
