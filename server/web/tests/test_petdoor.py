@@ -99,7 +99,7 @@ def test_label_is_remembered(pet):
 @pytest.mark.parametrize("body", [
     {"mode": "party"}, {"door": "explode"}, {"paw": {"outside": "yes"}}, {"label": {"event": "../x", "as": "him"}},
     {"label": {"event": "e1", "as": "cat"}}, {"settings": {"threshold": 5}}, {"settings": {"evil": 1}},
-    {"forget_training": False}, {"mode": "auto", "door": "open"}, {"shell": "rm"}, [1]])
+    {"forget_training": False}, {"ir": "disco"}, {"mode": "auto", "door": "open"}, {"shell": "rm"}, [1]])
 def test_command_validation(pet, body):
     c, bridge, _, _ = pet
     assert c.post("/api/pet/command", json=body).status_code == 400

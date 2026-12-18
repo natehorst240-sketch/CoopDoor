@@ -53,6 +53,9 @@ def validate_command(body: Any) -> dict[str, Any]:
             lo, hi = SETTINGS[name]
             if not lo <= val <= hi:
                 raise ValueError(f"{name} must be {lo}..{hi}")
+    elif k == "ir":
+        if v not in ("auto", "on", "off"):
+            raise ValueError("ir must be auto, on or off")
     elif k == "forget_training":
         if v is not True:
             raise ValueError("forget_training must be true")

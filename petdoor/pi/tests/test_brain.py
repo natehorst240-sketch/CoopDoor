@@ -81,6 +81,12 @@ def test_commands_mode_paw_settings_and_stale_door(tmp_path):
     assert msgs[-1] == ("ack", {"id": "d", "ok": False, "detail": "command too old, not run"})
     brain.command({"id": "e", "door": "open", "at": 1.8e9 - 2}, 1.8e9)
     assert sent[-1] == "OPEN"
+    from petdoor.ir import IrLight
+    assert ("ack", {"id": "f", "ok": False, "detail": "no IR light wired (set [ir] gpio in config.toml)"}) == (
+        brain.command({"id": "f", "ir": "on"}, 1.8e9) or msgs[-1])
+    brain.ir = IrLight(None, output=lambda on: None)
+    brain.command({"id": "g", "ir": "on"}, 1.8e9)
+    assert msgs[-1] == ("ack", {"id": "g", "ok": True, "detail": "IR light on"}) and brain.rt.ir_mode == "on"
     brain.publish_state(1.8e9)
     st = [o for s, o in msgs if s == "state"][-1]
     assert st["mode"] == "locked" and st["paw"] == {"outside": False} and st["recognizer"]["him"] == 0

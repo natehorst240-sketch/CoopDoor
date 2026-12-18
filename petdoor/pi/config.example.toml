@@ -14,11 +14,20 @@ fps = 5
 hflip = false                    # set to match how the camera is mounted
 vflip = false
 
+[ir]                             # IR illuminator for the NoIR camera
+# gpio = 27                      # uncomment if the Pi switches the IR LEDs (through a MOSFET);
+                                 # leave out for IR boards with their own light sensor
+mode = "auto"                    # auto | on | off  (also on the dashboard)
+lux_on = 5                       # auto: on below this camera light reading ...
+lux_off = 60                     # ... off above this; must be above the reading with only IR lit
+min_switch_s = 60
+
 [models]
 dir = "/opt/petdoor/models"      # fetch_models.sh puts them here
 threads = 4
 
 [vision]
+match_grayscale = true           # NoIR: compare in black and white so day and IR-night visits match
 min_dog_score = 0.45             # detector confidence for "that's a dog"
 min_box_fraction = 0.03          # ignore dogs smaller than 3 % of the picture (far away)
 confirm_frames = 2               # matching frames needed ...

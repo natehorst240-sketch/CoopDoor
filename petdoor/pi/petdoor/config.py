@@ -16,7 +16,8 @@ DEFAULTS: dict[str, Any] = {
     "camera": {"source": "pi", "width": 640, "height": 480, "fps": 5, "hflip": False, "vflip": False},
     "models": {"dir": "/opt/petdoor/models", "detector": "efficientdet_lite0.tflite",
                "embedder": "mobilenet_v3_small.tflite", "threads": 4},
-    "vision": {"min_dog_score": 0.45, "min_box_fraction": 0.03, "confirm_frames": 2, "confirm_window_s": 4.0,
+    "ir": {"gpio": None, "mode": "auto", "lux_on": 5.0, "lux_off": 60.0, "min_switch_s": 60.0},
+    "vision": {"match_grayscale": True, "min_dog_score": 0.45, "min_box_fraction": 0.03, "confirm_frames": 2, "confirm_window_s": 4.0,
                "visit_gap_s": 8.0, "crops_per_visit": 3, "check_every_s": 5.0},
     "recognizer": {"threshold": 0.70, "margin": 0.05, "min_visits": 10, "k": 3},
     "door": {"hold_open_s": 12.0, "manual_hold_s": 60.0, "retry_close_s": 15.0, "max_close_tries": 3},
@@ -67,6 +68,7 @@ class Runtime:
     threshold: float = 0.70
     margin: float = 0.05
     hold_open_s: float = 12.0
+    ir_mode: str = "auto"
 
     @classmethod
     def load(cls, path: Path, cfg: Config) -> "Runtime":
@@ -77,8 +79,11 @@ class Runtime:
             saved = json.loads(Path(path).read_text())
         except (OSError, ValueError):
             saved = {}
+        r.ir_mode = cfg["ir"]["mode"]
         if saved.get("mode") in ("auto", "locked", "open"):
             r.mode = saved["mode"]
+        if saved.get("ir_mode") in ("auto", "on", "off"):
+            r.ir_mode = saved["ir_mode"]
         for name, on in (saved.get("paw") or {}).items():
             if name in r.paw:
                 r.paw[name] = bool(on)
@@ -101,7 +106,7 @@ class Runtime:
 
     def save(self) -> None:
         data = {"mode": self.mode, "paw": self.paw, "threshold": self.threshold, "margin": self.margin,
-                "hold_open_s": self.hold_open_s}
+                "hold_open_s": self.hold_open_s, "ir_mode": self.ir_mode}
         tmp = Path(self.path).with_suffix(".tmp")
         tmp.write_text(json.dumps(data, indent=1))
         tmp.replace(self.path)

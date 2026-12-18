@@ -21,8 +21,15 @@ class PiCamera:
         self.cam.configure(cfg)
         self.cam.start()
 
+    lux = None   # libcamera's light estimate for the last frame
+
     def frame(self) -> Image.Image:
-        a = self.cam.capture_array("main")
+        req = self.cam.capture_request()
+        try:
+            a = req.make_array("main")
+            self.lux = req.get_metadata().get("Lux")
+        finally:
+            req.release()
         # picamera2's "RGB888" is stored B, G, R in memory: swap to RGB.
         return Image.fromarray(a[:, :, 2::-1].copy())
 
@@ -33,6 +40,8 @@ class PiCamera:
 
 class FolderCamera:
     """Plays a folder of JPEG/PNG images in a loop (bench testing without a camera)."""
+
+    lux = None
 
     def __init__(self, folder: Path, fps: float = 2.0, size=(640, 480)) -> None:
         files = sorted(p for p in Path(folder).iterdir() if p.suffix.lower() in (".jpg", ".jpeg", ".png"))

@@ -8,7 +8,15 @@ Pi through the Mosquitto broker on the home server (topics `petdoor/...`).
 ## Hardware
 
 - Raspberry Pi Zero 2 W with **Raspberry Pi OS Lite 64-bit** (the model runtime
-  has no 32-bit build). Any Pi camera module on the CSI connector.
+  has no 32-bit build). A Pi **NoIR** camera on the CSI connector (the Zero needs
+  the narrow 22-pin cable). Mount it outside, above the door, looking down at
+  where he walks up.
+- IR illuminator (850 nm LEDs): the NoIR camera sees nothing in the dark without
+  one. Either use an IR board with its own light sensor, or let the Pi switch it:
+  IR supply through a logic-level N-MOSFET (low side), gate from **GPIO27**
+  (pin 13) through about 100 Ω, a 100 kΩ resistor from gate to GND, then set
+  `[ir] gpio = 27`. Point it away from the lens or the camera sees glare off the
+  door frame.
 - Paw button: a momentary switch between **GPIO17** (pin 11) and **GND**. The
   internal pull-up is used. It must be held for 0.3 s to count. Add more buttons as
   `[[paw]]` blocks in the config.
@@ -58,11 +66,16 @@ container's data volume, up to the last 1000 events.
    threshold. Raise the threshold if any other dog gets in. Lower it if he is
    missed. Keep labelling the mistakes.
 
+Label night visits (IR, grey pictures) as well as daytime ones. Matching
+is done in black and white (`match_grayscale`) so the two look alike, but
+they are still different pictures. With the IR light on Auto, check the
+**light** value on the card at night with only IR lit, and set `lux_off`
+well above it, otherwise the light switches itself off.
+
 How well it tells him apart from other dogs is unknown until it is measured
 on your dog with the self-test. It is a camera check, not a lock: use
-**Locked** when nobody is home if that matters. The camera cannot see in the
-dark (there is no IR light), so at night the paw button does the job, and you
-can switch it off from the dashboard.
+**Locked** when nobody is home if that matters. The paw button works at night
+as well, and you can switch it off from the dashboard.
 
 ## Controller protocol
 
@@ -79,6 +92,16 @@ The link runs at 115200 baud, 8N1, with ASCII lines ending in `\n`.
 | `STATE <door> [key=value ...]` | On **every** change, and in reply to `STATUS`. `<door>` is `closed`, `opening`, `open`, `closing`, `stopped`, `obstructed`, `fault` or `unknown` |
 | `PONG` | Heartbeat reply |
 | `OK <cmd>` / `ERR <cmd> <reason>` | Command accepted / refused. Refusals show on the dashboard |
+
+The model (PetDoorV3.step) has two leaves that swing on 8 mm hinge shafts,
+each turned directly by a 17HE08 pancake stepper, plus a pin lock motor and a
+TMR sensor with a magnet on the left leaf. A leaf swinging shut can pin a dog
+against the frame, and nothing in the model senses that, so:
+
+- Limit the motor current, and use the TMC2209's StallGuard (or count missed
+  steps) to detect a leaf that stops moving while closing.
+- Report `closed` only when the TMR sensor confirms it, and engage the pin
+  lock only after that.
 
 The controller must keep the dog safe on its own:
 

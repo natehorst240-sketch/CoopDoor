@@ -16,6 +16,7 @@ from typing import Any, Callable, Optional
 from PIL import Image
 
 from . import vision
+from .ir import IrLight
 from .config import Config, Runtime
 from .policy import Policy
 from .recognizer import Gallery
@@ -49,7 +50,7 @@ class VisionLoop:
     ("visit_end", ...) on the brain's queue."""
 
     def __init__(self, cfg: Config, camera, detector, embed: Callable[[Image.Image], Any],
-                 gallery: Gallery, q: queue.Queue) -> None:
+                 gallery: Gallery, q: queue.Queue, ir: Optional[IrLight] = None) -> None:
         v = cfg["vision"]
         self.cam, self.det, self.embed, self.gallery, self.q = camera, detector, embed, gallery, q
         self.min_box = v["min_box_fraction"]
@@ -62,6 +63,7 @@ class VisionLoop:
         self.last_check = 0.0
         self.fps = 0.0
         self.camera_ok = True
+        self.ir = ir
         self._stop = threading.Event()
 
     def stop(self) -> None:
@@ -74,6 +76,8 @@ class VisionLoop:
                 with self.timer("capture"):
                     frame = self.cam.frame()
                 self.camera_ok = True
+                if self.ir:
+                    self.ir.update(getattr(self.cam, "lux", None), time.time())
             except Exception as e:
                 self.camera_ok = False
                 log.error("camera read failed: %r", e)
@@ -142,17 +146,18 @@ class VisionLoop:
 
     def stats(self) -> dict:
         return {"fps": self.fps, "ms": dict(self.timer.ms), "camera_ok": self.camera_ok,
-                "visit": self.visit.id if self.visit else None}
+                "visit": self.visit.id if self.visit else None, **(self.ir.stats() if self.ir else {})}
 
 
 # ------------------------------------------------------------------ brain
 class Brain:
     def __init__(self, cfg: Config, runtime: Runtime, gallery: Gallery, send: Callable[[str], bool],
                  publish_json: Callable[..., None], publish_bytes: Callable[[str, bytes], None],
-                 stats: Callable[[], dict] = dict) -> None:
+                 stats: Callable[[], dict] = dict, ir: Optional[IrLight] = None) -> None:
         d = cfg["door"]
         self.cfg, self.rt, self.gallery = cfg, runtime, gallery
         self.send, self.publish_json, self.publish_bytes, self.stats = send, publish_json, publish_bytes, stats
+        self.ir = ir
         self.policy = Policy(hold_open_s=runtime.hold_open_s, manual_hold_s=d["manual_hold_s"],
                              retry_close_s=d["retry_close_s"], max_close_tries=int(d["max_close_tries"]),
                              mode=runtime.mode, paw_enabled=dict(runtime.paw))
@@ -286,6 +291,13 @@ class Brain:
             self.rt.save()
             self.check = self.gallery.check()
             return "settings saved"
+        if "ir" in c:
+            if not self.ir or not self.ir.present:
+                raise ValueError("no IR light wired (set [ir] gpio in config.toml)")
+            self.ir.set_mode(str(c["ir"]), now)
+            self.rt.ir_mode = self.ir.mode
+            self.rt.save()
+            return f"IR light {self.ir.mode}"
         if c.get("forget_training"):
             self.gallery.forget()
             self.check = self.gallery.check()
@@ -343,7 +355,13 @@ def main(argv=None) -> None:
     embedder = vision.Embedder(mdir / m["embedder"], int(m["threads"]))
     emb_lock = threading.Lock()          # one interpreter, used by the vision thread and by labelling
 
+    gray = bool(cfg["vision"]["match_grayscale"])
+
     def embed(im: Image.Image):
+        # NoIR camera: daylight colours are off and IR night frames are grey, so
+        # compare in black and white to make day and night visits look alike.
+        if gray:
+            im = im.convert("L").convert("RGB")
         with emb_lock:
             return embedder.embed(im)
 
@@ -353,7 +371,11 @@ def main(argv=None) -> None:
 
     r = cfg["recognizer"]
     gallery = Gallery(cfg.data_dir, embed_file, k=int(r["k"]), threshold=rt.threshold, margin=rt.margin,
-                      min_visits=int(r["min_visits"]))
+                      min_visits=int(r["min_visits"]),
+                      cache_name="embeddings-gray.npz" if gray else "embeddings.npz")
+    i = cfg["ir"]
+    ir = IrLight(None if i["gpio"] in (None, "", -1) else int(i["gpio"]), rt.ir_mode, float(i["lux_on"]),
+                 float(i["lux_off"]), float(i["min_switch_s"]))
 
     c = cfg["camera"]
     if a.camera_folder:
@@ -377,12 +399,12 @@ def main(argv=None) -> None:
                     on_connected=lambda: brain_ref["b"].put("mqtt_up"))
     brain = Brain(cfg, rt, gallery, send=lambda cmd: ctl.send(cmd),
                   publish_json=link.publish_json, publish_bytes=link.publish_bytes,
-                  stats=lambda: vision_loop.stats() if vision_loop else {})
+                  stats=lambda: vision_loop.stats() if vision_loop else {}, ir=ir)
     brain_ref["b"] = brain
     ctl = controller.Link(port, on_state=lambda s: brain.put("ctl_state", s),
                           on_online=lambda on: brain.put("ctl_online", on),
                           on_error=lambda cmd, why: brain.put("ctl_error", cmd, why))
-    vision_loop = VisionLoop(cfg, cam, detector, embed, gallery, brain.q)
+    vision_loop = VisionLoop(cfg, cam, detector, embed, gallery, brain.q, ir)
 
     keep_buttons = [] if a.no_buttons else __import__("petdoor.buttons", fromlist=["start"]).start(
         cfg["paw"], lambda name: brain.put("paw", name))

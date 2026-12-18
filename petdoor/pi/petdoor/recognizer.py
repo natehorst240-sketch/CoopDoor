@@ -37,7 +37,7 @@ class Match:
 class Gallery:
     def __init__(self, root: Path, embed: Callable[[Path], np.ndarray], k: int = 3,
                  threshold: float = 0.70, margin: float = 0.05, min_visits: int = 10,
-                 keep_unlabelled: int = 300) -> None:
+                 keep_unlabelled: int = 300, cache_name: str = "embeddings.npz") -> None:
         self.root = Path(root)
         self.embed = embed
         self.k, self.threshold, self.margin, self.min_visits = k, threshold, margin, min_visits
@@ -46,7 +46,7 @@ class Gallery:
         (self.root / "crops").mkdir(parents=True, exist_ok=True)
         for lab in LABELS:
             (self.root / "gallery" / lab).mkdir(parents=True, exist_ok=True)
-        self._cache_path = self.root / "embeddings.npz"
+        self._cache_path = self.root / cache_name
         self._vecs: dict[str, np.ndarray] = {}      # "label/event/n.jpg" -> unit vector
         self._load_cache()
         self.rebuild()

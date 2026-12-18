@@ -212,6 +212,10 @@
       <tr><td>Recognition</td><td id="petRec">–</td></tr>
       <tr><td>Self-test</td><td id="petCheck">–</td></tr>
       <tr><td>Camera</td><td id="petCam">–</td></tr>
+      <tr id="petIrRow" hidden><td>IR light</td><td><span id="petIr">–</span>
+        <div class="lab" role="group" aria-label="IR light">
+          <button class="small" data-pir="auto">Auto</button><button class="small" data-pir="on">On</button><button class="small" data-pir="off">Off</button>
+        </div></td></tr>
     </tbody></table>
     <div class="thr">
       <label for="petThr">Match threshold</label>
@@ -401,6 +405,12 @@ function renderPet(p) {
   $("petCam").textContent = v ? (v.camera_ok === false ? "CAMERA ERROR" :
     `${v.fps} fps · detect ${v.ms?.detect ?? "–"} ms · match ${v.ms?.embed ?? "–"} ms`) : "–";
   $("petCam").className = v && v.camera_ok === false ? "alert" : "";
+  if (v && v.lux != null) $("petCam").textContent += ` · light ${v.lux} lux`;
+  $("petIrRow").hidden = !(v && v.ir_present);
+  if (v && v.ir_present) {
+    $("petIr").textContent = `${v.ir_on ? "on" : "off"} (${v.ir_mode})`;
+    document.querySelectorAll("[data-pir]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pir === v.ir_mode)));
+  }
   const paw = st.paw || {};
   const names = Object.keys(paw);
   if ($("petPaw").dataset.names !== names.join(",")) {
@@ -438,6 +448,8 @@ document.querySelectorAll("[data-pmode]").forEach((b) => b.addEventListener("cli
 }));
 document.querySelectorAll("[data-pdoor]").forEach((b) => b.addEventListener("click", () =>
   petCmd({ door: b.dataset.pdoor }, b.textContent)));
+document.querySelectorAll("[data-pir]").forEach((b) => b.addEventListener("click", () =>
+  petCmd({ ir: b.dataset.pir }, `IR light ${b.dataset.pir}`)));
 $("petThrSave").addEventListener("click", () => {
   const v = Number($("petThr").value);
   petCmd({ settings: { threshold: v } }, `Threshold ${v}`);
