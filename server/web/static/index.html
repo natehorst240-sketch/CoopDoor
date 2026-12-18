@@ -137,6 +137,31 @@
     margin-left: 12px; margin-right: 12px; }
   details.fold.sched > :last-child, details.fold.chart > :last-child, details.fold.svc > :last-child { margin-bottom: 12px; }
   #msg { min-height: 1.4em; color: var(--cyan); text-shadow: 0 0 6px rgba(0,240,255,.6); }
+  /* dog door */
+  details.fold.pet > :not(summary) { margin-left: 12px; margin-right: 12px; }
+  details.fold.pet > :last-child { margin-bottom: 12px; }
+  .pet .modes button { flex: 1 1 0; }
+  .pet .modes button[aria-pressed="true"], .pet .lab button[aria-pressed="true"] {
+    background: linear-gradient(rgba(0,240,255,.3), rgba(0,240,255,.3)), #14042e; color: #fff;
+    border-color: var(--cyan); box-shadow: 0 0 10px rgba(0,240,255,.5); }
+  .pet .paw label { display: flex; align-items: center; gap: 8px; padding: 6px 0; color: var(--heading); }
+  .pet input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--pink); }
+  .pet h3 { font-size: .8rem; margin: 14px 0 6px; }
+  .pet .thr { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+  .pet .thr input { font: inherit; width: 5.5em; color: var(--heading); background: #14042e;
+    border: 1px solid var(--cyan); border-radius: 4px; padding: 5px 8px; color-scheme: dark; }
+  .pet .ev { display: grid; grid-template-columns: 96px 1fr; gap: 10px; padding: 8px 0;
+    border-bottom: 1px solid var(--divider); align-items: start; }
+  .pet .ev.noimg { grid-template-columns: 1fr; }
+  .pet .ev img { width: 96px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 3px; cursor: zoom-in;
+    border: 1px solid var(--divider); background: #000; }
+  .pet .ev .what { color: var(--heading); }
+  .pet .ev .when, .pet .ev .why { font-size: .82rem; color: var(--text); }
+  .pet .ev .lab { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .pet .alert { color: var(--red); }
+  #petMsg { min-height: 1.3em; color: var(--cyan); font-size: .9rem; }
+  dialog.pic { max-width: min(96vw, 900px); padding: 8px; background: #120529; }
+  dialog.pic img { display: block; max-width: 100%; height: auto; }
   details { margin-top: 14px; padding: 10px 12px; }
   summary { cursor: pointer; }
   details small { color: var(--text); }
@@ -167,6 +192,43 @@
     <div><div class="title" id="cmdTitle"></div><div class="sub" id="cmdSub"></div></div>
   </div>
   <div id="msg"></div>
+
+  <details class="fold pet glass" id="foldPet">
+    <summary><span class="ft" id="petTitle">Dog door</span><span class="fv"><b id="petSum">–</b></span></summary>
+    <div class="row modes" role="group" aria-label="Dog door mode">
+      <button data-pmode="auto">Auto</button>
+      <button data-pmode="locked">Locked</button>
+      <button data-pmode="open">Open</button>
+    </div>
+    <div class="row">
+      <button data-pdoor="open">Open now</button>
+      <button data-pdoor="close">Close now</button>
+    </div>
+    <div id="petMsg"></div>
+    <div class="paw" id="petPaw"></div>
+    <table><tbody>
+      <tr><td>Door</td><td id="petDoor">–</td></tr>
+      <tr><td>Dog door Pi</td><td id="petLink">–</td></tr>
+      <tr><td>Recognition</td><td id="petRec">–</td></tr>
+      <tr><td>Self-test</td><td id="petCheck">–</td></tr>
+      <tr><td>Camera</td><td id="petCam">–</td></tr>
+    </tbody></table>
+    <div class="thr">
+      <label for="petThr">Match threshold</label>
+      <input type="number" id="petThr" min="0.3" max="0.99" step="0.01">
+      <button class="small" id="petThrSave">Save</button>
+    </div>
+    <h3>Recent</h3>
+    <div id="petEvents"><small>No events yet</small></div>
+    <div class="row"><button class="small" id="petMore">Show more</button></div>
+    <p><small><b>Auto</b> opens for him (camera) and for enabled paw buttons, then closes on its own.
+      <b>Locked</b> ignores the camera and paw buttons. <b>Open</b> holds it open. <b>Open now</b> works in
+      every mode and closes again after a minute.<br>
+      Teaching it: tap his name or <b>Not him</b> under each dog sighting. The camera only opens the door once enough
+      visits of him are labelled. The self-test shows how many labelled visits would be let in at the
+      current threshold: raise the threshold if other dogs get in, lower it if he is missed.</small></p>
+    <div class="row"><button class="small warn" id="petForget">Forget all labels</button></div>
+  </details>
 
   <details class="fold two glass" id="foldStatus">
     <summary><span class="sv"><i>Bat</i> <b id="sumBatt">–</b></span><span class="sv"><i>Status</i> <b id="sumLink">–</b></span></summary>
@@ -243,6 +305,7 @@
   <p id="killText"></p>
   <div class="row"><button id="killNo">Cancel</button><button class="warn" id="killYes">Kill chicken</button></div>
 </dialog>
+<dialog id="petPicDlg" class="pic glass"><img id="petPic" alt="Snapshot"></dialog>
 <script type="module">
 const $ = (id) => document.getElementById(id);
 const toLogin = () => { location.href = "/login"; };
@@ -295,7 +358,143 @@ function render(s) {
   lastCmd = s.command || null;
   showCommand();
   if (st.voltage !== undefined && s.updated !== battSeen) { battSeen = s.updated; loadBattery(); }
+  renderPet(s.pet);
 }
+
+/* ---------------- dog door ---------------- */
+let petRev = null, petLimit = 20, petName = "Dog", petBusy = false;
+const KIND = {
+  recognized: (e) => `Recognised ${petName}`, dog: () => "Dog seen", paw: (e) => `Paw button (${e.button})`,
+  manual: (e) => `Dashboard: ${e.detail}`, mode: (e) => `Mode ${e.detail}`, auto_close: () => "Closed by itself",
+  alert: (e) => e.detail, info: (e) => e.detail, setting: (e) => e.detail,
+};
+function renderPet(p) {
+  const card = $("foldPet");
+  if (!p) { card.hidden = true; return; }
+  card.hidden = false;
+  const st = p.state || {}, on = p.availability === "online";
+  petName = st.dog_name || "Dog";
+  $("petTitle").textContent = `${petName}'s door`;
+  $("petSum").textContent = on ? `${st.mode ?? "–"} · ${st.door ?? "–"}` : "OFFLINE";
+  $("petSum").className = on ? "" : "alert";
+  document.querySelectorAll("[data-pmode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pmode === st.mode)));
+  const closeIn = st.close_in_s != null && st.close_in_s >= 0 ? ` · closes in ${st.close_in_s} s` : "";
+  $("petDoor").textContent = (st.door ?? "–") + closeIn + (st.gave_up_closing ? " · BLOCKED, stopped trying to close" : "");
+  $("petDoor").className = ["obstructed", "fault"].includes(st.door) || st.gave_up_closing ? "alert" : "";
+  $("petLink").textContent = `${p.availability ?? "never seen"}` +
+    (st.controller_online === false ? " · motor controller OFFLINE" : st.controller_online ? " · controller ok" : "") +
+    (st.cpu_temp_c != null ? ` · ${st.cpu_temp_c} °C` : "");
+  $("petLink").className = on && st.controller_online !== false ? "" : "alert";
+  const r = st.recognizer;
+  if (r) {
+    $("petRec").textContent = r.ready
+      ? `on · ${r.him} visits of ${petName}, ${r.not_him} not him`
+      : `learning · ${r.him}/${r.min_visits} visits of ${petName} labelled (camera won't open yet)`;
+    const c = r.check || {};
+    $("petCheck").textContent = c.him && c.him.visits > 1
+      ? `lets in ${c.him.let_in}/${c.him.visits} of his visits, ${c.not_him.let_in}/${c.not_him.visits} others`
+      : "label more visits to test";
+    $("petCheck").className = c.not_him && c.not_him.let_in > 0 ? "alert" : "";
+    if (document.activeElement !== $("petThr")) $("petThr").value = r.threshold;
+  }
+  const v = st.vision;
+  $("petCam").textContent = v ? (v.camera_ok === false ? "CAMERA ERROR" :
+    `${v.fps} fps · detect ${v.ms?.detect ?? "–"} ms · match ${v.ms?.embed ?? "–"} ms`) : "–";
+  $("petCam").className = v && v.camera_ok === false ? "alert" : "";
+  const paw = st.paw || {};
+  const names = Object.keys(paw);
+  if ($("petPaw").dataset.names !== names.join(",")) {
+    $("petPaw").dataset.names = names.join(",");
+    $("petPaw").replaceChildren(...names.map((n) => {
+      const l = document.createElement("label"), cb = document.createElement("input");
+      cb.type = "checkbox"; cb.dataset.paw = n;
+      cb.addEventListener("change", () => petCmd({ paw: { [n]: cb.checked } }, `Paw button ${n} ${cb.checked ? "on" : "off"}`));
+      l.append(cb, ` Paw button: ${n}`);
+      return l;
+    }));
+  }
+  document.querySelectorAll("[data-paw]").forEach((cb) => { if (!petBusy) cb.checked = !!paw[cb.dataset.paw]; });
+  if (p.rev !== petRev) { petRev = p.rev; loadPetEvents(); }
+}
+
+async function petCmd(cmd, what) {
+  petBusy = true;
+  $("petMsg").textContent = `${what}…`;
+  try {
+    const r = await api("/api/pet/command", { method: "POST", headers: { "Content-Type": "application/json" },
+                                              body: JSON.stringify(cmd) });
+    const b = await r.json();
+    $("petMsg").textContent = r.ok && b.ok ? `${what}: done` : `${what}: ${b.detail || "failed"}`;
+    $("petMsg").className = r.ok && b.ok ? "" : "alert";
+  } catch (e) {
+    if (e.message !== "login required") { $("petMsg").textContent = `${what}: ${e}`; $("petMsg").className = "alert"; }
+  }
+  petBusy = false;
+  poll();
+}
+document.querySelectorAll("[data-pmode]").forEach((b) => b.addEventListener("click", () => {
+  if (b.dataset.pmode === "open" && !confirm("Hold the dog door open until you change the mode?")) return;
+  petCmd({ mode: b.dataset.pmode }, `Mode ${b.dataset.pmode}`);
+}));
+document.querySelectorAll("[data-pdoor]").forEach((b) => b.addEventListener("click", () =>
+  petCmd({ door: b.dataset.pdoor }, b.textContent)));
+$("petThrSave").addEventListener("click", () => {
+  const v = Number($("petThr").value);
+  petCmd({ settings: { threshold: v } }, `Threshold ${v}`);
+});
+$("petForget").addEventListener("click", () => {
+  if (confirm(`Remove every Him / Not him label? The camera will stop opening for ${petName} until you label again.`))
+    petCmd({ forget_training: true }, "Forget labels");
+});
+$("petMore").addEventListener("click", () => { petLimit += 30; loadPetEvents(); });
+
+async function loadPetEvents() {
+  try {
+    const r = await (await api(`/api/pet/events?limit=${petLimit}`)).json();
+    $("petMore").hidden = r.events.length < petLimit;
+    if (!r.events.length) { $("petEvents").replaceChildren(Object.assign(document.createElement("small"), { textContent: "No events yet" })); return; }
+    $("petEvents").replaceChildren(...r.events.map(petRow));
+  } catch (e) { /* offline: keep the list */ }
+}
+function petRow(e) {
+  const row = document.createElement("div");
+  row.className = "ev" + (e.has_image ? "" : " noimg");
+  if (e.has_image) {
+    const img = document.createElement("img");
+    img.loading = "lazy"; img.alt = "Snapshot"; img.src = `/api/pet/image/${encodeURIComponent(e.id)}`;
+    img.addEventListener("click", () => { $("petPic").src = img.src; $("petPicDlg").showModal(); });
+    row.append(img);
+  }
+  const box = document.createElement("div");
+  const what = document.createElement("div");
+  what.className = "what" + (e.kind === "alert" ? " alert" : "");
+  what.textContent = (KIND[e.kind] || ((x) => x.kind))(e);
+  const why = document.createElement("div");
+  why.className = "why";
+  const score = e.score ?? e.s_him;
+  why.textContent = [e.decision, score != null ? `match ${Number(score).toFixed(2)}` : "",
+                     e.s_not ? `not-him ${Number(e.s_not).toFixed(2)}` : ""].filter(Boolean).join(" · ");
+  const when = document.createElement("div");
+  when.className = "when";
+  when.textContent = e.t ? dayTime(e.t) : "";
+  box.append(what, why, when);
+  if (e.labelable) {
+    const lab = document.createElement("div");
+    lab.className = "lab";
+    for (const [val, text] of [["him", `${petName}`], ["not_him", "Not him"]]) {
+      const b = document.createElement("button");
+      b.className = "small"; b.textContent = text;
+      b.setAttribute("aria-pressed", String(e.label === val));
+      b.addEventListener("click", () => petCmd({ label: { event: e.id, as: e.label === val ? null : val } },
+        e.label === val ? "Remove label" : `Label: ${text}`));
+      lab.append(b);
+    }
+    box.append(lab);
+  }
+  row.append(box);
+  return row;
+}
+$("petPicDlg").addEventListener("click", () => $("petPicDlg").close());
 
 /* ---------------- command progress: waiting → done / failed ---------------- */
 // The door only checks in every few minutes, so the server keeps the last
@@ -571,7 +770,7 @@ $("killYes").addEventListener("click", () => { killStep++; killShow(); });
 $("killNo").addEventListener("click", () => $("killDlg").close());
 
 /* ---------------- collapsible cards: remember open/closed on this device ---------------- */
-for (const id of ["foldStatus", "foldSched"]) {
+for (const id of ["foldStatus", "foldSched", "foldPet"]) {
   const d = $(id), key = `fold:${id}`;
   if (localStorage.getItem(key) === "open") d.open = true;
   d.addEventListener("toggle", () => {

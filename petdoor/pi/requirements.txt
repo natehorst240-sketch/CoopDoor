@@ -1,0 +1,5 @@
+# pip, inside a venv made with --system-site-packages so the apt packages
+# python3-picamera2, python3-gpiozero, python3-numpy and python3-pil are used.
+ai-edge-litert==2.5.0
+paho-mqtt==2.2.0
+pyserial==3.5

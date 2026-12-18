@@ -28,6 +28,7 @@ import history
 import schedule
 import camera
 import icons
+import petdoor
 
 log = logging.getLogger("coopweb")
 STATIC_DIR = Path(__file__).parent / "static"
@@ -51,6 +52,7 @@ class Settings:
     session_days: int = 30
     cookie_secure: str = "auto"  # auto | true | false
     custom_icon: str = "/app/custom-icon/icon.png"
+    pet_base: str = "petdoor"  # dog door (Raspberry Pi) MQTT topic prefix; "" = no dog door
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -72,6 +74,7 @@ class Settings:
             session_days=int(e("SESSION_DAYS", "30")),
             cookie_secure=e("COOKIE_SECURE", "auto").lower(),
             custom_icon=e("CUSTOM_ICON", "/app/custom-icon/icon.png"),
+            pet_base=e("PET_TOPIC", "petdoor").strip().rstrip("/"),
         )
 
     def check(self) -> None:
@@ -144,11 +147,13 @@ class StatusHub:
         self.updated: Optional[float] = None
         self.mqtt_connected = False
         self.command: Optional[dict[str, Any]] = None  # last command sent from the page and its outcome
+        self.pet: Optional["petdoor.PetDoor"] = None   # dog door, if configured
         self._clients: set[WebSocket] = set()
 
     def snapshot(self) -> dict[str, Any]:
         return {"device": self.device, "state": self.state, "availability": self.availability,
-                "updated": self.updated, "mqtt_connected": self.mqtt_connected, "command": self.command}
+                "updated": self.updated, "mqtt_connected": self.mqtt_connected, "command": self.command,
+                "pet": self.pet.view() if self.pet else None}
 
     async def broadcast(self) -> None:
         msg = json.dumps(self.snapshot())
@@ -259,7 +264,10 @@ class MqttBridge:
             log.warning("MQTT connect failed: %s", reason_code)
             return
         self._connected.set()
-        client.subscribe([(self.state_topic, 0), (f"{self.state_topic}/availability", 0)])
+        subs = [(self.state_topic, 0), (f"{self.state_topic}/availability", 0)]
+        if self.hub.pet:
+            subs += [(t, 1) for t in petdoor.topics(self.hub.pet.base)]
+        client.subscribe(subs)
         self._post(self.hub.on_connection, True)
 
     def _on_disconnect(self, client, userdata, flags, reason_code, properties) -> None:
@@ -267,6 +275,12 @@ class MqttBridge:
         self._post(self.hub.on_connection, False)
 
     def _on_message(self, client, userdata, msg) -> None:
+        if self.hub.pet:
+            handler = petdoor.route(self.hub.pet, msg.topic, msg.payload)
+            if handler:
+                if self.loop:
+                    asyncio.run_coroutine_threadsafe(handler(), self.loop)
+                return
         if msg.topic == self.state_topic:
             try:
                 payload = json.loads(msg.payload)
@@ -305,6 +319,8 @@ def create_app(settings: Optional[Settings] = None,
     if hist_path is None:
         log.warning("%s missing: battery history is kept in memory only", data_dir)
     hub = StatusHub(s.device, history.BatteryHistory(hist_path))
+    if s.pet_base:
+        hub.pet = petdoor.PetDoor(s.pet_base, data_dir if hist_path else None, hub.broadcast)
     sched = schedule.Schedule(data_dir / "schedule.json" if hist_path else None)
     bridge = (bridge_factory or MqttBridge)(hub, s)
     sessions = auth.Sessions(s.session_secret, s.password_hash, s.session_days * 86400)
@@ -494,6 +510,36 @@ def create_app(settings: Optional[Settings] = None,
         except ValueError as e:
             raise HTTPException(400, str(e))
         return sched.view(datetime.now(timezone.utc))
+
+    # ------------------------------------------------------------- dog door
+    def pet_or_404() -> "petdoor.PetDoor":
+        if not hub.pet:
+            raise HTTPException(404, "no dog door configured (PET_TOPIC is empty)")
+        return hub.pet
+
+    @app.get("/api/pet/events")
+    async def pet_events(limit: int = 50, kind: str = "") -> dict[str, Any]:
+        pet = pet_or_404()
+        kinds = {k for k in kind.split(",") if k} or None
+        return {"rev": pet.rev, "events": pet.recent(min(max(limit, 1), 500), kinds)}
+
+    @app.get("/api/pet/image/{event_id}")
+    async def pet_image(event_id: str):
+        p = pet_or_404().image_path(event_id)
+        if not p:
+            raise HTTPException(404)
+        return FileResponse(p, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=86400"})
+
+    @app.post("/api/pet/command")
+    async def pet_command(request: Request) -> dict[str, Any]:
+        pet = pet_or_404()
+        try:
+            cmd = petdoor.validate_command(await request.json())
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+        res = await pet.command(cmd, bridge.publish)
+        log.info("dog door command %s: %s", cmd, res)
+        return res
 
     async def ws_allowed(websocket: WebSocket) -> bool:
         if not authed(websocket) or not auth.same_origin(websocket.headers.get("origin"),
