@@ -25,6 +25,11 @@ Pi through the Mosquitto broker on the home server (topics `petdoor/...`).
   controller needs a level shifter on its TX line. In `raspi-config`, under
   Interface, Serial: login shell **no**, serial hardware **yes**.
 
+Carrier board draft (not built): `carrier/petdoor_carrier.kicad_sch`, made by
+`carrier/make_schematic.py`. It uses the pins above, plus GPIO23 (pin 16) for an
+inside paw button (add a `[[paw]]` block with `gpio = 23`) and GPIO22 (pin 15),
+which holds the Pico in reset while it is high.
+
 ## Install on the Pi
 
 ```sh

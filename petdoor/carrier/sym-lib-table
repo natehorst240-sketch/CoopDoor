@@ -1,0 +1,5 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "CoopCarrier")(type "KiCad")(uri "${KIPRJMOD}/../../CoopCarrier.kicad_sym")(options "")(descr "Coop carrier symbols (BTT TMC2209)"))
+  (lib (name "PetCarrier")(type "KiCad")(uri "${KIPRJMOD}/PetCarrier.kicad_sym")(options "")(descr "Dog door carrier symbols"))
+)
