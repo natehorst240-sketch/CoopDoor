@@ -353,18 +353,18 @@ text("Q1: P-FET, drain to the input, source to the load; R1 turns it on,\n"
      "12 V sense: 100k/22k gives 2.16 V at 12 V, 2.70 V at 15 V (Pico ADC0).", 90, 74, 1.27)
 
 # ---- 5 V buck module ------------------------------------------------------
-box("5 V  (buck module, e.g. Pololu D36V28F5)", 285, 22)
-part("PetCarrier:Buck_Module_5V", "U1", "D36V28F5", 305, 50,
-     {"1": "+12V", "2": "GND", "3": "+5V", "4": "GND", "5": None, "6": None},
-     ref_at=(298, 40), val_at=(298, 42.5),
-     fields={"Note": "pin order NOT verified, check the module before layout"})
+box("5 V  (Pololu D36V28F5 step-down module)", 285, 22)
+part("PetCarrier:Pololu_D36V28Fx", "U1", "D36V28F5", 305, 50,
+     {"1": "+5V", "2": "GND", "3": "GND", "4": "+12V", "5": None, "6": None},
+     "PetCarrier:Pololu_D36V28Fx", ref_at=(298, 40), val_at=(298, 42.5),
+     fields={"Note": "pinout from Pololu's D36V28Fx dimension drawing (26 Mar 2019)"})
 C("C4", "100uF 10V", 340, 50, "+5V", "GND", fp="Capacitor_THT:CP_Radial_D6.3mm_P2.50mm", pol=True)
 C("C5", "100nF", 358, 50, "+5V", "GND")
 part("Device:D_Schottky", "D3", "B5819W", 380, 50, {"1": "VSYS", "2": "+5V"}, "Diode_SMD:D_SOD-123",
      ref_at=(376, 45), val_at=(376, 55.5),
      fields={"Note": "5 V to Pico VSYS; blocks Pico USB from back-feeding the 5 V rail"})
 flag("VSYS", 372, 66)
-text("EN and PG left open: confirm the module turns on with EN floating.\n"
+text("EN and PG left open. Pololu does not say on this drawing that EN floating = on: check it.\n"
      "+5V feeds the Pi (header pins 2/4), the IR light (JP1) and the Pico via D3.", 285, 72, 1.27)
 
 # ---- Pi Zero 2 W header ---------------------------------------------------
@@ -499,7 +499,8 @@ for i, side in enumerate(("L", "R")):
 
 # ---- Notes ----------------------------------------------------------------
 box("NOT VERIFIED  (check before ordering a board)", 20, 370)
-text("1. U1 is a generic symbol with no footprint: its pin numbers are not the module's physical order.\n"
+text("1. U1 pinout comes from Pololu's dimension drawing (silkscreen + hole positions); module sits component-side up.\n"
+     "   EN is left open: confirm the module runs with EN floating before relying on it.\n"
      "2. A1: confirm your Waveshare Pico 2 W has the standard Pico 40-pin layout.\n"
      "3. TMR sensor (54100): output type and supply range unknown. The 3V3 supply and 10k pull-up suit an\n"
      "   open-drain or a 3.3 V push-pull output only.\n"

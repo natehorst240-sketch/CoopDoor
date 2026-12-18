@@ -4453,7 +4453,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "PetCarrier:Buck_Module_5V"
+		(symbol "PetCarrier:Pololu_D36V28Fx"
 			(pin_names
 				(offset 1.016)
 			)
@@ -4468,7 +4468,7 @@
 					)
 				)
 			)
-			(property "Value" "Buck_Module_5V"
+			(property "Value" "Pololu_D36V28Fx"
 				(at 0 -8.89 0)
 				(effects
 					(font
@@ -4476,7 +4476,7 @@
 					)
 				)
 			)
-			(property "Footprint" ""
+			(property "Footprint" "PetCarrier:Pololu_D36V28Fx"
 				(at 0 0 0)
 				(effects
 					(font
@@ -4485,7 +4485,7 @@
 					(hide yes)
 				)
 			)
-			(property "Datasheet" "https://www.pololu.com/product/3782"
+			(property "Datasheet" "https://www.pololu.com/category/261"
 				(at 0 0 0)
 				(effects
 					(font
@@ -4494,7 +4494,7 @@
 					(hide yes)
 				)
 			)
-			(property "Description" "5 V step-down module (VIN, GND, VOUT, GND, EN, PG). Generic: pin numbers do not follow any module's physical order."
+			(property "Description" "Pololu D36V28Fx step-down regulator module. Pin numbers follow the board edge: 1 OUT, 2 GND, 3 GND, 4 IN, 5 EN, then 6 PG (inboard of EN)."
 				(at 0 0 0)
 				(effects
 					(font
@@ -4503,7 +4503,7 @@
 					(hide yes)
 				)
 			)
-			(symbol "Buck_Module_5V_0_1"
+			(symbol "Pololu_D36V28Fx_0_1"
 				(rectangle
 					(start -7.62 6.35)
 					(end 7.62 -6.35)
@@ -4516,11 +4516,11 @@
 					)
 				)
 			)
-			(symbol "Buck_Module_5V_1_1"
-				(pin power_in line
-					(at -10.16 3.81 0)
+			(symbol "Pololu_D36V28Fx_1_1"
+				(pin power_out line
+					(at 10.16 3.81 180)
 					(length 2.54)
-					(name "VIN"
+					(name "OUT"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -4553,10 +4553,10 @@
 						)
 					)
 				)
-				(pin power_out line
-					(at 10.16 3.81 180)
+				(pin passive line
+					(at 10.16 -3.81 180)
 					(length 2.54)
-					(name "VOUT"
+					(name "GND"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -4571,10 +4571,10 @@
 						)
 					)
 				)
-				(pin passive line
-					(at 10.16 -3.81 180)
+				(pin power_in line
+					(at -10.16 3.81 0)
 					(length 2.54)
-					(name "GND"
+					(name "IN"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -8058,7 +8058,7 @@
 		)
 		(uuid "094c60a0-fed6-5827-8629-b104fc95c419")
 	)
-	(text "5 V  (buck module, e.g. Pololu D36V28F5)"
+	(text "5 V  (Pololu D36V28F5 step-down module)"
 		(exclude_from_sim no)
 		(at 285 22 0)
 		(effects
@@ -8070,7 +8070,7 @@
 		(uuid "8320cfb9-b572-5f6b-85ed-41eeece3cba7")
 	)
 	(symbol
-		(lib_id "PetCarrier:Buck_Module_5V")
+		(lib_id "PetCarrier:Pololu_D36V28Fx")
 		(at 304.8 49.53 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -8096,7 +8096,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "PetCarrier:Pololu_D36V28Fx"
 			(at 304.8 49.53 0)
 			(effects
 				(font
@@ -8105,7 +8105,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://www.pololu.com/product/3782"
+		(property "Datasheet" "https://www.pololu.com/category/261"
 			(at 304.8 49.53 0)
 			(effects
 				(font
@@ -8114,7 +8114,7 @@
 				(hide yes)
 			)
 		)
-		(property "Note" "pin order NOT verified, check the module before layout"
+		(property "Note" "pinout from Pololu's D36V28Fx dimension drawing (26 Mar 2019)"
 			(at 304.8 49.53 0)
 			(effects
 				(font
@@ -8152,8 +8152,8 @@
 	)
 	(wire
 		(pts
-			(xy 294.64 45.72)
-			(xy 292.1 45.72)
+			(xy 314.96 45.72)
+			(xy 317.5 45.72)
 		)
 		(stroke
 			(width 0)
@@ -8162,8 +8162,8 @@
 		(uuid "d3615dac-52a9-5f67-9c70-30876ddaf9d0")
 	)
 	(symbol
-		(lib_id "power:+12V")
-		(at 292.1 45.72 90)
+		(lib_id "power:+5V")
+		(at 317.5 45.72 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -8171,7 +8171,7 @@
 		(dnp no)
 		(uuid "aa1c48e5-5056-50b0-8569-fec2f872fd60")
 		(property "Reference" "#PWR016"
-			(at 294.64 44.45 0)
+			(at 320.04 44.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8180,17 +8180,17 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "+12V"
-			(at 287.1 46.32 90)
+		(property "Value" "+5V"
+			(at 322.5 46.32 90)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
-			(at 292.1 45.72 0)
+			(at 317.5 45.72 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8199,7 +8199,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 292.1 45.72 0)
+			(at 317.5 45.72 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8290,75 +8290,6 @@
 	)
 	(wire
 		(pts
-			(xy 314.96 45.72)
-			(xy 317.5 45.72)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0f22fffa-48f2-5767-aabd-f402f0c182ca")
-	)
-	(symbol
-		(lib_id "power:+5V")
-		(at 317.5 45.72 270)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board no)
-		(dnp no)
-		(uuid "eeaf94de-43a7-587c-85c1-829d8e059d8e")
-		(property "Reference" "#PWR018"
-			(at 320.04 44.45 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Value" "+5V"
-			(at 322.5 46.32 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 317.5 45.72 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 317.5 45.72 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "fba65d8a-d4d6-5afd-becf-996ca503a769")
-		)
-		(instances
-			(project "petdoor_carrier"
-				(path "/76e1438b-41c2-5520-a57d-b7e64edc8f73"
-					(reference "#PWR018")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
 			(xy 314.96 53.34)
 			(xy 317.5 53.34)
 		)
@@ -8366,7 +8297,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "90304917-2a6d-5470-8a50-9692baf9d229")
+		(uuid "0f22fffa-48f2-5767-aabd-f402f0c182ca")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -8376,8 +8307,8 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "e4e77105-4751-5ebe-9934-093a0648fc6d")
-		(property "Reference" "#PWR019"
+		(uuid "eeaf94de-43a7-587c-85c1-829d8e059d8e")
+		(property "Reference" "#PWR018"
 			(at 320.04 52.07 0)
 			(effects
 				(font
@@ -8407,6 +8338,75 @@
 		)
 		(property "Datasheet" ""
 			(at 317.5 53.34 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "fba65d8a-d4d6-5afd-becf-996ca503a769")
+		)
+		(instances
+			(project "petdoor_carrier"
+				(path "/76e1438b-41c2-5520-a57d-b7e64edc8f73"
+					(reference "#PWR018")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 294.64 45.72)
+			(xy 292.1 45.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "90304917-2a6d-5470-8a50-9692baf9d229")
+	)
+	(symbol
+		(lib_id "power:+12V")
+		(at 292.1 45.72 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(dnp no)
+		(uuid "e4e77105-4751-5ebe-9934-093a0648fc6d")
+		(property "Reference" "#PWR019"
+			(at 294.64 44.45 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Value" "+12V"
+			(at 287.1 46.32 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 292.1 45.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 292.1 45.72 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9068,7 +9068,7 @@
 		)
 		(uuid "5e9a9509-cebc-5857-91eb-9769aaac1f44")
 	)
-	(text "EN and PG left open: confirm the module turns on with EN floating.\n+5V feeds the Pi (header pins 2/4), the IR light (JP1) and the Pico via D3."
+	(text "EN and PG left open. Pololu does not say on this drawing that EN floating = on: check it.\n+5V feeds the Pi (header pins 2/4), the IR light (JP1) and the Pico via D3."
 		(exclude_from_sim no)
 		(at 285 72 0)
 		(effects
@@ -18819,7 +18819,7 @@
 		)
 		(uuid "90bec47d-58cf-5ca3-8373-e8358e390a35")
 	)
-	(text "1. U1 is a generic symbol with no footprint: its pin numbers are not the module's physical order.\n2. A1: confirm your Waveshare Pico 2 W has the standard Pico 40-pin layout.\n3. TMR sensor (54100): output type and supply range unknown. The 3V3 supply and 10k pull-up suit an\n   open-drain or a 3.3 V push-pull output only.\n4. J1: pin 1 is taken as the centre (+) pin; check the jack you use.\n5. Q1 AO4407A: SO-8 pinout S-S-S-G-D-D-D-D (drawn with KiCad's FDS9435A symbol). Check its Vgs rating.\n6. IR light: bridge JP1 to 5 V or 12 V to suit your IR board.\n7. Pico 2 W antenna end: keep copper and parts out from under it.\n8. Nothing here has been built or tested."
+	(text "1. U1 pinout comes from Pololu's dimension drawing (silkscreen + hole positions); module sits component-side up.\n   EN is left open: confirm the module runs with EN floating before relying on it.\n2. A1: confirm your Waveshare Pico 2 W has the standard Pico 40-pin layout.\n3. TMR sensor (54100): output type and supply range unknown. The 3V3 supply and 10k pull-up suit an\n   open-drain or a 3.3 V push-pull output only.\n4. J1: pin 1 is taken as the centre (+) pin; check the jack you use.\n5. Q1 AO4407A: SO-8 pinout S-S-S-G-D-D-D-D (drawn with KiCad's FDS9435A symbol). Check its Vgs rating.\n6. IR light: bridge JP1 to 5 V or 12 V to suit your IR board.\n7. Pico 2 W antenna end: keep copper and parts out from under it.\n8. Nothing here has been built or tested."
 		(exclude_from_sim no)
 		(at 20 378 0)
 		(effects
