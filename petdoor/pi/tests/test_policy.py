@@ -95,3 +95,46 @@ def test_controller_offline_does_not_send():
     x.controller_online = False
     d = x.recognized(0, 0.9)
     assert d.command is None and "offline" in d.event["decision"]
+
+
+def fresh(mode):
+    """A policy as built after a service restart: saved mode, nothing else known."""
+    x = Policy(hold_open_s=10, manual_hold_s=60, retry_close_s=15, max_close_tries=3,
+               paw_enabled={"outside": True}, mode=mode)
+    x.link(True)
+    return x
+
+
+def test_restart_auto_with_door_open_schedules_close():
+    x = fresh("auto")
+    assert x.door_state(100, "open").command is None
+    assert x.close_at == 110
+    assert x.tick(109).command is None
+    assert x.tick(110).command == "close"
+
+
+def test_restart_locked_with_door_open_closes_now():
+    x = fresh("locked")
+    assert x.door_state(100, "open").command == "close"
+    x2 = fresh("locked")
+    assert x2.door_state(100, "unknown").command == "close"   # Pico restarted mid-swing
+
+
+def test_restart_door_closed_does_nothing():
+    for mode in ("auto", "locked"):
+        x = fresh(mode)
+        assert x.door_state(100, "closed").command is None and x.close_at is None
+
+
+def test_resync_only_once_then_after_link_loss():
+    x = fresh("locked")
+    assert x.door_state(100, "open").command == "close"
+    assert x.door_state(101, "open").command is None        # not repeated on every state
+    x.link(False)
+    x.link(True)
+    assert x.door_state(200, "open").command == "close"      # controller came back: check again
+
+
+def test_restart_open_mode_leaves_it_to_tick():
+    x = fresh("open")
+    assert x.door_state(100, "open").command is None and x.close_at is None

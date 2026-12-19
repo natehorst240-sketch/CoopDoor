@@ -43,6 +43,7 @@ class Policy:
     gave_up: bool = False                  # closing failed max_close_tries times
     hold_open_resend_s: float = 10.0       # open mode: resend OPEN at most this often
     _last_hold_open: float = -1e9
+    _synced: bool = False                  # seen a door state since start / since the controller came back
 
     # ------------------------------------------------------------ inputs
     def set_mode(self, mode: str, now: float) -> Decision:
@@ -111,7 +112,33 @@ class Policy:
         if self.close_at is not None and self.mode != "open":
             self.close_at = max(self.close_at, now + self.hold_open_s)
 
+    def link(self, online: bool) -> None:
+        """Controller link up/down. After it comes back, the next door state is
+        checked against the mode again (the controller may have restarted)."""
+        self.controller_online = online
+        if not online:
+            self._synced = False
+
     def door_state(self, now: float, state: str) -> Decision:
+        d = self._door_state(now, state)
+        if not self._synced:
+            self._synced = True
+            if d.command is None:
+                d = self._resync(now, state, d)
+        return d
+
+    def _resync(self, now: float, state: str, d: Decision) -> Decision:
+        """First door state after a (re)start: the saved mode decides what the
+        door should be doing, since no deadline survived the restart."""
+        if state in CLOSEDISH or state == "fault" or self.mode == "open":
+            return d
+        if self.mode == "locked":
+            return Decision("close", {"kind": "info", "detail": f"door {state} on start in locked mode: closing"})
+        if self.close_at is None and not self.gave_up:
+            self.close_at = now + self.hold_open_s
+        return d
+
+    def _door_state(self, now: float, state: str) -> Decision:
         prev, self.door = self.door, state
         if state == "obstructed" and prev != "obstructed":
             self.close_tries += 1

@@ -90,3 +90,23 @@ def test_commands_mode_paw_settings_and_stale_door(tmp_path):
     brain.publish_state(1.8e9)
     st = [o for s, o in msgs if s == "state"][-1]
     assert st["mode"] == "locked" and st["paw"] == {"outside": False} and st["recognizer"]["him"] == 0
+
+
+def test_manual_close_in_open_mode_is_saved(tmp_path):
+    brain, *_ , sent, msgs, blobs = make(tmp_path)
+    brain.command({"id": "m1", "mode": "open"}, 100)
+    assert brain.rt.mode == "open"
+    brain.command({"id": "c1", "door": "close", "at": 101}, 101)
+    assert brain.policy.mode == "auto" and brain.rt.mode == "auto"
+    import json
+    assert json.loads((tmp_path / "settings.json").read_text())["mode"] == "auto"
+
+
+def test_restart_with_door_open_in_auto_closes_after_hold(tmp_path):
+    brain, *_ , sent, msgs, blobs = make(tmp_path)
+    brain.policy.link(False)
+    brain.policy.link(True)                         # as after a restart: no door state seen yet
+    brain.handle(("ctl_state", {"door": "open"}), 100)
+    assert sent == []
+    brain.apply(brain.policy.tick(100 + brain.policy.hold_open_s), 100 + brain.policy.hold_open_s)
+    assert sent == ["CLOSE"]

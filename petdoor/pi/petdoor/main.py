@@ -214,7 +214,7 @@ class Brain:
             self.apply(self.policy.door_state(now, item[1]["door"]), now)
             self._dirty = True
         elif kind == "ctl_online":
-            self.policy.controller_online = item[1]
+            self.policy.link(item[1])
             self.emit({"kind": "alert" if not item[1] else "info",
                        "detail": "controller " + ("online" if item[1] else "OFFLINE")}, now)
         elif kind == "ctl_error":
@@ -264,6 +264,9 @@ class Brain:
             if isinstance(at, (int, float)) and abs(now - at) > 60 and now > 1.7e9:
                 raise ValueError("command too old, not run")
             self.apply(self.policy.manual(now, c["door"]), now)
+            if self.rt.mode != self.policy.mode:      # a close in open mode drops to auto: keep that
+                self.rt.mode = self.policy.mode
+                self.rt.save()
             return f"door {c['door']}"
         if "mode" in c:
             self.apply(self.policy.set_mode(c["mode"], now), now)
