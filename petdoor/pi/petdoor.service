@@ -1,0 +1,17 @@
+[Unit]
+Description=Dog door (camera recognition, paw buttons, MQTT)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=petdoor
+Group=petdoor
+SupplementaryGroups=video gpio dialout
+WorkingDirectory=/opt/petdoor/app
+ExecStart=/opt/petdoor/venv/bin/python -m petdoor --config /etc/petdoor/config.toml
+Restart=always
+RestartSec=5
+StateDirectory=petdoor
+
+[Install]
+WantedBy=multi-user.target

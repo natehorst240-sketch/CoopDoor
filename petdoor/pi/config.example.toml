@@ -1,0 +1,59 @@
+# Copy to /etc/petdoor/config.toml. Anything left out uses the default shown.
+dog_name = "Dog"                 # shown on the dashboard
+data_dir = "/var/lib/petdoor"    # labelled photos, settings
+
+[mqtt]
+host = "192.168.68.61"           # the home server running Mosquitto
+port = 1883
+base = "petdoor"                 # topic prefix; the dashboard expects "petdoor"
+
+[camera]
+width = 640
+height = 480
+fps = 5
+hflip = false                    # set to match how the camera is mounted
+vflip = false
+
+[ir]                             # IR illuminator for the NoIR camera
+# gpio = 27                      # uncomment if the Pi switches the IR LEDs (through a MOSFET);
+                                 # leave out for IR boards with their own light sensor
+mode = "auto"                    # auto | on | off  (also on the dashboard)
+lux_on = 5                       # auto: on below this camera light reading ...
+lux_off = 60                     # ... off above this; must be above the reading with only IR lit
+min_switch_s = 60
+
+[models]
+dir = "/opt/petdoor/models"      # fetch_models.sh puts them here
+threads = 4
+
+[vision]
+match_grayscale = true           # NoIR: compare in black and white so day and IR-night visits match
+min_dog_score = 0.45             # detector confidence for "that's a dog"
+min_box_fraction = 0.03          # ignore dogs smaller than 3 % of the picture (far away)
+confirm_frames = 2               # matching frames needed ...
+confirm_window_s = 4.0           # ... within this many seconds, before opening
+visit_gap_s = 8.0                # no dog for this long ends a visit (one log entry per visit)
+crops_per_visit = 3
+check_every_s = 5.0              # run the detector at least this often even with no motion
+
+[recognizer]                     # threshold and margin can also be changed on the dashboard
+threshold = 0.70
+margin = 0.05
+min_visits = 10                  # labelled visits of him needed before the camera may open the door
+k = 3
+
+[door]
+hold_open_s = 12                 # auto mode: close this long after the last trigger
+manual_hold_s = 60               # dashboard "Open now": close after this
+retry_close_s = 15               # after the controller reports an obstruction
+max_close_tries = 3
+
+[controller]
+port = "/dev/serial0"            # Pi UART: GPIO14 TXD, GPIO15 RXD
+baud = 115200
+
+[[paw]]                          # one block per paw button (switch from the GPIO to GND)
+name = "outside"
+gpio = 17
+min_press_s = 0.3
+enabled = true                   # starting value; the dashboard switch overrides it
