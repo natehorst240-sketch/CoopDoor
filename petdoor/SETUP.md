@@ -116,3 +116,67 @@ The controller must keep the dog safe on its own:
 - **Watchdog:** if no line arrives from the Pi for 30 s while the door is open,
   close it (with the same obstruction handling). Otherwise a crashed Pi would
   leave the door open.
+
+## Pico controller
+
+`pico/` is the controller firmware for the Pico 2 W on the carrier board
+(MicroPython). Settings are in `pico/config.py`; lines marked `CHECK` depend on
+your build and have not been verified.
+
+Install: flash the Pico 2 W MicroPython firmware from micropython.org, then copy
+the files (`mpremote` is on PyPI):
+
+```sh
+cd petdoor/pico
+mpremote cp config.py tmc2209.py motion.py door.py hw.py main.py :
+mpremote reset
+```
+
+`mpremote repl` shows its output and takes the same commands as the Pi, plus:
+
+- `INFO`: each driver's IOIN, GSTAT, DRV_STATUS, StallGuard value, DIAG and sensor pins.
+- `SG`: the StallGuard value (SG_RESULT) of both drivers right now.
+- `JOG L 200` / `JOG R -200`: move one leaf by that many microsteps, with no
+  safety checks. The door then needs a `CLOSE` to find closed again.
+
+Commissioning, with nobody in the doorway:
+
+1. With the 12 V on, `INFO` must show `ioin=0x21......` for both drivers.
+   Otherwise the door stays in `fault reason=driver`.
+2. Sensor: `INFO` with the left leaf closed, then open by hand. `tmr` must change;
+   set `TMR_CLOSED_LEVEL` to the closed value.
+3. Direction: `STOP`, then `JOG L 100` and `JOG R 100` must both swing the
+   leaves towards open. Flip `SHAFT` for a leaf that goes the wrong way.
+4. `CLOSE` homes the door (`reason=homing`). Then try `OPEN` and `CLOSE`.
+5. StallGuard: the StallGuard register addresses (TCOOLTHRS 0x14, SGTHRS 0x40,
+   SG_RESULT 0x41) and DIAG being active high come from memory: the datasheet
+   could not be fetched when this was written. Confirm them in the TMC2209
+   datasheet. Then, while a leaf closes, watch `SG` free and then with a hand
+   gently holding the leaf. The stall trips when SG_RESULT drops below 2×SGTHRS,
+   so set `SGTHRS` between the two. Test with something soft in the doorway:
+   the door must stop and reopen (`STATE obstructed reason=stall`).
+6. A leaf that is blocked and never reaches the sensor also counts as blocked
+   (`reason=no_sensor`), even if StallGuard misses it.
+
+Behaviour:
+- **Opening:** pulls the lock pin first (`LOCK_PULL_MS`) and releases it once the leaves are 15° open.
+- **Closing:** the lock pin is pulled again for the last 15°. The door reports
+  `closed` only once the left sensor sees it. The leaf then closes 1° more to seat
+  against the frame, and the pin drops in.
+- **Solenoid timing:** the solenoid is never on longer than `LOCK_MAX_ON_MS`.
+  This assumes the 412's spring pushes the pin out and power pulls it in. Swap
+  the logic if your lock works the other way round.
+- **Motors:** enabled while moving and while held open. They are off when closed and locked.
+- **Restart:** after a restart, the door is `closed` if the left sensor sees it;
+  otherwise it is `unknown` and must close once (homing) before it will open.
+  The right leaf has no sensor: homing drives it into its stop.
+- **Watchdog:** with no line from the Pi for 30 s, a door that is not closed
+  closes. If it is blocked, it retries up to 3 times, 15 s apart.
+- **Motor skipping:** with no encoder, steps lost while blocked make the reopen
+  overshoot a little. The next close corrects it at the sensor.
+- **`STATE` extras:** `lock=1` means the solenoid is off (pin in), `v` is the 12 V
+  reading, and `pos` is each leaf's position in microsteps from closed.
+
+Tests run on a PC (`python3 -m pytest petdoor/pico/tests`). They check the TMC2209
+code against the coop firmware's C version, and run the door logic against a
+simulated door. Nothing has been run on a real Pico yet.
