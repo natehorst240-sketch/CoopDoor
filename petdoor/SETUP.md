@@ -28,7 +28,7 @@ Pi through the Mosquitto broker on the home server (topics `petdoor/...`).
 Carrier board draft (not built): `carrier/petdoor_carrier.kicad_sch`, made by
 `carrier/make_schematic.py`. It uses the pins above, plus GPIO23 (pin 16) for an
 inside paw button (add a `[[paw]]` block with `gpio = 23`) and GPIO22 (pin 15),
-which holds the Pico in reset while it is high.
+which holds the Pico in reset while it is high. All parts are through-hole.
 
 ## Install on the Pi
 

@@ -302,19 +302,22 @@ def flag(net, x, y):
 
 
 # footprints (all checked to exist in the KiCad 9 footprint library or this repo)
-R0805 = "Resistor_SMD:R_0805_2012Metric"
-C0805 = "Capacitor_SMD:C_0805_2012Metric"
-SOT23 = "Package_TO_SOT_SMD:SOT-23"
+# Through-hole only.
+RAX = "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
+CDISC = "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
+TO92 = "Package_TO_SOT_THT:TO-92_Inline"
+TO220 = "Package_TO_SOT_THT:TO-220-3_Vertical"
+DO41 = "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal"
 XH2 = "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical"
 XH3 = "Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical"
 XH4 = "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical"
 
 
 def R(ref, val, x, y, a, b, **kw):
-    part("Device:R", ref, val, x, y, {"1": a, "2": b}, R0805, **kw)
+    part("Device:R", ref, val, x, y, {"1": a, "2": b}, RAX, **kw)
 
 
-def C(ref, val, x, y, a, b, fp=C0805, pol=False):
+def C(ref, val, x, y, a, b, fp=CDISC, pol=False):
     part("Device:C_Polarized" if pol else "Device:C", ref, val, x, y, {"1": a, "2": b}, fp)
 
 
@@ -331,16 +334,14 @@ part("Connector:Barrel_Jack", "J1", "12V DC jack", 30, 50, {"1": "VIN_RAW", "2":
      "Connector_BarrelJack:BarrelJack_Horizontal", ref_at=(22, 42), val_at=(22, 58))
 part("Device:Fuse", "F1", "3A mini blade", 60, 50, {"1": "VIN_RAW", "2": "VIN_F"},
      "Fuse:Fuseholder_Blade_Mini_Keystone_3568")
-part("Transistor_FET:FDS9435A", "Q1", "AO4407A", 95, 50,
-     {"1": "+12V", "2": "+12V", "3": "+12V", "4": "Q1_GATE",
-      "5": "VIN_F", "6": "VIN_F", "7": "VIN_F", "8": "VIN_F"},
-     "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", ref_at=(100, 48), val_at=(100, 51),
+part("Transistor_FET:IRF9540N", "Q1", "IRF9540N", 95, 50,
+     {"1": "Q1_GATE", "2": "VIN_F", "3": "+12V"}, TO220,
      fields={"Note": "reverse-polarity switch: drain to input, source to load"})
 R("R1", "10k", 120, 50, "Q1_GATE", "GND")
-part("Device:D_Zener", "D1", "BZT52C15", 145, 50, {"1": "+12V", "2": "Q1_GATE"},
-     "Diode_SMD:D_SOD-123", ref_at=(141, 45), val_at=(141, 55.5),
+part("Device:D_Zener", "D1", "1N4744A", 145, 50, {"1": "+12V", "2": "Q1_GATE"},
+     DO41, ref_at=(141, 45), val_at=(141, 55.5),
      fields={"Note": "gate-source clamp"})
-part("Device:D_TVS", "D2", "SMBJ15A", 175, 50, {"1": "+12V", "2": "GND"}, "Diode_SMD:D_SMB",
+part("Device:D_TVS", "D2", "P6KE18CA", 175, 50, {"1": "+12V", "2": "GND"}, "Diode_THT:D_DO-15_P10.16mm_Horizontal",
      ref_at=(171, 45), val_at=(171, 55.5))
 C("C1", "470uF 35V", 200, 50, "+12V", "GND", fp="Capacitor_THT:CP_Radial_D10.0mm_P5.00mm", pol=True)
 C("C2", "100nF", 218, 50, "+12V", "GND")
@@ -349,7 +350,7 @@ R("R3", "22k", 236, 82, "VIN_SENSE", "GND")
 C("C3", "100nF", 252, 82, "VIN_SENSE", "GND")
 flag("+12V", 60, 68)
 text("Q1: P-FET, drain to the input, source to the load; R1 turns it on,\n"
-     "D1 keeps Vgs under 15 V. Reverse the adapter and Q1 stays off.\n"
+     "D1 keeps Vgs under 15 V (IRF9540N: 20 V max). Reverse the adapter and Q1 stays off.\n"
      "12 V sense: 100k/22k gives 2.16 V at 12 V, 2.70 V at 15 V (Pico ADC0).", 90, 74, 1.27)
 
 # ---- 5 V buck module ------------------------------------------------------
@@ -360,7 +361,7 @@ part("PetCarrier:Pololu_D36V28Fx", "U1", "D36V28F5", 305, 50,
      fields={"Note": "pinout from Pololu's D36V28Fx dimension drawing (26 Mar 2019)"})
 C("C4", "100uF 10V", 340, 50, "+5V", "GND", fp="Capacitor_THT:CP_Radial_D6.3mm_P2.50mm", pol=True)
 C("C5", "100nF", 358, 50, "+5V", "GND")
-part("Device:D_Schottky", "D3", "B5819W", 380, 50, {"1": "VSYS", "2": "+5V"}, "Diode_SMD:D_SOD-123",
+part("Diode:1N5819", "D3", "1N5819", 380, 50, {"1": "VSYS", "2": "+5V"}, DO41,
      ref_at=(376, 45), val_at=(376, 55.5),
      fields={"Note": "5 V to Pico VSYS; blocks Pico USB from back-feeding the 5 V rail"})
 flag("VSYS", 372, 66)
@@ -402,9 +403,9 @@ for n in ("3", "8", "13", "18", "23", "28", "33", "38"):
     pico[n] = "GND"
 part("MCU_Module:RaspberryPi_Pico_W", "A1", "Pico 2 W", 215, 180, pico,
      "Module:RaspberryPi_Pico_Common_THT", ref_at=(185, 136), val_at=(185, 139))
-C("C8", "10uF", 270, 140, "+3V3", "GND")
+C("C8", "10uF 16V", 270, 140, "+3V3", "GND", fp="Capacitor_THT:CP_Radial_D5.0mm_P2.00mm", pol=True)
 R("R13", "1k", 270, 170, "STATUS_LED", "LED_A")
-part("Device:LED", "D4", "green", 285, 185, {"1": "GND", "2": "LED_A"}, "LED_SMD:LED_0805_2012Metric",
+part("Device:LED", "D4", "green", 285, 185, {"1": "GND", "2": "LED_A"}, "LED_THT:LED_D3.0mm",
      ref_at=(281, 180), val_at=(281, 190.5))
 part("Connector_Generic:Conn_01x04", "J6", "AUX I2C", 285, 215,
      {"1": "+3V3", "2": "AUX_SDA", "3": "AUX_SCL", "4": "GND"},
@@ -448,18 +449,20 @@ R("R4", "1k", 30, 322, "PI_TXD", "PICO_RX")
 R("R5", "1k", 48, 322, "PICO_TX", "PI_RXD")
 text("115200 8N1", 22, 340, 1.27)
 
-# Pi GPIO22 holds the Pico in reset (open drain, so a booting Pi can't)
+# Pi GPIO22 holds the Pico in reset (open collector, so a booting Pi can't)
 box("PICO RESET", 75, 300)
-part("Transistor_FET:AO3400A", "Q2", "AO3400A", 100, 322,
-     {"1": "PICO_RESET", "2": "GND", "3": "PICO_RUN"}, SOT23)
-R("R6", "100k", 85, 335, "PICO_RESET", "GND")
-part("Switch:SW_Push", "SW1", "RESET", 120, 345, {"1": "PICO_RUN", "2": "GND"},
-     "Button_Switch_THT:SW_PUSH_6mm", ref_at=(116, 340), val_at=(116, 351))
+R("R30", "10k", 86, 322, "PICO_RESET", "RST_B")
+R("R6", "100k", 86, 349, "RST_B", "GND")
+part("Transistor_BJT:2N3904", "Q2", "2N3904", 108, 325,
+     {"1": "GND", "2": "RST_B", "3": "PICO_RUN"}, TO92,
+     ref_at=(114, 323), val_at=(114, 327.5))
+part("Switch:SW_Push", "SW1", "RESET", 125, 350, {"1": "PICO_RUN", "2": "GND"},
+     "Button_Switch_THT:SW_PUSH_6mm", ref_at=(121, 345), val_at=(121, 356))
 
 # Paw buttons (to the Pi; switch closes to GND)
-box("PAW BUTTONS  (to Pi; switch to GND)", 145, 300)
+box("PAW BUTTONS  (to Pi; switch to GND)", 150, 300)
 for i, side in enumerate(("OUT", "IN")):
-    x = 155 + i * 68
+    x = 160 + i * 68
     n = 7 + i * 3
     part("Connector_Generic:Conn_01x02", "J%d" % (3 + i), "PAW_" + side, x, 322,
          {"1": "PAW_%s_SW" % side, "2": "GND"}, XH2)
@@ -467,30 +470,49 @@ for i, side in enumerate(("OUT", "IN")):
     R("R%d" % (n + 1), "10k", x + 38, 322, "PI_3V3", "PAW_" + side)
     C("C%d" % (6 + i), "100nF", x + 38, 354, "PAW_" + side, "GND")
 
-# IR illuminator (Pi GPIO27)
-box("IR LIGHT  (Pi GPIO27, low-side switch)", 292, 300)
-part("Connector_Generic:Conn_01x02", "J5", "IR_LIGHT", 303, 322, {"1": "IR_V", "2": "IR_SW"}, XH2)
-part("Jumper:SolderJumper_3_Open", "JP1", "IR 5V/12V", 308, 350, {"1": "+5V", "2": "IR_V", "3": "+12V"},
-     "Jumper:SolderJumper-3_P1.3mm_Open_RoundedPad1.0x1.5mm", ref_at=(304, 343), val_at=(304, 345.5),
-     fields={"Note": "bridge to the voltage your IR board needs"})
-R("R9", "100R", 328, 322, "IR_EN", "IR_GATE")
-part("Transistor_FET:AO3400A", "Q3", "AO3400A", 353, 322, {"1": "IR_GATE", "2": "GND", "3": "IR_SW"}, SOT23)
-R("R12", "100k", 338, 345, "IR_GATE", "GND")
 
-# Lock solenoid (Adafruit 412, 12 V)
-box("LOCK SOLENOID  (Adafruit 412, 12 V)", 375, 300)
-part("Connector_Generic:Conn_01x02", "J9", "LOCK", 388, 322, {"1": "+12V", "2": "LOCK_SW"}, XH2,
+# ---- Load drivers (IR light, lock) -----------------------------------------
+# GPIO high: NPN on, PNP on, MOSFET gate at 12 V, load on. GPIO low, floating
+# or unpowered: the 100k keeps the NPN off, the 10k keeps the PNP off, the
+# gate 10k holds the MOSFET off. Non-inverting, so firmware is unchanged.
+def driver(p, en, x0, y0, sw, refs):
+    rb, rbe, qn, rc, rpu, qp, rg, qm = refs
+    R(rb, "4.7k", x0 + 40, y0, en, p + "_B")
+    R(rbe, "100k", x0 + 50, y0 + 16, p + "_B", "GND")
+    part("Transistor_BJT:2N3904", qn, "2N3904", x0 + 70, y0 + 4,
+         {"1": "GND", "2": p + "_B", "3": p + "_NC"}, TO92,
+         ref_at=(x0 + 76, y0 + 2), val_at=(x0 + 76, y0 + 6.5))
+    R(rc, "2.2k", x0 + 88, y0, p + "_NC", p + "_PB")
+    R(rpu, "10k", x0 + 104, y0, "+12V", p + "_PB")
+    part("Transistor_BJT:2N3906", qp, "2N3906", x0 + 128, y0 + 4,
+         {"1": "+12V", "2": p + "_PB", "3": p + "_GATE"}, TO92,
+         ref_at=(x0 + 134, y0 + 2), val_at=(x0 + 134, y0 + 6.5))
+    R(rg, "10k", x0 + 146, y0 + 16, p + "_GATE", "GND")
+    part("Transistor_FET:IRF540N", qm, "IRF540N", x0 + 170, y0 + 4,
+         {"1": p + "_GATE", "2": sw, "3": "GND"}, TO220,
+         ref_at=(x0 + 176, y0 + 2), val_at=(x0 + 176, y0 + 6.5))
+
+
+# IR illuminator (Pi GPIO27)
+box("IR LIGHT  (Pi GPIO27, low-side switch)", 20, 243)
+part("Connector_Generic:Conn_01x02", "J5", "IR_LIGHT", 32, 264, {"1": "IR_V", "2": "IR_SW"}, XH2)
+part("Jumper:Jumper_3_Open", "JP1", "IR 5V/12V", 37, 284, {"1": "+5V", "2": "IR_V", "3": "+12V"},
+     "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical", ref_at=(30, 276), val_at=(30, 278.5),
+     fields={"Note": "3-pin header + shunt: pick the voltage your IR board needs"})
+driver("IR", "IR_EN", 20, 262, "IR_SW", ("R9", "R12", "Q3", "R24", "R25", "Q5", "R26", "Q6"))
+
+# Lock solenoid (Adafruit 412, 12 V; Pico GP14)
+box("LOCK SOLENOID  (Adafruit 412, 12 V; Pico GP14)", 215, 243)
+part("Connector_Generic:Conn_01x02", "J9", "LOCK", 227, 264, {"1": "+12V", "2": "LOCK_SW"}, XH2,
      stubs={"1": (5.08, -1)})
-part("Device:D_Schottky", "D5", "SS14", 398, 335, {"1": "+12V", "2": "LOCK_SW"}, "Diode_SMD:D_SMA",
-     ref_at=(394, 330), val_at=(394, 340.5), fields={"Note": "flyback across the coil"})
-R("R18", "100R", 420, 322, "LOCK_EN", "LOCK_GATE")
-part("Transistor_FET:AO3400A", "Q4", "AO3400A", 452, 322, {"1": "LOCK_GATE", "2": "GND", "3": "LOCK_SW"}, SOT23)
-R("R19", "100k", 430, 345, "LOCK_GATE", "GND")
+part("Diode:1N5819", "D5", "1N5819", 232, 284, {"1": "+12V", "2": "LOCK_SW"}, DO41,
+     ref_at=(228, 279), val_at=(228, 289.5), fields={"Note": "flyback across the coil"})
+driver("LOCK", "LOCK_EN", 215, 262, "LOCK_SW", ("R18", "R19", "Q4", "R27", "R28", "Q7", "R29", "Q8"))
 
 # Closed sensors (TMR) to the Pico
-box("DOOR SENSORS  (TMR, to Pico)", 470, 300)
+box("DOOR SENSORS  (TMR, to Pico)", 300, 300)
 for i, side in enumerate(("L", "R")):
-    x = 484 + i * 56
+    x = 314 + i * 56
     part("Connector_Generic:Conn_01x03", "J%d" % (10 + i), "TMR_" + side, x, 325,
          {"1": "+3V3", "2": "TMR_%s_IN" % side, "3": "GND"}, XH3,
          stubs={"1": (5.08, -1), "3": (5.08, 1)})
@@ -505,8 +527,10 @@ text("1. U1 pinout comes from Pololu's dimension drawing (silkscreen + hole posi
      "3. TMR sensor (54100): output type and supply range unknown. The 3V3 supply and 10k pull-up suit an\n"
      "   open-drain or a 3.3 V push-pull output only.\n"
      "4. J1: pin 1 is taken as the centre (+) pin; check the jack you use.\n"
-     "5. Q1 AO4407A: SO-8 pinout S-S-S-G-D-D-D-D (drawn with KiCad's FDS9435A symbol). Check its Vgs rating.\n"
-     "6. IR light: bridge JP1 to 5 V or 12 V to suit your IR board.\n"
+     "5. Through-hole parts. IRF540N/IRF9540N gates get the 12 V rail; a spike over 20 V on +12V would exceed\n"
+     "   their Vgs rating (D2 clamps it, but only to roughly 25 V at full surge). Q1 runs warm at high current.\n"
+     "6. IR light: put the JP1 shunt on 5 V or 12 V to suit your IR board. IR and lock drivers: GPIO high = on;\n"
+     "   GPIO low, floating or Pico/Pi unpowered = off (2N3904 -> 2N3906 -> IRF540N, 12 V gate drive).\n"
      "7. Pico 2 W antenna end: keep copper and parts out from under it.\n"
      "8. Nothing here has been built or tested.", 20, 378, 1.5)
 
